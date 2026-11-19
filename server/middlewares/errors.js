@@ -5,18 +5,20 @@ const throwNotFoundError = (req, res, next) => {
 };
 
 const maskInternalErrors = (err, req, res, next) => {
-  console.log(err); // Log original error
+  console.log(err);
 
   if (err instanceof HttpError) {
-    // Manually thrown errors
     return next(err);
   }
   if (err.name?.match(/^PrismaClient.*$/)) {
     // DB error
-    throw new HttpError(502);
+    return next(new HttpError(502));
+  }
+  if (err.code) {
+    return next(new HttpError(err.code, err.message));
   }
   // Any other unknown error
-  throw new HttpError(500);
+  return next(new HttpError(500));
 };
 
 const respondWithError = (err, req, res, next) => {
