@@ -11,7 +11,6 @@ const {
 } = require("@jest/globals");
 const { store } = require("../middlewares/session");
 const prisma = require("../lib/prisma");
-const socketIo = require("../lib/socket-io");
 const app = require("../app");
 const { cleanupRelationships, getFriendshipKey } = require("./utils");
 
@@ -20,12 +19,6 @@ let groups;
 let agent;
 
 beforeAll(async () => {
-  jest.spyOn(socketIo, "addToGroupRoom").mockImplementation(() => {});
-  jest.spyOn(socketIo, "removeFromGroupRoom").mockImplementation(() => {});
-  jest.spyOn(socketIo, "closeGroupRoom").mockImplementation(() => {});
-  jest.spyOn(socketIo, "notifyGroup").mockImplementation(() => {});
-  jest.spyOn(socketIo, "notifyUser").mockImplementation(() => {});
-
   users = {
     main: {
       username: "grpmain",

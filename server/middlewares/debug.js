@@ -13,14 +13,7 @@ const logReq = (req, res, next) => {
   next();
 };
 
-const respondSuccess = (req, res) => {
-  const idk = matchedData(req);
-  console.log({ idk });
-  res.json({ chats: "success" });
-};
-
 module.exports = {
   logger,
   logReq,
-  respondSuccess,
 };

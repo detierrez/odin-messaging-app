@@ -10,7 +10,7 @@ const chats = require("./chats");
 const { errors: e } = m;
 
 const index = Router();
-index.use(m.debug.logger);
+// index.use(m.debug.logger);
 index.use(m.session);
 index.use(m.passport.session);
 index.use("/", auth);

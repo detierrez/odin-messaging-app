@@ -41,8 +41,8 @@ model Request {
   senderId   Int
   receiverId Int
 
-  sender   User @relation("sentRequests", fields: [senderId], references: [id])
-  receiver User @relation("receivedRequests", fields: [receiverId], references: [id])
+  sender   User @relation("sentRequests", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver User @relation("receivedRequests", fields: [receiverId], references: [id], onDelete: Cascade)
 
   @@id([senderId, receiverId])
 }
@@ -52,8 +52,8 @@ model Friendship {
   friendBId Int
   endedAt   DateTime?
 
-  friendA User  @relation("userFriendshipsB", fields: [friendAId], references: [id])
-  friendB User  @relation("userFriendshipsA", fields: [friendBId], references: [id])
+  friendA User  @relation("userFriendshipsB", fields: [friendAId], references: [id], onDelete: Cascade)
+  friendB User  @relation("userFriendshipsA", fields: [friendBId], references: [id], onDelete: Cascade)
   chat    Chat? @relation("directChat")
 
   @@id([friendAId, friendBId])
