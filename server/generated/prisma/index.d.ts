@@ -44,10 +44,10 @@ export type Friendship = $Result.DefaultSelection<Prisma.$FriendshipPayload>
  */
 export type Group = $Result.DefaultSelection<Prisma.$GroupPayload>
 /**
- * Model Participation
+ * Model Membership
  * 
  */
-export type Participation = $Result.DefaultSelection<Prisma.$ParticipationPayload>
+export type Membership = $Result.DefaultSelection<Prisma.$MembershipPayload>
 /**
  * Model Chat
  * 
@@ -275,14 +275,14 @@ export class PrismaClient<
   get group(): Prisma.GroupDelegate<ExtArgs, ClientOptions>;
 
   /**
-   * `prisma.participation`: Exposes CRUD operations for the **Participation** model.
+   * `prisma.membership`: Exposes CRUD operations for the **Membership** model.
     * Example usage:
     * ```ts
-    * // Fetch zero or more Participations
-    * const participations = await prisma.participation.findMany()
+    * // Fetch zero or more Memberships
+    * const memberships = await prisma.membership.findMany()
     * ```
     */
-  get participation(): Prisma.ParticipationDelegate<ExtArgs, ClientOptions>;
+  get membership(): Prisma.MembershipDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.chat`: Exposes CRUD operations for the **Chat** model.
@@ -743,7 +743,7 @@ export namespace Prisma {
     Request: 'Request',
     Friendship: 'Friendship',
     Group: 'Group',
-    Participation: 'Participation',
+    Membership: 'Membership',
     Chat: 'Chat',
     Message: 'Message'
   };
@@ -761,7 +761,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "session" | "user" | "password" | "request" | "friendship" | "group" | "participation" | "chat" | "message"
+      modelProps: "session" | "user" | "password" | "request" | "friendship" | "group" | "membership" | "chat" | "message"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -1209,77 +1209,77 @@ export namespace Prisma {
           }
         }
       }
-      Participation: {
-        payload: Prisma.$ParticipationPayload<ExtArgs>
-        fields: Prisma.ParticipationFieldRefs
+      Membership: {
+        payload: Prisma.$MembershipPayload<ExtArgs>
+        fields: Prisma.MembershipFieldRefs
         operations: {
           findUnique: {
-            args: Prisma.ParticipationFindUniqueArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$ParticipationPayload> | null
+            args: Prisma.MembershipFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MembershipPayload> | null
           }
           findUniqueOrThrow: {
-            args: Prisma.ParticipationFindUniqueOrThrowArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$ParticipationPayload>
+            args: Prisma.MembershipFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MembershipPayload>
           }
           findFirst: {
-            args: Prisma.ParticipationFindFirstArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$ParticipationPayload> | null
+            args: Prisma.MembershipFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MembershipPayload> | null
           }
           findFirstOrThrow: {
-            args: Prisma.ParticipationFindFirstOrThrowArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$ParticipationPayload>
+            args: Prisma.MembershipFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MembershipPayload>
           }
           findMany: {
-            args: Prisma.ParticipationFindManyArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$ParticipationPayload>[]
+            args: Prisma.MembershipFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MembershipPayload>[]
           }
           create: {
-            args: Prisma.ParticipationCreateArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$ParticipationPayload>
+            args: Prisma.MembershipCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MembershipPayload>
           }
           createMany: {
-            args: Prisma.ParticipationCreateManyArgs<ExtArgs>
+            args: Prisma.MembershipCreateManyArgs<ExtArgs>
             result: BatchPayload
           }
           createManyAndReturn: {
-            args: Prisma.ParticipationCreateManyAndReturnArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$ParticipationPayload>[]
+            args: Prisma.MembershipCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MembershipPayload>[]
           }
           delete: {
-            args: Prisma.ParticipationDeleteArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$ParticipationPayload>
+            args: Prisma.MembershipDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MembershipPayload>
           }
           update: {
-            args: Prisma.ParticipationUpdateArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$ParticipationPayload>
+            args: Prisma.MembershipUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MembershipPayload>
           }
           deleteMany: {
-            args: Prisma.ParticipationDeleteManyArgs<ExtArgs>
+            args: Prisma.MembershipDeleteManyArgs<ExtArgs>
             result: BatchPayload
           }
           updateMany: {
-            args: Prisma.ParticipationUpdateManyArgs<ExtArgs>
+            args: Prisma.MembershipUpdateManyArgs<ExtArgs>
             result: BatchPayload
           }
           updateManyAndReturn: {
-            args: Prisma.ParticipationUpdateManyAndReturnArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$ParticipationPayload>[]
+            args: Prisma.MembershipUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MembershipPayload>[]
           }
           upsert: {
-            args: Prisma.ParticipationUpsertArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$ParticipationPayload>
+            args: Prisma.MembershipUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$MembershipPayload>
           }
           aggregate: {
-            args: Prisma.ParticipationAggregateArgs<ExtArgs>
-            result: $Utils.Optional<AggregateParticipation>
+            args: Prisma.MembershipAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateMembership>
           }
           groupBy: {
-            args: Prisma.ParticipationGroupByArgs<ExtArgs>
-            result: $Utils.Optional<ParticipationGroupByOutputType>[]
+            args: Prisma.MembershipGroupByArgs<ExtArgs>
+            result: $Utils.Optional<MembershipGroupByOutputType>[]
           }
           count: {
-            args: Prisma.ParticipationCountArgs<ExtArgs>
-            result: $Utils.Optional<ParticipationCountAggregateOutputType> | number
+            args: Prisma.MembershipCountArgs<ExtArgs>
+            result: $Utils.Optional<MembershipCountAggregateOutputType> | number
           }
         }
       }
@@ -1545,7 +1545,7 @@ export namespace Prisma {
     request?: RequestOmit
     friendship?: FriendshipOmit
     group?: GroupOmit
-    participation?: ParticipationOmit
+    membership?: MembershipOmit
     chat?: ChatOmit
     message?: MessageOmit
   }
@@ -1632,7 +1632,7 @@ export namespace Prisma {
     receivedRequests: number
     friendshipsA: number
     friendshipsB: number
-    participations: number
+    memberships: number
     messages: number
   }
 
@@ -1641,7 +1641,7 @@ export namespace Prisma {
     receivedRequests?: boolean | UserCountOutputTypeCountReceivedRequestsArgs
     friendshipsA?: boolean | UserCountOutputTypeCountFriendshipsAArgs
     friendshipsB?: boolean | UserCountOutputTypeCountFriendshipsBArgs
-    participations?: boolean | UserCountOutputTypeCountParticipationsArgs
+    memberships?: boolean | UserCountOutputTypeCountMembershipsArgs
     messages?: boolean | UserCountOutputTypeCountMessagesArgs
   }
 
@@ -1687,8 +1687,8 @@ export namespace Prisma {
   /**
    * UserCountOutputType without action
    */
-  export type UserCountOutputTypeCountParticipationsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    where?: ParticipationWhereInput
+  export type UserCountOutputTypeCountMembershipsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: MembershipWhereInput
   }
 
   /**
@@ -1704,11 +1704,11 @@ export namespace Prisma {
    */
 
   export type GroupCountOutputType = {
-    participations: number
+    memberships: number
   }
 
   export type GroupCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    participations?: boolean | GroupCountOutputTypeCountParticipationsArgs
+    memberships?: boolean | GroupCountOutputTypeCountMembershipsArgs
   }
 
   // Custom InputTypes
@@ -1725,8 +1725,8 @@ export namespace Prisma {
   /**
    * GroupCountOutputType without action
    */
-  export type GroupCountOutputTypeCountParticipationsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    where?: ParticipationWhereInput
+  export type GroupCountOutputTypeCountMembershipsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: MembershipWhereInput
   }
 
 
@@ -2954,7 +2954,7 @@ export namespace Prisma {
     receivedRequests?: boolean | User$receivedRequestsArgs<ExtArgs>
     friendshipsA?: boolean | User$friendshipsAArgs<ExtArgs>
     friendshipsB?: boolean | User$friendshipsBArgs<ExtArgs>
-    participations?: boolean | User$participationsArgs<ExtArgs>
+    memberships?: boolean | User$membershipsArgs<ExtArgs>
     messages?: boolean | User$messagesArgs<ExtArgs>
     password?: boolean | User$passwordArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
@@ -2990,7 +2990,7 @@ export namespace Prisma {
     receivedRequests?: boolean | User$receivedRequestsArgs<ExtArgs>
     friendshipsA?: boolean | User$friendshipsAArgs<ExtArgs>
     friendshipsB?: boolean | User$friendshipsBArgs<ExtArgs>
-    participations?: boolean | User$participationsArgs<ExtArgs>
+    memberships?: boolean | User$membershipsArgs<ExtArgs>
     messages?: boolean | User$messagesArgs<ExtArgs>
     password?: boolean | User$passwordArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
@@ -3005,7 +3005,7 @@ export namespace Prisma {
       receivedRequests: Prisma.$RequestPayload<ExtArgs>[]
       friendshipsA: Prisma.$FriendshipPayload<ExtArgs>[]
       friendshipsB: Prisma.$FriendshipPayload<ExtArgs>[]
-      participations: Prisma.$ParticipationPayload<ExtArgs>[]
+      memberships: Prisma.$MembershipPayload<ExtArgs>[]
       messages: Prisma.$MessagePayload<ExtArgs>[]
       password: Prisma.$PasswordPayload<ExtArgs> | null
     }
@@ -3413,7 +3413,7 @@ export namespace Prisma {
     receivedRequests<T extends User$receivedRequestsArgs<ExtArgs> = {}>(args?: Subset<T, User$receivedRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     friendshipsA<T extends User$friendshipsAArgs<ExtArgs> = {}>(args?: Subset<T, User$friendshipsAArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FriendshipPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     friendshipsB<T extends User$friendshipsBArgs<ExtArgs> = {}>(args?: Subset<T, User$friendshipsBArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FriendshipPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-    participations<T extends User$participationsArgs<ExtArgs> = {}>(args?: Subset<T, User$participationsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ParticipationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    memberships<T extends User$membershipsArgs<ExtArgs> = {}>(args?: Subset<T, User$membershipsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MembershipPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     messages<T extends User$messagesArgs<ExtArgs> = {}>(args?: Subset<T, User$messagesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     password<T extends User$passwordArgs<ExtArgs> = {}>(args?: Subset<T, User$passwordArgs<ExtArgs>>): Prisma__PasswordClient<$Result.GetResult<Prisma.$PasswordPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     /**
@@ -3939,27 +3939,27 @@ export namespace Prisma {
   }
 
   /**
-   * User.participations
+   * User.memberships
    */
-  export type User$participationsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type User$membershipsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Select specific fields to fetch from the Participation
+     * Select specific fields to fetch from the Membership
      */
-    select?: ParticipationSelect<ExtArgs> | null
+    select?: MembershipSelect<ExtArgs> | null
     /**
-     * Omit specific fields from the Participation
+     * Omit specific fields from the Membership
      */
-    omit?: ParticipationOmit<ExtArgs> | null
+    omit?: MembershipOmit<ExtArgs> | null
     /**
      * Choose, which related nodes to fetch as well
      */
-    include?: ParticipationInclude<ExtArgs> | null
-    where?: ParticipationWhereInput
-    orderBy?: ParticipationOrderByWithRelationInput | ParticipationOrderByWithRelationInput[]
-    cursor?: ParticipationWhereUniqueInput
+    include?: MembershipInclude<ExtArgs> | null
+    where?: MembershipWhereInput
+    orderBy?: MembershipOrderByWithRelationInput | MembershipOrderByWithRelationInput[]
+    cursor?: MembershipWhereUniqueInput
     take?: number
     skip?: number
-    distinct?: ParticipationScalarFieldEnum | ParticipationScalarFieldEnum[]
+    distinct?: MembershipScalarFieldEnum | MembershipScalarFieldEnum[]
   }
 
   /**
@@ -7448,7 +7448,7 @@ export namespace Prisma {
     name?: boolean
     avatarUrl?: boolean
     description?: boolean
-    participations?: boolean | Group$participationsArgs<ExtArgs>
+    memberships?: boolean | Group$membershipsArgs<ExtArgs>
     chat?: boolean | Group$chatArgs<ExtArgs>
     _count?: boolean | GroupCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["group"]>
@@ -7476,7 +7476,7 @@ export namespace Prisma {
 
   export type GroupOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "avatarUrl" | "description", ExtArgs["result"]["group"]>
   export type GroupInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    participations?: boolean | Group$participationsArgs<ExtArgs>
+    memberships?: boolean | Group$membershipsArgs<ExtArgs>
     chat?: boolean | Group$chatArgs<ExtArgs>
     _count?: boolean | GroupCountOutputTypeDefaultArgs<ExtArgs>
   }
@@ -7486,7 +7486,7 @@ export namespace Prisma {
   export type $GroupPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "Group"
     objects: {
-      participations: Prisma.$ParticipationPayload<ExtArgs>[]
+      memberships: Prisma.$MembershipPayload<ExtArgs>[]
       chat: Prisma.$ChatPayload<ExtArgs> | null
     }
     scalars: $Extensions.GetPayloadResult<{
@@ -7888,7 +7888,7 @@ export namespace Prisma {
    */
   export interface Prisma__GroupClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
-    participations<T extends Group$participationsArgs<ExtArgs> = {}>(args?: Subset<T, Group$participationsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ParticipationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    memberships<T extends Group$membershipsArgs<ExtArgs> = {}>(args?: Subset<T, Group$membershipsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MembershipPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     chat<T extends Group$chatArgs<ExtArgs> = {}>(args?: Subset<T, Group$chatArgs<ExtArgs>>): Prisma__ChatClient<$Result.GetResult<Prisma.$ChatPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -8316,27 +8316,27 @@ export namespace Prisma {
   }
 
   /**
-   * Group.participations
+   * Group.memberships
    */
-  export type Group$participationsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type Group$membershipsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Select specific fields to fetch from the Participation
+     * Select specific fields to fetch from the Membership
      */
-    select?: ParticipationSelect<ExtArgs> | null
+    select?: MembershipSelect<ExtArgs> | null
     /**
-     * Omit specific fields from the Participation
+     * Omit specific fields from the Membership
      */
-    omit?: ParticipationOmit<ExtArgs> | null
+    omit?: MembershipOmit<ExtArgs> | null
     /**
      * Choose, which related nodes to fetch as well
      */
-    include?: ParticipationInclude<ExtArgs> | null
-    where?: ParticipationWhereInput
-    orderBy?: ParticipationOrderByWithRelationInput | ParticipationOrderByWithRelationInput[]
-    cursor?: ParticipationWhereUniqueInput
+    include?: MembershipInclude<ExtArgs> | null
+    where?: MembershipWhereInput
+    orderBy?: MembershipOrderByWithRelationInput | MembershipOrderByWithRelationInput[]
+    cursor?: MembershipWhereUniqueInput
     take?: number
     skip?: number
-    distinct?: ParticipationScalarFieldEnum | ParticipationScalarFieldEnum[]
+    distinct?: MembershipScalarFieldEnum | MembershipScalarFieldEnum[]
   }
 
   /**
@@ -8378,42 +8378,42 @@ export namespace Prisma {
 
 
   /**
-   * Model Participation
+   * Model Membership
    */
 
-  export type AggregateParticipation = {
-    _count: ParticipationCountAggregateOutputType | null
-    _avg: ParticipationAvgAggregateOutputType | null
-    _sum: ParticipationSumAggregateOutputType | null
-    _min: ParticipationMinAggregateOutputType | null
-    _max: ParticipationMaxAggregateOutputType | null
+  export type AggregateMembership = {
+    _count: MembershipCountAggregateOutputType | null
+    _avg: MembershipAvgAggregateOutputType | null
+    _sum: MembershipSumAggregateOutputType | null
+    _min: MembershipMinAggregateOutputType | null
+    _max: MembershipMaxAggregateOutputType | null
   }
 
-  export type ParticipationAvgAggregateOutputType = {
+  export type MembershipAvgAggregateOutputType = {
     userId: number | null
     groupId: number | null
   }
 
-  export type ParticipationSumAggregateOutputType = {
+  export type MembershipSumAggregateOutputType = {
     userId: number | null
     groupId: number | null
   }
 
-  export type ParticipationMinAggregateOutputType = {
-    userId: number | null
-    groupId: number | null
-    role: $Enums.Role | null
-    endedAt: Date | null
-  }
-
-  export type ParticipationMaxAggregateOutputType = {
+  export type MembershipMinAggregateOutputType = {
     userId: number | null
     groupId: number | null
     role: $Enums.Role | null
     endedAt: Date | null
   }
 
-  export type ParticipationCountAggregateOutputType = {
+  export type MembershipMaxAggregateOutputType = {
+    userId: number | null
+    groupId: number | null
+    role: $Enums.Role | null
+    endedAt: Date | null
+  }
+
+  export type MembershipCountAggregateOutputType = {
     userId: number
     groupId: number
     role: number
@@ -8422,31 +8422,31 @@ export namespace Prisma {
   }
 
 
-  export type ParticipationAvgAggregateInputType = {
+  export type MembershipAvgAggregateInputType = {
     userId?: true
     groupId?: true
   }
 
-  export type ParticipationSumAggregateInputType = {
+  export type MembershipSumAggregateInputType = {
     userId?: true
     groupId?: true
   }
 
-  export type ParticipationMinAggregateInputType = {
-    userId?: true
-    groupId?: true
-    role?: true
-    endedAt?: true
-  }
-
-  export type ParticipationMaxAggregateInputType = {
+  export type MembershipMinAggregateInputType = {
     userId?: true
     groupId?: true
     role?: true
     endedAt?: true
   }
 
-  export type ParticipationCountAggregateInputType = {
+  export type MembershipMaxAggregateInputType = {
+    userId?: true
+    groupId?: true
+    role?: true
+    endedAt?: true
+  }
+
+  export type MembershipCountAggregateInputType = {
     userId?: true
     groupId?: true
     role?: true
@@ -8454,168 +8454,168 @@ export namespace Prisma {
     _all?: true
   }
 
-  export type ParticipationAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type MembershipAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Filter which Participation to aggregate.
+     * Filter which Membership to aggregate.
      */
-    where?: ParticipationWhereInput
+    where?: MembershipWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
      * 
-     * Determine the order of Participations to fetch.
+     * Determine the order of Memberships to fetch.
      */
-    orderBy?: ParticipationOrderByWithRelationInput | ParticipationOrderByWithRelationInput[]
+    orderBy?: MembershipOrderByWithRelationInput | MembershipOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
      * 
      * Sets the start position
      */
-    cursor?: ParticipationWhereUniqueInput
+    cursor?: MembershipWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
      * 
-     * Take `±n` Participations from the position of the cursor.
+     * Take `±n` Memberships from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
      * 
-     * Skip the first `n` Participations.
+     * Skip the first `n` Memberships.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
      * 
-     * Count returned Participations
+     * Count returned Memberships
     **/
-    _count?: true | ParticipationCountAggregateInputType
+    _count?: true | MembershipCountAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
      * 
      * Select which fields to average
     **/
-    _avg?: ParticipationAvgAggregateInputType
+    _avg?: MembershipAvgAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
      * 
      * Select which fields to sum
     **/
-    _sum?: ParticipationSumAggregateInputType
+    _sum?: MembershipSumAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
      * 
      * Select which fields to find the minimum value
     **/
-    _min?: ParticipationMinAggregateInputType
+    _min?: MembershipMinAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
      * 
      * Select which fields to find the maximum value
     **/
-    _max?: ParticipationMaxAggregateInputType
+    _max?: MembershipMaxAggregateInputType
   }
 
-  export type GetParticipationAggregateType<T extends ParticipationAggregateArgs> = {
-        [P in keyof T & keyof AggregateParticipation]: P extends '_count' | 'count'
+  export type GetMembershipAggregateType<T extends MembershipAggregateArgs> = {
+        [P in keyof T & keyof AggregateMembership]: P extends '_count' | 'count'
       ? T[P] extends true
         ? number
-        : GetScalarType<T[P], AggregateParticipation[P]>
-      : GetScalarType<T[P], AggregateParticipation[P]>
+        : GetScalarType<T[P], AggregateMembership[P]>
+      : GetScalarType<T[P], AggregateMembership[P]>
   }
 
 
 
 
-  export type ParticipationGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    where?: ParticipationWhereInput
-    orderBy?: ParticipationOrderByWithAggregationInput | ParticipationOrderByWithAggregationInput[]
-    by: ParticipationScalarFieldEnum[] | ParticipationScalarFieldEnum
-    having?: ParticipationScalarWhereWithAggregatesInput
+  export type MembershipGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: MembershipWhereInput
+    orderBy?: MembershipOrderByWithAggregationInput | MembershipOrderByWithAggregationInput[]
+    by: MembershipScalarFieldEnum[] | MembershipScalarFieldEnum
+    having?: MembershipScalarWhereWithAggregatesInput
     take?: number
     skip?: number
-    _count?: ParticipationCountAggregateInputType | true
-    _avg?: ParticipationAvgAggregateInputType
-    _sum?: ParticipationSumAggregateInputType
-    _min?: ParticipationMinAggregateInputType
-    _max?: ParticipationMaxAggregateInputType
+    _count?: MembershipCountAggregateInputType | true
+    _avg?: MembershipAvgAggregateInputType
+    _sum?: MembershipSumAggregateInputType
+    _min?: MembershipMinAggregateInputType
+    _max?: MembershipMaxAggregateInputType
   }
 
-  export type ParticipationGroupByOutputType = {
+  export type MembershipGroupByOutputType = {
     userId: number
     groupId: number
     role: $Enums.Role
     endedAt: Date | null
-    _count: ParticipationCountAggregateOutputType | null
-    _avg: ParticipationAvgAggregateOutputType | null
-    _sum: ParticipationSumAggregateOutputType | null
-    _min: ParticipationMinAggregateOutputType | null
-    _max: ParticipationMaxAggregateOutputType | null
+    _count: MembershipCountAggregateOutputType | null
+    _avg: MembershipAvgAggregateOutputType | null
+    _sum: MembershipSumAggregateOutputType | null
+    _min: MembershipMinAggregateOutputType | null
+    _max: MembershipMaxAggregateOutputType | null
   }
 
-  type GetParticipationGroupByPayload<T extends ParticipationGroupByArgs> = Prisma.PrismaPromise<
+  type GetMembershipGroupByPayload<T extends MembershipGroupByArgs> = Prisma.PrismaPromise<
     Array<
-      PickEnumerable<ParticipationGroupByOutputType, T['by']> &
+      PickEnumerable<MembershipGroupByOutputType, T['by']> &
         {
-          [P in ((keyof T) & (keyof ParticipationGroupByOutputType))]: P extends '_count'
+          [P in ((keyof T) & (keyof MembershipGroupByOutputType))]: P extends '_count'
             ? T[P] extends boolean
               ? number
-              : GetScalarType<T[P], ParticipationGroupByOutputType[P]>
-            : GetScalarType<T[P], ParticipationGroupByOutputType[P]>
+              : GetScalarType<T[P], MembershipGroupByOutputType[P]>
+            : GetScalarType<T[P], MembershipGroupByOutputType[P]>
         }
       >
     >
 
 
-  export type ParticipationSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+  export type MembershipSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     userId?: boolean
     groupId?: boolean
     role?: boolean
     endedAt?: boolean
     user?: boolean | UserDefaultArgs<ExtArgs>
     group?: boolean | GroupDefaultArgs<ExtArgs>
-  }, ExtArgs["result"]["participation"]>
+  }, ExtArgs["result"]["membership"]>
 
-  export type ParticipationSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+  export type MembershipSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     userId?: boolean
     groupId?: boolean
     role?: boolean
     endedAt?: boolean
     user?: boolean | UserDefaultArgs<ExtArgs>
     group?: boolean | GroupDefaultArgs<ExtArgs>
-  }, ExtArgs["result"]["participation"]>
+  }, ExtArgs["result"]["membership"]>
 
-  export type ParticipationSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+  export type MembershipSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     userId?: boolean
     groupId?: boolean
     role?: boolean
     endedAt?: boolean
     user?: boolean | UserDefaultArgs<ExtArgs>
     group?: boolean | GroupDefaultArgs<ExtArgs>
-  }, ExtArgs["result"]["participation"]>
+  }, ExtArgs["result"]["membership"]>
 
-  export type ParticipationSelectScalar = {
+  export type MembershipSelectScalar = {
     userId?: boolean
     groupId?: boolean
     role?: boolean
     endedAt?: boolean
   }
 
-  export type ParticipationOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"userId" | "groupId" | "role" | "endedAt", ExtArgs["result"]["participation"]>
-  export type ParticipationInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type MembershipOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"userId" | "groupId" | "role" | "endedAt", ExtArgs["result"]["membership"]>
+  export type MembershipInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     user?: boolean | UserDefaultArgs<ExtArgs>
     group?: boolean | GroupDefaultArgs<ExtArgs>
   }
-  export type ParticipationIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type MembershipIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     user?: boolean | UserDefaultArgs<ExtArgs>
     group?: boolean | GroupDefaultArgs<ExtArgs>
   }
-  export type ParticipationIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type MembershipIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     user?: boolean | UserDefaultArgs<ExtArgs>
     group?: boolean | GroupDefaultArgs<ExtArgs>
   }
 
-  export type $ParticipationPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    name: "Participation"
+  export type $MembershipPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "Membership"
     objects: {
       user: Prisma.$UserPayload<ExtArgs>
       group: Prisma.$GroupPayload<ExtArgs>
@@ -8625,136 +8625,136 @@ export namespace Prisma {
       groupId: number
       role: $Enums.Role
       endedAt: Date | null
-    }, ExtArgs["result"]["participation"]>
+    }, ExtArgs["result"]["membership"]>
     composites: {}
   }
 
-  type ParticipationGetPayload<S extends boolean | null | undefined | ParticipationDefaultArgs> = $Result.GetResult<Prisma.$ParticipationPayload, S>
+  type MembershipGetPayload<S extends boolean | null | undefined | MembershipDefaultArgs> = $Result.GetResult<Prisma.$MembershipPayload, S>
 
-  type ParticipationCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
-    Omit<ParticipationFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
-      select?: ParticipationCountAggregateInputType | true
+  type MembershipCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<MembershipFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: MembershipCountAggregateInputType | true
     }
 
-  export interface ParticipationDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
-    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['Participation'], meta: { name: 'Participation' } }
+  export interface MembershipDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['Membership'], meta: { name: 'Membership' } }
     /**
-     * Find zero or one Participation that matches the filter.
-     * @param {ParticipationFindUniqueArgs} args - Arguments to find a Participation
+     * Find zero or one Membership that matches the filter.
+     * @param {MembershipFindUniqueArgs} args - Arguments to find a Membership
      * @example
-     * // Get one Participation
-     * const participation = await prisma.participation.findUnique({
+     * // Get one Membership
+     * const membership = await prisma.membership.findUnique({
      *   where: {
      *     // ... provide filter here
      *   }
      * })
      */
-    findUnique<T extends ParticipationFindUniqueArgs>(args: SelectSubset<T, ParticipationFindUniqueArgs<ExtArgs>>): Prisma__ParticipationClient<$Result.GetResult<Prisma.$ParticipationPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    findUnique<T extends MembershipFindUniqueArgs>(args: SelectSubset<T, MembershipFindUniqueArgs<ExtArgs>>): Prisma__MembershipClient<$Result.GetResult<Prisma.$MembershipPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
 
     /**
-     * Find one Participation that matches the filter or throw an error with `error.code='P2025'`
+     * Find one Membership that matches the filter or throw an error with `error.code='P2025'`
      * if no matches were found.
-     * @param {ParticipationFindUniqueOrThrowArgs} args - Arguments to find a Participation
+     * @param {MembershipFindUniqueOrThrowArgs} args - Arguments to find a Membership
      * @example
-     * // Get one Participation
-     * const participation = await prisma.participation.findUniqueOrThrow({
+     * // Get one Membership
+     * const membership = await prisma.membership.findUniqueOrThrow({
      *   where: {
      *     // ... provide filter here
      *   }
      * })
      */
-    findUniqueOrThrow<T extends ParticipationFindUniqueOrThrowArgs>(args: SelectSubset<T, ParticipationFindUniqueOrThrowArgs<ExtArgs>>): Prisma__ParticipationClient<$Result.GetResult<Prisma.$ParticipationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+    findUniqueOrThrow<T extends MembershipFindUniqueOrThrowArgs>(args: SelectSubset<T, MembershipFindUniqueOrThrowArgs<ExtArgs>>): Prisma__MembershipClient<$Result.GetResult<Prisma.$MembershipPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
-     * Find the first Participation that matches the filter.
+     * Find the first Membership that matches the filter.
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     * @param {ParticipationFindFirstArgs} args - Arguments to find a Participation
+     * @param {MembershipFindFirstArgs} args - Arguments to find a Membership
      * @example
-     * // Get one Participation
-     * const participation = await prisma.participation.findFirst({
+     * // Get one Membership
+     * const membership = await prisma.membership.findFirst({
      *   where: {
      *     // ... provide filter here
      *   }
      * })
      */
-    findFirst<T extends ParticipationFindFirstArgs>(args?: SelectSubset<T, ParticipationFindFirstArgs<ExtArgs>>): Prisma__ParticipationClient<$Result.GetResult<Prisma.$ParticipationPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    findFirst<T extends MembershipFindFirstArgs>(args?: SelectSubset<T, MembershipFindFirstArgs<ExtArgs>>): Prisma__MembershipClient<$Result.GetResult<Prisma.$MembershipPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
 
     /**
-     * Find the first Participation that matches the filter or
+     * Find the first Membership that matches the filter or
      * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     * @param {ParticipationFindFirstOrThrowArgs} args - Arguments to find a Participation
+     * @param {MembershipFindFirstOrThrowArgs} args - Arguments to find a Membership
      * @example
-     * // Get one Participation
-     * const participation = await prisma.participation.findFirstOrThrow({
+     * // Get one Membership
+     * const membership = await prisma.membership.findFirstOrThrow({
      *   where: {
      *     // ... provide filter here
      *   }
      * })
      */
-    findFirstOrThrow<T extends ParticipationFindFirstOrThrowArgs>(args?: SelectSubset<T, ParticipationFindFirstOrThrowArgs<ExtArgs>>): Prisma__ParticipationClient<$Result.GetResult<Prisma.$ParticipationPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+    findFirstOrThrow<T extends MembershipFindFirstOrThrowArgs>(args?: SelectSubset<T, MembershipFindFirstOrThrowArgs<ExtArgs>>): Prisma__MembershipClient<$Result.GetResult<Prisma.$MembershipPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
-     * Find zero or more Participations that matches the filter.
+     * Find zero or more Memberships that matches the filter.
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     * @param {ParticipationFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @param {MembershipFindManyArgs} args - Arguments to filter and select certain fields only.
      * @example
-     * // Get all Participations
-     * const participations = await prisma.participation.findMany()
+     * // Get all Memberships
+     * const memberships = await prisma.membership.findMany()
      * 
-     * // Get first 10 Participations
-     * const participations = await prisma.participation.findMany({ take: 10 })
+     * // Get first 10 Memberships
+     * const memberships = await prisma.membership.findMany({ take: 10 })
      * 
      * // Only select the `userId`
-     * const participationWithUserIdOnly = await prisma.participation.findMany({ select: { userId: true } })
+     * const membershipWithUserIdOnly = await prisma.membership.findMany({ select: { userId: true } })
      * 
      */
-    findMany<T extends ParticipationFindManyArgs>(args?: SelectSubset<T, ParticipationFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ParticipationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+    findMany<T extends MembershipFindManyArgs>(args?: SelectSubset<T, MembershipFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MembershipPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
 
     /**
-     * Create a Participation.
-     * @param {ParticipationCreateArgs} args - Arguments to create a Participation.
+     * Create a Membership.
+     * @param {MembershipCreateArgs} args - Arguments to create a Membership.
      * @example
-     * // Create one Participation
-     * const Participation = await prisma.participation.create({
+     * // Create one Membership
+     * const Membership = await prisma.membership.create({
      *   data: {
-     *     // ... data to create a Participation
+     *     // ... data to create a Membership
      *   }
      * })
      * 
      */
-    create<T extends ParticipationCreateArgs>(args: SelectSubset<T, ParticipationCreateArgs<ExtArgs>>): Prisma__ParticipationClient<$Result.GetResult<Prisma.$ParticipationPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+    create<T extends MembershipCreateArgs>(args: SelectSubset<T, MembershipCreateArgs<ExtArgs>>): Prisma__MembershipClient<$Result.GetResult<Prisma.$MembershipPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
-     * Create many Participations.
-     * @param {ParticipationCreateManyArgs} args - Arguments to create many Participations.
+     * Create many Memberships.
+     * @param {MembershipCreateManyArgs} args - Arguments to create many Memberships.
      * @example
-     * // Create many Participations
-     * const participation = await prisma.participation.createMany({
+     * // Create many Memberships
+     * const membership = await prisma.membership.createMany({
      *   data: [
      *     // ... provide data here
      *   ]
      * })
      *     
      */
-    createMany<T extends ParticipationCreateManyArgs>(args?: SelectSubset<T, ParticipationCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+    createMany<T extends MembershipCreateManyArgs>(args?: SelectSubset<T, MembershipCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
     /**
-     * Create many Participations and returns the data saved in the database.
-     * @param {ParticipationCreateManyAndReturnArgs} args - Arguments to create many Participations.
+     * Create many Memberships and returns the data saved in the database.
+     * @param {MembershipCreateManyAndReturnArgs} args - Arguments to create many Memberships.
      * @example
-     * // Create many Participations
-     * const participation = await prisma.participation.createManyAndReturn({
+     * // Create many Memberships
+     * const membership = await prisma.membership.createManyAndReturn({
      *   data: [
      *     // ... provide data here
      *   ]
      * })
      * 
-     * // Create many Participations and only return the `userId`
-     * const participationWithUserIdOnly = await prisma.participation.createManyAndReturn({
+     * // Create many Memberships and only return the `userId`
+     * const membershipWithUserIdOnly = await prisma.membership.createManyAndReturn({
      *   select: { userId: true },
      *   data: [
      *     // ... provide data here
@@ -8764,28 +8764,28 @@ export namespace Prisma {
      * Read more here: https://pris.ly/d/null-undefined
      * 
      */
-    createManyAndReturn<T extends ParticipationCreateManyAndReturnArgs>(args?: SelectSubset<T, ParticipationCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ParticipationPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+    createManyAndReturn<T extends MembershipCreateManyAndReturnArgs>(args?: SelectSubset<T, MembershipCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MembershipPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
 
     /**
-     * Delete a Participation.
-     * @param {ParticipationDeleteArgs} args - Arguments to delete one Participation.
+     * Delete a Membership.
+     * @param {MembershipDeleteArgs} args - Arguments to delete one Membership.
      * @example
-     * // Delete one Participation
-     * const Participation = await prisma.participation.delete({
+     * // Delete one Membership
+     * const Membership = await prisma.membership.delete({
      *   where: {
-     *     // ... filter to delete one Participation
+     *     // ... filter to delete one Membership
      *   }
      * })
      * 
      */
-    delete<T extends ParticipationDeleteArgs>(args: SelectSubset<T, ParticipationDeleteArgs<ExtArgs>>): Prisma__ParticipationClient<$Result.GetResult<Prisma.$ParticipationPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+    delete<T extends MembershipDeleteArgs>(args: SelectSubset<T, MembershipDeleteArgs<ExtArgs>>): Prisma__MembershipClient<$Result.GetResult<Prisma.$MembershipPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
-     * Update one Participation.
-     * @param {ParticipationUpdateArgs} args - Arguments to update one Participation.
+     * Update one Membership.
+     * @param {MembershipUpdateArgs} args - Arguments to update one Membership.
      * @example
-     * // Update one Participation
-     * const participation = await prisma.participation.update({
+     * // Update one Membership
+     * const membership = await prisma.membership.update({
      *   where: {
      *     // ... provide filter here
      *   },
@@ -8795,30 +8795,30 @@ export namespace Prisma {
      * })
      * 
      */
-    update<T extends ParticipationUpdateArgs>(args: SelectSubset<T, ParticipationUpdateArgs<ExtArgs>>): Prisma__ParticipationClient<$Result.GetResult<Prisma.$ParticipationPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+    update<T extends MembershipUpdateArgs>(args: SelectSubset<T, MembershipUpdateArgs<ExtArgs>>): Prisma__MembershipClient<$Result.GetResult<Prisma.$MembershipPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
-     * Delete zero or more Participations.
-     * @param {ParticipationDeleteManyArgs} args - Arguments to filter Participations to delete.
+     * Delete zero or more Memberships.
+     * @param {MembershipDeleteManyArgs} args - Arguments to filter Memberships to delete.
      * @example
-     * // Delete a few Participations
-     * const { count } = await prisma.participation.deleteMany({
+     * // Delete a few Memberships
+     * const { count } = await prisma.membership.deleteMany({
      *   where: {
      *     // ... provide filter here
      *   }
      * })
      * 
      */
-    deleteMany<T extends ParticipationDeleteManyArgs>(args?: SelectSubset<T, ParticipationDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+    deleteMany<T extends MembershipDeleteManyArgs>(args?: SelectSubset<T, MembershipDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
     /**
-     * Update zero or more Participations.
+     * Update zero or more Memberships.
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     * @param {ParticipationUpdateManyArgs} args - Arguments to update one or more rows.
+     * @param {MembershipUpdateManyArgs} args - Arguments to update one or more rows.
      * @example
-     * // Update many Participations
-     * const participation = await prisma.participation.updateMany({
+     * // Update many Memberships
+     * const membership = await prisma.membership.updateMany({
      *   where: {
      *     // ... provide filter here
      *   },
@@ -8828,14 +8828,14 @@ export namespace Prisma {
      * })
      * 
      */
-    updateMany<T extends ParticipationUpdateManyArgs>(args: SelectSubset<T, ParticipationUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+    updateMany<T extends MembershipUpdateManyArgs>(args: SelectSubset<T, MembershipUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
     /**
-     * Update zero or more Participations and returns the data updated in the database.
-     * @param {ParticipationUpdateManyAndReturnArgs} args - Arguments to update many Participations.
+     * Update zero or more Memberships and returns the data updated in the database.
+     * @param {MembershipUpdateManyAndReturnArgs} args - Arguments to update many Memberships.
      * @example
-     * // Update many Participations
-     * const participation = await prisma.participation.updateManyAndReturn({
+     * // Update many Memberships
+     * const membership = await prisma.membership.updateManyAndReturn({
      *   where: {
      *     // ... provide filter here
      *   },
@@ -8844,8 +8844,8 @@ export namespace Prisma {
      *   ]
      * })
      * 
-     * // Update zero or more Participations and only return the `userId`
-     * const participationWithUserIdOnly = await prisma.participation.updateManyAndReturn({
+     * // Update zero or more Memberships and only return the `userId`
+     * const membershipWithUserIdOnly = await prisma.membership.updateManyAndReturn({
      *   select: { userId: true },
      *   where: {
      *     // ... provide filter here
@@ -8858,56 +8858,56 @@ export namespace Prisma {
      * Read more here: https://pris.ly/d/null-undefined
      * 
      */
-    updateManyAndReturn<T extends ParticipationUpdateManyAndReturnArgs>(args: SelectSubset<T, ParticipationUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ParticipationPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+    updateManyAndReturn<T extends MembershipUpdateManyAndReturnArgs>(args: SelectSubset<T, MembershipUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$MembershipPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
     /**
-     * Create or update one Participation.
-     * @param {ParticipationUpsertArgs} args - Arguments to update or create a Participation.
+     * Create or update one Membership.
+     * @param {MembershipUpsertArgs} args - Arguments to update or create a Membership.
      * @example
-     * // Update or create a Participation
-     * const participation = await prisma.participation.upsert({
+     * // Update or create a Membership
+     * const membership = await prisma.membership.upsert({
      *   create: {
-     *     // ... data to create a Participation
+     *     // ... data to create a Membership
      *   },
      *   update: {
      *     // ... in case it already exists, update
      *   },
      *   where: {
-     *     // ... the filter for the Participation we want to update
+     *     // ... the filter for the Membership we want to update
      *   }
      * })
      */
-    upsert<T extends ParticipationUpsertArgs>(args: SelectSubset<T, ParticipationUpsertArgs<ExtArgs>>): Prisma__ParticipationClient<$Result.GetResult<Prisma.$ParticipationPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+    upsert<T extends MembershipUpsertArgs>(args: SelectSubset<T, MembershipUpsertArgs<ExtArgs>>): Prisma__MembershipClient<$Result.GetResult<Prisma.$MembershipPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
 
     /**
-     * Count the number of Participations.
+     * Count the number of Memberships.
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     * @param {ParticipationCountArgs} args - Arguments to filter Participations to count.
+     * @param {MembershipCountArgs} args - Arguments to filter Memberships to count.
      * @example
-     * // Count the number of Participations
-     * const count = await prisma.participation.count({
+     * // Count the number of Memberships
+     * const count = await prisma.membership.count({
      *   where: {
-     *     // ... the filter for the Participations we want to count
+     *     // ... the filter for the Memberships we want to count
      *   }
      * })
     **/
-    count<T extends ParticipationCountArgs>(
-      args?: Subset<T, ParticipationCountArgs>,
+    count<T extends MembershipCountArgs>(
+      args?: Subset<T, MembershipCountArgs>,
     ): Prisma.PrismaPromise<
       T extends $Utils.Record<'select', any>
         ? T['select'] extends true
           ? number
-          : GetScalarType<T['select'], ParticipationCountAggregateOutputType>
+          : GetScalarType<T['select'], MembershipCountAggregateOutputType>
         : number
     >
 
     /**
-     * Allows you to perform aggregations operations on a Participation.
+     * Allows you to perform aggregations operations on a Membership.
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     * @param {ParticipationAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @param {MembershipAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
      * @example
      * // Ordered by age ascending
      * // Where email contains prisma.io
@@ -8927,13 +8927,13 @@ export namespace Prisma {
      *   take: 10,
      * })
     **/
-    aggregate<T extends ParticipationAggregateArgs>(args: Subset<T, ParticipationAggregateArgs>): Prisma.PrismaPromise<GetParticipationAggregateType<T>>
+    aggregate<T extends MembershipAggregateArgs>(args: Subset<T, MembershipAggregateArgs>): Prisma.PrismaPromise<GetMembershipAggregateType<T>>
 
     /**
-     * Group by Participation.
+     * Group by Membership.
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     * @param {ParticipationGroupByArgs} args - Group by arguments.
+     * @param {MembershipGroupByArgs} args - Group by arguments.
      * @example
      * // Group by city, order by createdAt, get count
      * const result = await prisma.user.groupBy({
@@ -8948,14 +8948,14 @@ export namespace Prisma {
      * 
     **/
     groupBy<
-      T extends ParticipationGroupByArgs,
+      T extends MembershipGroupByArgs,
       HasSelectOrTake extends Or<
         Extends<'skip', Keys<T>>,
         Extends<'take', Keys<T>>
       >,
       OrderByArg extends True extends HasSelectOrTake
-        ? { orderBy: ParticipationGroupByArgs['orderBy'] }
-        : { orderBy?: ParticipationGroupByArgs['orderBy'] },
+        ? { orderBy: MembershipGroupByArgs['orderBy'] }
+        : { orderBy?: MembershipGroupByArgs['orderBy'] },
       OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
       ByFields extends MaybeTupleToUnion<T['by']>,
       ByValid extends Has<ByFields, OrderFields>,
@@ -9004,20 +9004,20 @@ export namespace Prisma {
             ? never
             : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
         }[OrderFields]
-    >(args: SubsetIntersection<T, ParticipationGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetParticipationGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+    >(args: SubsetIntersection<T, MembershipGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetMembershipGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
   /**
-   * Fields of the Participation model
+   * Fields of the Membership model
    */
-  readonly fields: ParticipationFieldRefs;
+  readonly fields: MembershipFieldRefs;
   }
 
   /**
-   * The delegate class that acts as a "Promise-like" for Participation.
+   * The delegate class that acts as a "Promise-like" for Membership.
    * Why is this prefixed with `Prisma__`?
    * Because we want to prevent naming conflicts as mentioned in
    * https://github.com/prisma/prisma-client-js/issues/707
    */
-  export interface Prisma__ParticipationClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+  export interface Prisma__MembershipClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     user<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     group<T extends GroupDefaultArgs<ExtArgs> = {}>(args?: Subset<T, GroupDefaultArgs<ExtArgs>>): Prisma__GroupClient<$Result.GetResult<Prisma.$GroupPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
@@ -9047,429 +9047,429 @@ export namespace Prisma {
 
 
   /**
-   * Fields of the Participation model
+   * Fields of the Membership model
    */
-  interface ParticipationFieldRefs {
-    readonly userId: FieldRef<"Participation", 'Int'>
-    readonly groupId: FieldRef<"Participation", 'Int'>
-    readonly role: FieldRef<"Participation", 'Role'>
-    readonly endedAt: FieldRef<"Participation", 'DateTime'>
+  interface MembershipFieldRefs {
+    readonly userId: FieldRef<"Membership", 'Int'>
+    readonly groupId: FieldRef<"Membership", 'Int'>
+    readonly role: FieldRef<"Membership", 'Role'>
+    readonly endedAt: FieldRef<"Membership", 'DateTime'>
   }
     
 
   // Custom InputTypes
   /**
-   * Participation findUnique
+   * Membership findUnique
    */
-  export type ParticipationFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type MembershipFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Select specific fields to fetch from the Participation
+     * Select specific fields to fetch from the Membership
      */
-    select?: ParticipationSelect<ExtArgs> | null
+    select?: MembershipSelect<ExtArgs> | null
     /**
-     * Omit specific fields from the Participation
+     * Omit specific fields from the Membership
      */
-    omit?: ParticipationOmit<ExtArgs> | null
+    omit?: MembershipOmit<ExtArgs> | null
     /**
      * Choose, which related nodes to fetch as well
      */
-    include?: ParticipationInclude<ExtArgs> | null
+    include?: MembershipInclude<ExtArgs> | null
     /**
-     * Filter, which Participation to fetch.
+     * Filter, which Membership to fetch.
      */
-    where: ParticipationWhereUniqueInput
+    where: MembershipWhereUniqueInput
   }
 
   /**
-   * Participation findUniqueOrThrow
+   * Membership findUniqueOrThrow
    */
-  export type ParticipationFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type MembershipFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Select specific fields to fetch from the Participation
+     * Select specific fields to fetch from the Membership
      */
-    select?: ParticipationSelect<ExtArgs> | null
+    select?: MembershipSelect<ExtArgs> | null
     /**
-     * Omit specific fields from the Participation
+     * Omit specific fields from the Membership
      */
-    omit?: ParticipationOmit<ExtArgs> | null
+    omit?: MembershipOmit<ExtArgs> | null
     /**
      * Choose, which related nodes to fetch as well
      */
-    include?: ParticipationInclude<ExtArgs> | null
+    include?: MembershipInclude<ExtArgs> | null
     /**
-     * Filter, which Participation to fetch.
+     * Filter, which Membership to fetch.
      */
-    where: ParticipationWhereUniqueInput
+    where: MembershipWhereUniqueInput
   }
 
   /**
-   * Participation findFirst
+   * Membership findFirst
    */
-  export type ParticipationFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type MembershipFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Select specific fields to fetch from the Participation
+     * Select specific fields to fetch from the Membership
      */
-    select?: ParticipationSelect<ExtArgs> | null
+    select?: MembershipSelect<ExtArgs> | null
     /**
-     * Omit specific fields from the Participation
+     * Omit specific fields from the Membership
      */
-    omit?: ParticipationOmit<ExtArgs> | null
+    omit?: MembershipOmit<ExtArgs> | null
     /**
      * Choose, which related nodes to fetch as well
      */
-    include?: ParticipationInclude<ExtArgs> | null
+    include?: MembershipInclude<ExtArgs> | null
     /**
-     * Filter, which Participation to fetch.
+     * Filter, which Membership to fetch.
      */
-    where?: ParticipationWhereInput
+    where?: MembershipWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
      * 
-     * Determine the order of Participations to fetch.
+     * Determine the order of Memberships to fetch.
      */
-    orderBy?: ParticipationOrderByWithRelationInput | ParticipationOrderByWithRelationInput[]
+    orderBy?: MembershipOrderByWithRelationInput | MembershipOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
      * 
-     * Sets the position for searching for Participations.
+     * Sets the position for searching for Memberships.
      */
-    cursor?: ParticipationWhereUniqueInput
+    cursor?: MembershipWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
      * 
-     * Take `±n` Participations from the position of the cursor.
+     * Take `±n` Memberships from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
      * 
-     * Skip the first `n` Participations.
+     * Skip the first `n` Memberships.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
      * 
-     * Filter by unique combinations of Participations.
+     * Filter by unique combinations of Memberships.
      */
-    distinct?: ParticipationScalarFieldEnum | ParticipationScalarFieldEnum[]
+    distinct?: MembershipScalarFieldEnum | MembershipScalarFieldEnum[]
   }
 
   /**
-   * Participation findFirstOrThrow
+   * Membership findFirstOrThrow
    */
-  export type ParticipationFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type MembershipFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Select specific fields to fetch from the Participation
+     * Select specific fields to fetch from the Membership
      */
-    select?: ParticipationSelect<ExtArgs> | null
+    select?: MembershipSelect<ExtArgs> | null
     /**
-     * Omit specific fields from the Participation
+     * Omit specific fields from the Membership
      */
-    omit?: ParticipationOmit<ExtArgs> | null
+    omit?: MembershipOmit<ExtArgs> | null
     /**
      * Choose, which related nodes to fetch as well
      */
-    include?: ParticipationInclude<ExtArgs> | null
+    include?: MembershipInclude<ExtArgs> | null
     /**
-     * Filter, which Participation to fetch.
+     * Filter, which Membership to fetch.
      */
-    where?: ParticipationWhereInput
+    where?: MembershipWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
      * 
-     * Determine the order of Participations to fetch.
+     * Determine the order of Memberships to fetch.
      */
-    orderBy?: ParticipationOrderByWithRelationInput | ParticipationOrderByWithRelationInput[]
+    orderBy?: MembershipOrderByWithRelationInput | MembershipOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
      * 
-     * Sets the position for searching for Participations.
+     * Sets the position for searching for Memberships.
      */
-    cursor?: ParticipationWhereUniqueInput
+    cursor?: MembershipWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
      * 
-     * Take `±n` Participations from the position of the cursor.
+     * Take `±n` Memberships from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
      * 
-     * Skip the first `n` Participations.
+     * Skip the first `n` Memberships.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
      * 
-     * Filter by unique combinations of Participations.
+     * Filter by unique combinations of Memberships.
      */
-    distinct?: ParticipationScalarFieldEnum | ParticipationScalarFieldEnum[]
+    distinct?: MembershipScalarFieldEnum | MembershipScalarFieldEnum[]
   }
 
   /**
-   * Participation findMany
+   * Membership findMany
    */
-  export type ParticipationFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type MembershipFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Select specific fields to fetch from the Participation
+     * Select specific fields to fetch from the Membership
      */
-    select?: ParticipationSelect<ExtArgs> | null
+    select?: MembershipSelect<ExtArgs> | null
     /**
-     * Omit specific fields from the Participation
+     * Omit specific fields from the Membership
      */
-    omit?: ParticipationOmit<ExtArgs> | null
+    omit?: MembershipOmit<ExtArgs> | null
     /**
      * Choose, which related nodes to fetch as well
      */
-    include?: ParticipationInclude<ExtArgs> | null
+    include?: MembershipInclude<ExtArgs> | null
     /**
-     * Filter, which Participations to fetch.
+     * Filter, which Memberships to fetch.
      */
-    where?: ParticipationWhereInput
+    where?: MembershipWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
      * 
-     * Determine the order of Participations to fetch.
+     * Determine the order of Memberships to fetch.
      */
-    orderBy?: ParticipationOrderByWithRelationInput | ParticipationOrderByWithRelationInput[]
+    orderBy?: MembershipOrderByWithRelationInput | MembershipOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
      * 
-     * Sets the position for listing Participations.
+     * Sets the position for listing Memberships.
      */
-    cursor?: ParticipationWhereUniqueInput
+    cursor?: MembershipWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
      * 
-     * Take `±n` Participations from the position of the cursor.
+     * Take `±n` Memberships from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
      * 
-     * Skip the first `n` Participations.
+     * Skip the first `n` Memberships.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
      * 
-     * Filter by unique combinations of Participations.
+     * Filter by unique combinations of Memberships.
      */
-    distinct?: ParticipationScalarFieldEnum | ParticipationScalarFieldEnum[]
+    distinct?: MembershipScalarFieldEnum | MembershipScalarFieldEnum[]
   }
 
   /**
-   * Participation create
+   * Membership create
    */
-  export type ParticipationCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type MembershipCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Select specific fields to fetch from the Participation
+     * Select specific fields to fetch from the Membership
      */
-    select?: ParticipationSelect<ExtArgs> | null
+    select?: MembershipSelect<ExtArgs> | null
     /**
-     * Omit specific fields from the Participation
+     * Omit specific fields from the Membership
      */
-    omit?: ParticipationOmit<ExtArgs> | null
+    omit?: MembershipOmit<ExtArgs> | null
     /**
      * Choose, which related nodes to fetch as well
      */
-    include?: ParticipationInclude<ExtArgs> | null
+    include?: MembershipInclude<ExtArgs> | null
     /**
-     * The data needed to create a Participation.
+     * The data needed to create a Membership.
      */
-    data: XOR<ParticipationCreateInput, ParticipationUncheckedCreateInput>
+    data: XOR<MembershipCreateInput, MembershipUncheckedCreateInput>
   }
 
   /**
-   * Participation createMany
+   * Membership createMany
    */
-  export type ParticipationCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type MembershipCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * The data used to create many Participations.
+     * The data used to create many Memberships.
      */
-    data: ParticipationCreateManyInput | ParticipationCreateManyInput[]
+    data: MembershipCreateManyInput | MembershipCreateManyInput[]
     skipDuplicates?: boolean
   }
 
   /**
-   * Participation createManyAndReturn
+   * Membership createManyAndReturn
    */
-  export type ParticipationCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type MembershipCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Select specific fields to fetch from the Participation
+     * Select specific fields to fetch from the Membership
      */
-    select?: ParticipationSelectCreateManyAndReturn<ExtArgs> | null
+    select?: MembershipSelectCreateManyAndReturn<ExtArgs> | null
     /**
-     * Omit specific fields from the Participation
+     * Omit specific fields from the Membership
      */
-    omit?: ParticipationOmit<ExtArgs> | null
+    omit?: MembershipOmit<ExtArgs> | null
     /**
-     * The data used to create many Participations.
+     * The data used to create many Memberships.
      */
-    data: ParticipationCreateManyInput | ParticipationCreateManyInput[]
+    data: MembershipCreateManyInput | MembershipCreateManyInput[]
     skipDuplicates?: boolean
     /**
      * Choose, which related nodes to fetch as well
      */
-    include?: ParticipationIncludeCreateManyAndReturn<ExtArgs> | null
+    include?: MembershipIncludeCreateManyAndReturn<ExtArgs> | null
   }
 
   /**
-   * Participation update
+   * Membership update
    */
-  export type ParticipationUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type MembershipUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Select specific fields to fetch from the Participation
+     * Select specific fields to fetch from the Membership
      */
-    select?: ParticipationSelect<ExtArgs> | null
+    select?: MembershipSelect<ExtArgs> | null
     /**
-     * Omit specific fields from the Participation
+     * Omit specific fields from the Membership
      */
-    omit?: ParticipationOmit<ExtArgs> | null
+    omit?: MembershipOmit<ExtArgs> | null
     /**
      * Choose, which related nodes to fetch as well
      */
-    include?: ParticipationInclude<ExtArgs> | null
+    include?: MembershipInclude<ExtArgs> | null
     /**
-     * The data needed to update a Participation.
+     * The data needed to update a Membership.
      */
-    data: XOR<ParticipationUpdateInput, ParticipationUncheckedUpdateInput>
+    data: XOR<MembershipUpdateInput, MembershipUncheckedUpdateInput>
     /**
-     * Choose, which Participation to update.
+     * Choose, which Membership to update.
      */
-    where: ParticipationWhereUniqueInput
+    where: MembershipWhereUniqueInput
   }
 
   /**
-   * Participation updateMany
+   * Membership updateMany
    */
-  export type ParticipationUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type MembershipUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * The data used to update Participations.
+     * The data used to update Memberships.
      */
-    data: XOR<ParticipationUpdateManyMutationInput, ParticipationUncheckedUpdateManyInput>
+    data: XOR<MembershipUpdateManyMutationInput, MembershipUncheckedUpdateManyInput>
     /**
-     * Filter which Participations to update
+     * Filter which Memberships to update
      */
-    where?: ParticipationWhereInput
+    where?: MembershipWhereInput
     /**
-     * Limit how many Participations to update.
+     * Limit how many Memberships to update.
      */
     limit?: number
   }
 
   /**
-   * Participation updateManyAndReturn
+   * Membership updateManyAndReturn
    */
-  export type ParticipationUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type MembershipUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Select specific fields to fetch from the Participation
+     * Select specific fields to fetch from the Membership
      */
-    select?: ParticipationSelectUpdateManyAndReturn<ExtArgs> | null
+    select?: MembershipSelectUpdateManyAndReturn<ExtArgs> | null
     /**
-     * Omit specific fields from the Participation
+     * Omit specific fields from the Membership
      */
-    omit?: ParticipationOmit<ExtArgs> | null
+    omit?: MembershipOmit<ExtArgs> | null
     /**
-     * The data used to update Participations.
+     * The data used to update Memberships.
      */
-    data: XOR<ParticipationUpdateManyMutationInput, ParticipationUncheckedUpdateManyInput>
+    data: XOR<MembershipUpdateManyMutationInput, MembershipUncheckedUpdateManyInput>
     /**
-     * Filter which Participations to update
+     * Filter which Memberships to update
      */
-    where?: ParticipationWhereInput
+    where?: MembershipWhereInput
     /**
-     * Limit how many Participations to update.
+     * Limit how many Memberships to update.
      */
     limit?: number
     /**
      * Choose, which related nodes to fetch as well
      */
-    include?: ParticipationIncludeUpdateManyAndReturn<ExtArgs> | null
+    include?: MembershipIncludeUpdateManyAndReturn<ExtArgs> | null
   }
 
   /**
-   * Participation upsert
+   * Membership upsert
    */
-  export type ParticipationUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type MembershipUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Select specific fields to fetch from the Participation
+     * Select specific fields to fetch from the Membership
      */
-    select?: ParticipationSelect<ExtArgs> | null
+    select?: MembershipSelect<ExtArgs> | null
     /**
-     * Omit specific fields from the Participation
+     * Omit specific fields from the Membership
      */
-    omit?: ParticipationOmit<ExtArgs> | null
+    omit?: MembershipOmit<ExtArgs> | null
     /**
      * Choose, which related nodes to fetch as well
      */
-    include?: ParticipationInclude<ExtArgs> | null
+    include?: MembershipInclude<ExtArgs> | null
     /**
-     * The filter to search for the Participation to update in case it exists.
+     * The filter to search for the Membership to update in case it exists.
      */
-    where: ParticipationWhereUniqueInput
+    where: MembershipWhereUniqueInput
     /**
-     * In case the Participation found by the `where` argument doesn't exist, create a new Participation with this data.
+     * In case the Membership found by the `where` argument doesn't exist, create a new Membership with this data.
      */
-    create: XOR<ParticipationCreateInput, ParticipationUncheckedCreateInput>
+    create: XOR<MembershipCreateInput, MembershipUncheckedCreateInput>
     /**
-     * In case the Participation was found with the provided `where` argument, update it with this data.
+     * In case the Membership was found with the provided `where` argument, update it with this data.
      */
-    update: XOR<ParticipationUpdateInput, ParticipationUncheckedUpdateInput>
+    update: XOR<MembershipUpdateInput, MembershipUncheckedUpdateInput>
   }
 
   /**
-   * Participation delete
+   * Membership delete
    */
-  export type ParticipationDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type MembershipDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Select specific fields to fetch from the Participation
+     * Select specific fields to fetch from the Membership
      */
-    select?: ParticipationSelect<ExtArgs> | null
+    select?: MembershipSelect<ExtArgs> | null
     /**
-     * Omit specific fields from the Participation
+     * Omit specific fields from the Membership
      */
-    omit?: ParticipationOmit<ExtArgs> | null
+    omit?: MembershipOmit<ExtArgs> | null
     /**
      * Choose, which related nodes to fetch as well
      */
-    include?: ParticipationInclude<ExtArgs> | null
+    include?: MembershipInclude<ExtArgs> | null
     /**
-     * Filter which Participation to delete.
+     * Filter which Membership to delete.
      */
-    where: ParticipationWhereUniqueInput
+    where: MembershipWhereUniqueInput
   }
 
   /**
-   * Participation deleteMany
+   * Membership deleteMany
    */
-  export type ParticipationDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type MembershipDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Filter which Participations to delete
+     * Filter which Memberships to delete
      */
-    where?: ParticipationWhereInput
+    where?: MembershipWhereInput
     /**
-     * Limit how many Participations to delete.
+     * Limit how many Memberships to delete.
      */
     limit?: number
   }
 
   /**
-   * Participation without action
+   * Membership without action
    */
-  export type ParticipationDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type MembershipDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
-     * Select specific fields to fetch from the Participation
+     * Select specific fields to fetch from the Membership
      */
-    select?: ParticipationSelect<ExtArgs> | null
+    select?: MembershipSelect<ExtArgs> | null
     /**
-     * Omit specific fields from the Participation
+     * Omit specific fields from the Membership
      */
-    omit?: ParticipationOmit<ExtArgs> | null
+    omit?: MembershipOmit<ExtArgs> | null
     /**
      * Choose, which related nodes to fetch as well
      */
-    include?: ParticipationInclude<ExtArgs> | null
+    include?: MembershipInclude<ExtArgs> | null
   }
 
 
@@ -11863,14 +11863,14 @@ export namespace Prisma {
   export type GroupScalarFieldEnum = (typeof GroupScalarFieldEnum)[keyof typeof GroupScalarFieldEnum]
 
 
-  export const ParticipationScalarFieldEnum: {
+  export const MembershipScalarFieldEnum: {
     userId: 'userId',
     groupId: 'groupId',
     role: 'role',
     endedAt: 'endedAt'
   };
 
-  export type ParticipationScalarFieldEnum = (typeof ParticipationScalarFieldEnum)[keyof typeof ParticipationScalarFieldEnum]
+  export type MembershipScalarFieldEnum = (typeof MembershipScalarFieldEnum)[keyof typeof MembershipScalarFieldEnum]
 
 
   export const ChatScalarFieldEnum: {
@@ -12104,7 +12104,7 @@ export namespace Prisma {
     receivedRequests?: RequestListRelationFilter
     friendshipsA?: FriendshipListRelationFilter
     friendshipsB?: FriendshipListRelationFilter
-    participations?: ParticipationListRelationFilter
+    memberships?: MembershipListRelationFilter
     messages?: MessageListRelationFilter
     password?: XOR<PasswordNullableScalarRelationFilter, PasswordWhereInput> | null
   }
@@ -12119,7 +12119,7 @@ export namespace Prisma {
     receivedRequests?: RequestOrderByRelationAggregateInput
     friendshipsA?: FriendshipOrderByRelationAggregateInput
     friendshipsB?: FriendshipOrderByRelationAggregateInput
-    participations?: ParticipationOrderByRelationAggregateInput
+    memberships?: MembershipOrderByRelationAggregateInput
     messages?: MessageOrderByRelationAggregateInput
     password?: PasswordOrderByWithRelationInput
   }
@@ -12137,7 +12137,7 @@ export namespace Prisma {
     receivedRequests?: RequestListRelationFilter
     friendshipsA?: FriendshipListRelationFilter
     friendshipsB?: FriendshipListRelationFilter
-    participations?: ParticipationListRelationFilter
+    memberships?: MembershipListRelationFilter
     messages?: MessageListRelationFilter
     password?: XOR<PasswordNullableScalarRelationFilter, PasswordWhereInput> | null
   }, "id" | "username">
@@ -12316,7 +12316,7 @@ export namespace Prisma {
     name?: StringNullableFilter<"Group"> | string | null
     avatarUrl?: StringNullableFilter<"Group"> | string | null
     description?: StringNullableFilter<"Group"> | string | null
-    participations?: ParticipationListRelationFilter
+    memberships?: MembershipListRelationFilter
     chat?: XOR<ChatNullableScalarRelationFilter, ChatWhereInput> | null
   }
 
@@ -12325,7 +12325,7 @@ export namespace Prisma {
     name?: SortOrderInput | SortOrder
     avatarUrl?: SortOrderInput | SortOrder
     description?: SortOrderInput | SortOrder
-    participations?: ParticipationOrderByRelationAggregateInput
+    memberships?: MembershipOrderByRelationAggregateInput
     chat?: ChatOrderByWithRelationInput
   }
 
@@ -12337,7 +12337,7 @@ export namespace Prisma {
     name?: StringNullableFilter<"Group"> | string | null
     avatarUrl?: StringNullableFilter<"Group"> | string | null
     description?: StringNullableFilter<"Group"> | string | null
-    participations?: ParticipationListRelationFilter
+    memberships?: MembershipListRelationFilter
     chat?: XOR<ChatNullableScalarRelationFilter, ChatWhereInput> | null
   }, "id">
 
@@ -12363,19 +12363,19 @@ export namespace Prisma {
     description?: StringNullableWithAggregatesFilter<"Group"> | string | null
   }
 
-  export type ParticipationWhereInput = {
-    AND?: ParticipationWhereInput | ParticipationWhereInput[]
-    OR?: ParticipationWhereInput[]
-    NOT?: ParticipationWhereInput | ParticipationWhereInput[]
-    userId?: IntFilter<"Participation"> | number
-    groupId?: IntFilter<"Participation"> | number
-    role?: EnumRoleFilter<"Participation"> | $Enums.Role
-    endedAt?: DateTimeNullableFilter<"Participation"> | Date | string | null
+  export type MembershipWhereInput = {
+    AND?: MembershipWhereInput | MembershipWhereInput[]
+    OR?: MembershipWhereInput[]
+    NOT?: MembershipWhereInput | MembershipWhereInput[]
+    userId?: IntFilter<"Membership"> | number
+    groupId?: IntFilter<"Membership"> | number
+    role?: EnumRoleFilter<"Membership"> | $Enums.Role
+    endedAt?: DateTimeNullableFilter<"Membership"> | Date | string | null
     user?: XOR<UserScalarRelationFilter, UserWhereInput>
     group?: XOR<GroupScalarRelationFilter, GroupWhereInput>
   }
 
-  export type ParticipationOrderByWithRelationInput = {
+  export type MembershipOrderByWithRelationInput = {
     userId?: SortOrder
     groupId?: SortOrder
     role?: SortOrder
@@ -12384,39 +12384,39 @@ export namespace Prisma {
     group?: GroupOrderByWithRelationInput
   }
 
-  export type ParticipationWhereUniqueInput = Prisma.AtLeast<{
-    userId_groupId?: ParticipationUserIdGroupIdCompoundUniqueInput
-    AND?: ParticipationWhereInput | ParticipationWhereInput[]
-    OR?: ParticipationWhereInput[]
-    NOT?: ParticipationWhereInput | ParticipationWhereInput[]
-    userId?: IntFilter<"Participation"> | number
-    groupId?: IntFilter<"Participation"> | number
-    role?: EnumRoleFilter<"Participation"> | $Enums.Role
-    endedAt?: DateTimeNullableFilter<"Participation"> | Date | string | null
+  export type MembershipWhereUniqueInput = Prisma.AtLeast<{
+    userId_groupId?: MembershipUserIdGroupIdCompoundUniqueInput
+    AND?: MembershipWhereInput | MembershipWhereInput[]
+    OR?: MembershipWhereInput[]
+    NOT?: MembershipWhereInput | MembershipWhereInput[]
+    userId?: IntFilter<"Membership"> | number
+    groupId?: IntFilter<"Membership"> | number
+    role?: EnumRoleFilter<"Membership"> | $Enums.Role
+    endedAt?: DateTimeNullableFilter<"Membership"> | Date | string | null
     user?: XOR<UserScalarRelationFilter, UserWhereInput>
     group?: XOR<GroupScalarRelationFilter, GroupWhereInput>
   }, "userId_groupId">
 
-  export type ParticipationOrderByWithAggregationInput = {
+  export type MembershipOrderByWithAggregationInput = {
     userId?: SortOrder
     groupId?: SortOrder
     role?: SortOrder
     endedAt?: SortOrderInput | SortOrder
-    _count?: ParticipationCountOrderByAggregateInput
-    _avg?: ParticipationAvgOrderByAggregateInput
-    _max?: ParticipationMaxOrderByAggregateInput
-    _min?: ParticipationMinOrderByAggregateInput
-    _sum?: ParticipationSumOrderByAggregateInput
+    _count?: MembershipCountOrderByAggregateInput
+    _avg?: MembershipAvgOrderByAggregateInput
+    _max?: MembershipMaxOrderByAggregateInput
+    _min?: MembershipMinOrderByAggregateInput
+    _sum?: MembershipSumOrderByAggregateInput
   }
 
-  export type ParticipationScalarWhereWithAggregatesInput = {
-    AND?: ParticipationScalarWhereWithAggregatesInput | ParticipationScalarWhereWithAggregatesInput[]
-    OR?: ParticipationScalarWhereWithAggregatesInput[]
-    NOT?: ParticipationScalarWhereWithAggregatesInput | ParticipationScalarWhereWithAggregatesInput[]
-    userId?: IntWithAggregatesFilter<"Participation"> | number
-    groupId?: IntWithAggregatesFilter<"Participation"> | number
-    role?: EnumRoleWithAggregatesFilter<"Participation"> | $Enums.Role
-    endedAt?: DateTimeNullableWithAggregatesFilter<"Participation"> | Date | string | null
+  export type MembershipScalarWhereWithAggregatesInput = {
+    AND?: MembershipScalarWhereWithAggregatesInput | MembershipScalarWhereWithAggregatesInput[]
+    OR?: MembershipScalarWhereWithAggregatesInput[]
+    NOT?: MembershipScalarWhereWithAggregatesInput | MembershipScalarWhereWithAggregatesInput[]
+    userId?: IntWithAggregatesFilter<"Membership"> | number
+    groupId?: IntWithAggregatesFilter<"Membership"> | number
+    role?: EnumRoleWithAggregatesFilter<"Membership"> | $Enums.Role
+    endedAt?: DateTimeNullableWithAggregatesFilter<"Membership"> | Date | string | null
   }
 
   export type ChatWhereInput = {
@@ -12611,7 +12611,7 @@ export namespace Prisma {
     receivedRequests?: RequestCreateNestedManyWithoutReceiverInput
     friendshipsA?: FriendshipCreateNestedManyWithoutFriendBInput
     friendshipsB?: FriendshipCreateNestedManyWithoutFriendAInput
-    participations?: ParticipationCreateNestedManyWithoutUserInput
+    memberships?: MembershipCreateNestedManyWithoutUserInput
     messages?: MessageCreateNestedManyWithoutUserInput
     password?: PasswordCreateNestedOneWithoutUserInput
   }
@@ -12626,7 +12626,7 @@ export namespace Prisma {
     receivedRequests?: RequestUncheckedCreateNestedManyWithoutReceiverInput
     friendshipsA?: FriendshipUncheckedCreateNestedManyWithoutFriendBInput
     friendshipsB?: FriendshipUncheckedCreateNestedManyWithoutFriendAInput
-    participations?: ParticipationUncheckedCreateNestedManyWithoutUserInput
+    memberships?: MembershipUncheckedCreateNestedManyWithoutUserInput
     messages?: MessageUncheckedCreateNestedManyWithoutUserInput
     password?: PasswordUncheckedCreateNestedOneWithoutUserInput
   }
@@ -12640,7 +12640,7 @@ export namespace Prisma {
     receivedRequests?: RequestUpdateManyWithoutReceiverNestedInput
     friendshipsA?: FriendshipUpdateManyWithoutFriendBNestedInput
     friendshipsB?: FriendshipUpdateManyWithoutFriendANestedInput
-    participations?: ParticipationUpdateManyWithoutUserNestedInput
+    memberships?: MembershipUpdateManyWithoutUserNestedInput
     messages?: MessageUpdateManyWithoutUserNestedInput
     password?: PasswordUpdateOneWithoutUserNestedInput
   }
@@ -12655,7 +12655,7 @@ export namespace Prisma {
     receivedRequests?: RequestUncheckedUpdateManyWithoutReceiverNestedInput
     friendshipsA?: FriendshipUncheckedUpdateManyWithoutFriendBNestedInput
     friendshipsB?: FriendshipUncheckedUpdateManyWithoutFriendANestedInput
-    participations?: ParticipationUncheckedUpdateManyWithoutUserNestedInput
+    memberships?: MembershipUncheckedUpdateManyWithoutUserNestedInput
     messages?: MessageUncheckedUpdateManyWithoutUserNestedInput
     password?: PasswordUncheckedUpdateOneWithoutUserNestedInput
   }
@@ -12799,7 +12799,7 @@ export namespace Prisma {
     name?: string | null
     avatarUrl?: string | null
     description?: string | null
-    participations?: ParticipationCreateNestedManyWithoutGroupInput
+    memberships?: MembershipCreateNestedManyWithoutGroupInput
     chat?: ChatCreateNestedOneWithoutGroupInput
   }
 
@@ -12808,7 +12808,7 @@ export namespace Prisma {
     name?: string | null
     avatarUrl?: string | null
     description?: string | null
-    participations?: ParticipationUncheckedCreateNestedManyWithoutGroupInput
+    memberships?: MembershipUncheckedCreateNestedManyWithoutGroupInput
     chat?: ChatUncheckedCreateNestedOneWithoutGroupInput
   }
 
@@ -12816,7 +12816,7 @@ export namespace Prisma {
     name?: NullableStringFieldUpdateOperationsInput | string | null
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
-    participations?: ParticipationUpdateManyWithoutGroupNestedInput
+    memberships?: MembershipUpdateManyWithoutGroupNestedInput
     chat?: ChatUpdateOneWithoutGroupNestedInput
   }
 
@@ -12825,7 +12825,7 @@ export namespace Prisma {
     name?: NullableStringFieldUpdateOperationsInput | string | null
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
-    participations?: ParticipationUncheckedUpdateManyWithoutGroupNestedInput
+    memberships?: MembershipUncheckedUpdateManyWithoutGroupNestedInput
     chat?: ChatUncheckedUpdateOneWithoutGroupNestedInput
   }
 
@@ -12849,47 +12849,47 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
-  export type ParticipationCreateInput = {
+  export type MembershipCreateInput = {
     role?: $Enums.Role
     endedAt?: Date | string | null
-    user: UserCreateNestedOneWithoutParticipationsInput
-    group: GroupCreateNestedOneWithoutParticipationsInput
+    user: UserCreateNestedOneWithoutMembershipsInput
+    group: GroupCreateNestedOneWithoutMembershipsInput
   }
 
-  export type ParticipationUncheckedCreateInput = {
+  export type MembershipUncheckedCreateInput = {
     userId: number
     groupId: number
     role?: $Enums.Role
     endedAt?: Date | string | null
   }
 
-  export type ParticipationUpdateInput = {
+  export type MembershipUpdateInput = {
     role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
     endedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    user?: UserUpdateOneRequiredWithoutParticipationsNestedInput
-    group?: GroupUpdateOneRequiredWithoutParticipationsNestedInput
+    user?: UserUpdateOneRequiredWithoutMembershipsNestedInput
+    group?: GroupUpdateOneRequiredWithoutMembershipsNestedInput
   }
 
-  export type ParticipationUncheckedUpdateInput = {
+  export type MembershipUncheckedUpdateInput = {
     userId?: IntFieldUpdateOperationsInput | number
     groupId?: IntFieldUpdateOperationsInput | number
     role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
     endedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
-  export type ParticipationCreateManyInput = {
+  export type MembershipCreateManyInput = {
     userId: number
     groupId: number
     role?: $Enums.Role
     endedAt?: Date | string | null
   }
 
-  export type ParticipationUpdateManyMutationInput = {
+  export type MembershipUpdateManyMutationInput = {
     role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
     endedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
-  export type ParticipationUncheckedUpdateManyInput = {
+  export type MembershipUncheckedUpdateManyInput = {
     userId?: IntFieldUpdateOperationsInput | number
     groupId?: IntFieldUpdateOperationsInput | number
     role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
@@ -13131,10 +13131,10 @@ export namespace Prisma {
     none?: FriendshipWhereInput
   }
 
-  export type ParticipationListRelationFilter = {
-    every?: ParticipationWhereInput
-    some?: ParticipationWhereInput
-    none?: ParticipationWhereInput
+  export type MembershipListRelationFilter = {
+    every?: MembershipWhereInput
+    some?: MembershipWhereInput
+    none?: MembershipWhereInput
   }
 
   export type MessageListRelationFilter = {
@@ -13161,7 +13161,7 @@ export namespace Prisma {
     _count?: SortOrder
   }
 
-  export type ParticipationOrderByRelationAggregateInput = {
+  export type MembershipOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -13397,38 +13397,38 @@ export namespace Prisma {
     isNot?: GroupWhereInput
   }
 
-  export type ParticipationUserIdGroupIdCompoundUniqueInput = {
+  export type MembershipUserIdGroupIdCompoundUniqueInput = {
     userId: number
     groupId: number
   }
 
-  export type ParticipationCountOrderByAggregateInput = {
+  export type MembershipCountOrderByAggregateInput = {
     userId?: SortOrder
     groupId?: SortOrder
     role?: SortOrder
     endedAt?: SortOrder
   }
 
-  export type ParticipationAvgOrderByAggregateInput = {
+  export type MembershipAvgOrderByAggregateInput = {
     userId?: SortOrder
     groupId?: SortOrder
   }
 
-  export type ParticipationMaxOrderByAggregateInput = {
-    userId?: SortOrder
-    groupId?: SortOrder
-    role?: SortOrder
-    endedAt?: SortOrder
-  }
-
-  export type ParticipationMinOrderByAggregateInput = {
+  export type MembershipMaxOrderByAggregateInput = {
     userId?: SortOrder
     groupId?: SortOrder
     role?: SortOrder
     endedAt?: SortOrder
   }
 
-  export type ParticipationSumOrderByAggregateInput = {
+  export type MembershipMinOrderByAggregateInput = {
+    userId?: SortOrder
+    groupId?: SortOrder
+    role?: SortOrder
+    endedAt?: SortOrder
+  }
+
+  export type MembershipSumOrderByAggregateInput = {
     userId?: SortOrder
     groupId?: SortOrder
   }
@@ -13670,11 +13670,11 @@ export namespace Prisma {
     connect?: FriendshipWhereUniqueInput | FriendshipWhereUniqueInput[]
   }
 
-  export type ParticipationCreateNestedManyWithoutUserInput = {
-    create?: XOR<ParticipationCreateWithoutUserInput, ParticipationUncheckedCreateWithoutUserInput> | ParticipationCreateWithoutUserInput[] | ParticipationUncheckedCreateWithoutUserInput[]
-    connectOrCreate?: ParticipationCreateOrConnectWithoutUserInput | ParticipationCreateOrConnectWithoutUserInput[]
-    createMany?: ParticipationCreateManyUserInputEnvelope
-    connect?: ParticipationWhereUniqueInput | ParticipationWhereUniqueInput[]
+  export type MembershipCreateNestedManyWithoutUserInput = {
+    create?: XOR<MembershipCreateWithoutUserInput, MembershipUncheckedCreateWithoutUserInput> | MembershipCreateWithoutUserInput[] | MembershipUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: MembershipCreateOrConnectWithoutUserInput | MembershipCreateOrConnectWithoutUserInput[]
+    createMany?: MembershipCreateManyUserInputEnvelope
+    connect?: MembershipWhereUniqueInput | MembershipWhereUniqueInput[]
   }
 
   export type MessageCreateNestedManyWithoutUserInput = {
@@ -13718,11 +13718,11 @@ export namespace Prisma {
     connect?: FriendshipWhereUniqueInput | FriendshipWhereUniqueInput[]
   }
 
-  export type ParticipationUncheckedCreateNestedManyWithoutUserInput = {
-    create?: XOR<ParticipationCreateWithoutUserInput, ParticipationUncheckedCreateWithoutUserInput> | ParticipationCreateWithoutUserInput[] | ParticipationUncheckedCreateWithoutUserInput[]
-    connectOrCreate?: ParticipationCreateOrConnectWithoutUserInput | ParticipationCreateOrConnectWithoutUserInput[]
-    createMany?: ParticipationCreateManyUserInputEnvelope
-    connect?: ParticipationWhereUniqueInput | ParticipationWhereUniqueInput[]
+  export type MembershipUncheckedCreateNestedManyWithoutUserInput = {
+    create?: XOR<MembershipCreateWithoutUserInput, MembershipUncheckedCreateWithoutUserInput> | MembershipCreateWithoutUserInput[] | MembershipUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: MembershipCreateOrConnectWithoutUserInput | MembershipCreateOrConnectWithoutUserInput[]
+    createMany?: MembershipCreateManyUserInputEnvelope
+    connect?: MembershipWhereUniqueInput | MembershipWhereUniqueInput[]
   }
 
   export type MessageUncheckedCreateNestedManyWithoutUserInput = {
@@ -13798,18 +13798,18 @@ export namespace Prisma {
     deleteMany?: FriendshipScalarWhereInput | FriendshipScalarWhereInput[]
   }
 
-  export type ParticipationUpdateManyWithoutUserNestedInput = {
-    create?: XOR<ParticipationCreateWithoutUserInput, ParticipationUncheckedCreateWithoutUserInput> | ParticipationCreateWithoutUserInput[] | ParticipationUncheckedCreateWithoutUserInput[]
-    connectOrCreate?: ParticipationCreateOrConnectWithoutUserInput | ParticipationCreateOrConnectWithoutUserInput[]
-    upsert?: ParticipationUpsertWithWhereUniqueWithoutUserInput | ParticipationUpsertWithWhereUniqueWithoutUserInput[]
-    createMany?: ParticipationCreateManyUserInputEnvelope
-    set?: ParticipationWhereUniqueInput | ParticipationWhereUniqueInput[]
-    disconnect?: ParticipationWhereUniqueInput | ParticipationWhereUniqueInput[]
-    delete?: ParticipationWhereUniqueInput | ParticipationWhereUniqueInput[]
-    connect?: ParticipationWhereUniqueInput | ParticipationWhereUniqueInput[]
-    update?: ParticipationUpdateWithWhereUniqueWithoutUserInput | ParticipationUpdateWithWhereUniqueWithoutUserInput[]
-    updateMany?: ParticipationUpdateManyWithWhereWithoutUserInput | ParticipationUpdateManyWithWhereWithoutUserInput[]
-    deleteMany?: ParticipationScalarWhereInput | ParticipationScalarWhereInput[]
+  export type MembershipUpdateManyWithoutUserNestedInput = {
+    create?: XOR<MembershipCreateWithoutUserInput, MembershipUncheckedCreateWithoutUserInput> | MembershipCreateWithoutUserInput[] | MembershipUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: MembershipCreateOrConnectWithoutUserInput | MembershipCreateOrConnectWithoutUserInput[]
+    upsert?: MembershipUpsertWithWhereUniqueWithoutUserInput | MembershipUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: MembershipCreateManyUserInputEnvelope
+    set?: MembershipWhereUniqueInput | MembershipWhereUniqueInput[]
+    disconnect?: MembershipWhereUniqueInput | MembershipWhereUniqueInput[]
+    delete?: MembershipWhereUniqueInput | MembershipWhereUniqueInput[]
+    connect?: MembershipWhereUniqueInput | MembershipWhereUniqueInput[]
+    update?: MembershipUpdateWithWhereUniqueWithoutUserInput | MembershipUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: MembershipUpdateManyWithWhereWithoutUserInput | MembershipUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: MembershipScalarWhereInput | MembershipScalarWhereInput[]
   }
 
   export type MessageUpdateManyWithoutUserNestedInput = {
@@ -13900,18 +13900,18 @@ export namespace Prisma {
     deleteMany?: FriendshipScalarWhereInput | FriendshipScalarWhereInput[]
   }
 
-  export type ParticipationUncheckedUpdateManyWithoutUserNestedInput = {
-    create?: XOR<ParticipationCreateWithoutUserInput, ParticipationUncheckedCreateWithoutUserInput> | ParticipationCreateWithoutUserInput[] | ParticipationUncheckedCreateWithoutUserInput[]
-    connectOrCreate?: ParticipationCreateOrConnectWithoutUserInput | ParticipationCreateOrConnectWithoutUserInput[]
-    upsert?: ParticipationUpsertWithWhereUniqueWithoutUserInput | ParticipationUpsertWithWhereUniqueWithoutUserInput[]
-    createMany?: ParticipationCreateManyUserInputEnvelope
-    set?: ParticipationWhereUniqueInput | ParticipationWhereUniqueInput[]
-    disconnect?: ParticipationWhereUniqueInput | ParticipationWhereUniqueInput[]
-    delete?: ParticipationWhereUniqueInput | ParticipationWhereUniqueInput[]
-    connect?: ParticipationWhereUniqueInput | ParticipationWhereUniqueInput[]
-    update?: ParticipationUpdateWithWhereUniqueWithoutUserInput | ParticipationUpdateWithWhereUniqueWithoutUserInput[]
-    updateMany?: ParticipationUpdateManyWithWhereWithoutUserInput | ParticipationUpdateManyWithWhereWithoutUserInput[]
-    deleteMany?: ParticipationScalarWhereInput | ParticipationScalarWhereInput[]
+  export type MembershipUncheckedUpdateManyWithoutUserNestedInput = {
+    create?: XOR<MembershipCreateWithoutUserInput, MembershipUncheckedCreateWithoutUserInput> | MembershipCreateWithoutUserInput[] | MembershipUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: MembershipCreateOrConnectWithoutUserInput | MembershipCreateOrConnectWithoutUserInput[]
+    upsert?: MembershipUpsertWithWhereUniqueWithoutUserInput | MembershipUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: MembershipCreateManyUserInputEnvelope
+    set?: MembershipWhereUniqueInput | MembershipWhereUniqueInput[]
+    disconnect?: MembershipWhereUniqueInput | MembershipWhereUniqueInput[]
+    delete?: MembershipWhereUniqueInput | MembershipWhereUniqueInput[]
+    connect?: MembershipWhereUniqueInput | MembershipWhereUniqueInput[]
+    update?: MembershipUpdateWithWhereUniqueWithoutUserInput | MembershipUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: MembershipUpdateManyWithWhereWithoutUserInput | MembershipUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: MembershipScalarWhereInput | MembershipScalarWhereInput[]
   }
 
   export type MessageUncheckedUpdateManyWithoutUserNestedInput = {
@@ -14044,11 +14044,11 @@ export namespace Prisma {
     update?: XOR<XOR<ChatUpdateToOneWithWhereWithoutFriendshipInput, ChatUpdateWithoutFriendshipInput>, ChatUncheckedUpdateWithoutFriendshipInput>
   }
 
-  export type ParticipationCreateNestedManyWithoutGroupInput = {
-    create?: XOR<ParticipationCreateWithoutGroupInput, ParticipationUncheckedCreateWithoutGroupInput> | ParticipationCreateWithoutGroupInput[] | ParticipationUncheckedCreateWithoutGroupInput[]
-    connectOrCreate?: ParticipationCreateOrConnectWithoutGroupInput | ParticipationCreateOrConnectWithoutGroupInput[]
-    createMany?: ParticipationCreateManyGroupInputEnvelope
-    connect?: ParticipationWhereUniqueInput | ParticipationWhereUniqueInput[]
+  export type MembershipCreateNestedManyWithoutGroupInput = {
+    create?: XOR<MembershipCreateWithoutGroupInput, MembershipUncheckedCreateWithoutGroupInput> | MembershipCreateWithoutGroupInput[] | MembershipUncheckedCreateWithoutGroupInput[]
+    connectOrCreate?: MembershipCreateOrConnectWithoutGroupInput | MembershipCreateOrConnectWithoutGroupInput[]
+    createMany?: MembershipCreateManyGroupInputEnvelope
+    connect?: MembershipWhereUniqueInput | MembershipWhereUniqueInput[]
   }
 
   export type ChatCreateNestedOneWithoutGroupInput = {
@@ -14057,11 +14057,11 @@ export namespace Prisma {
     connect?: ChatWhereUniqueInput
   }
 
-  export type ParticipationUncheckedCreateNestedManyWithoutGroupInput = {
-    create?: XOR<ParticipationCreateWithoutGroupInput, ParticipationUncheckedCreateWithoutGroupInput> | ParticipationCreateWithoutGroupInput[] | ParticipationUncheckedCreateWithoutGroupInput[]
-    connectOrCreate?: ParticipationCreateOrConnectWithoutGroupInput | ParticipationCreateOrConnectWithoutGroupInput[]
-    createMany?: ParticipationCreateManyGroupInputEnvelope
-    connect?: ParticipationWhereUniqueInput | ParticipationWhereUniqueInput[]
+  export type MembershipUncheckedCreateNestedManyWithoutGroupInput = {
+    create?: XOR<MembershipCreateWithoutGroupInput, MembershipUncheckedCreateWithoutGroupInput> | MembershipCreateWithoutGroupInput[] | MembershipUncheckedCreateWithoutGroupInput[]
+    connectOrCreate?: MembershipCreateOrConnectWithoutGroupInput | MembershipCreateOrConnectWithoutGroupInput[]
+    createMany?: MembershipCreateManyGroupInputEnvelope
+    connect?: MembershipWhereUniqueInput | MembershipWhereUniqueInput[]
   }
 
   export type ChatUncheckedCreateNestedOneWithoutGroupInput = {
@@ -14070,18 +14070,18 @@ export namespace Prisma {
     connect?: ChatWhereUniqueInput
   }
 
-  export type ParticipationUpdateManyWithoutGroupNestedInput = {
-    create?: XOR<ParticipationCreateWithoutGroupInput, ParticipationUncheckedCreateWithoutGroupInput> | ParticipationCreateWithoutGroupInput[] | ParticipationUncheckedCreateWithoutGroupInput[]
-    connectOrCreate?: ParticipationCreateOrConnectWithoutGroupInput | ParticipationCreateOrConnectWithoutGroupInput[]
-    upsert?: ParticipationUpsertWithWhereUniqueWithoutGroupInput | ParticipationUpsertWithWhereUniqueWithoutGroupInput[]
-    createMany?: ParticipationCreateManyGroupInputEnvelope
-    set?: ParticipationWhereUniqueInput | ParticipationWhereUniqueInput[]
-    disconnect?: ParticipationWhereUniqueInput | ParticipationWhereUniqueInput[]
-    delete?: ParticipationWhereUniqueInput | ParticipationWhereUniqueInput[]
-    connect?: ParticipationWhereUniqueInput | ParticipationWhereUniqueInput[]
-    update?: ParticipationUpdateWithWhereUniqueWithoutGroupInput | ParticipationUpdateWithWhereUniqueWithoutGroupInput[]
-    updateMany?: ParticipationUpdateManyWithWhereWithoutGroupInput | ParticipationUpdateManyWithWhereWithoutGroupInput[]
-    deleteMany?: ParticipationScalarWhereInput | ParticipationScalarWhereInput[]
+  export type MembershipUpdateManyWithoutGroupNestedInput = {
+    create?: XOR<MembershipCreateWithoutGroupInput, MembershipUncheckedCreateWithoutGroupInput> | MembershipCreateWithoutGroupInput[] | MembershipUncheckedCreateWithoutGroupInput[]
+    connectOrCreate?: MembershipCreateOrConnectWithoutGroupInput | MembershipCreateOrConnectWithoutGroupInput[]
+    upsert?: MembershipUpsertWithWhereUniqueWithoutGroupInput | MembershipUpsertWithWhereUniqueWithoutGroupInput[]
+    createMany?: MembershipCreateManyGroupInputEnvelope
+    set?: MembershipWhereUniqueInput | MembershipWhereUniqueInput[]
+    disconnect?: MembershipWhereUniqueInput | MembershipWhereUniqueInput[]
+    delete?: MembershipWhereUniqueInput | MembershipWhereUniqueInput[]
+    connect?: MembershipWhereUniqueInput | MembershipWhereUniqueInput[]
+    update?: MembershipUpdateWithWhereUniqueWithoutGroupInput | MembershipUpdateWithWhereUniqueWithoutGroupInput[]
+    updateMany?: MembershipUpdateManyWithWhereWithoutGroupInput | MembershipUpdateManyWithWhereWithoutGroupInput[]
+    deleteMany?: MembershipScalarWhereInput | MembershipScalarWhereInput[]
   }
 
   export type ChatUpdateOneWithoutGroupNestedInput = {
@@ -14094,18 +14094,18 @@ export namespace Prisma {
     update?: XOR<XOR<ChatUpdateToOneWithWhereWithoutGroupInput, ChatUpdateWithoutGroupInput>, ChatUncheckedUpdateWithoutGroupInput>
   }
 
-  export type ParticipationUncheckedUpdateManyWithoutGroupNestedInput = {
-    create?: XOR<ParticipationCreateWithoutGroupInput, ParticipationUncheckedCreateWithoutGroupInput> | ParticipationCreateWithoutGroupInput[] | ParticipationUncheckedCreateWithoutGroupInput[]
-    connectOrCreate?: ParticipationCreateOrConnectWithoutGroupInput | ParticipationCreateOrConnectWithoutGroupInput[]
-    upsert?: ParticipationUpsertWithWhereUniqueWithoutGroupInput | ParticipationUpsertWithWhereUniqueWithoutGroupInput[]
-    createMany?: ParticipationCreateManyGroupInputEnvelope
-    set?: ParticipationWhereUniqueInput | ParticipationWhereUniqueInput[]
-    disconnect?: ParticipationWhereUniqueInput | ParticipationWhereUniqueInput[]
-    delete?: ParticipationWhereUniqueInput | ParticipationWhereUniqueInput[]
-    connect?: ParticipationWhereUniqueInput | ParticipationWhereUniqueInput[]
-    update?: ParticipationUpdateWithWhereUniqueWithoutGroupInput | ParticipationUpdateWithWhereUniqueWithoutGroupInput[]
-    updateMany?: ParticipationUpdateManyWithWhereWithoutGroupInput | ParticipationUpdateManyWithWhereWithoutGroupInput[]
-    deleteMany?: ParticipationScalarWhereInput | ParticipationScalarWhereInput[]
+  export type MembershipUncheckedUpdateManyWithoutGroupNestedInput = {
+    create?: XOR<MembershipCreateWithoutGroupInput, MembershipUncheckedCreateWithoutGroupInput> | MembershipCreateWithoutGroupInput[] | MembershipUncheckedCreateWithoutGroupInput[]
+    connectOrCreate?: MembershipCreateOrConnectWithoutGroupInput | MembershipCreateOrConnectWithoutGroupInput[]
+    upsert?: MembershipUpsertWithWhereUniqueWithoutGroupInput | MembershipUpsertWithWhereUniqueWithoutGroupInput[]
+    createMany?: MembershipCreateManyGroupInputEnvelope
+    set?: MembershipWhereUniqueInput | MembershipWhereUniqueInput[]
+    disconnect?: MembershipWhereUniqueInput | MembershipWhereUniqueInput[]
+    delete?: MembershipWhereUniqueInput | MembershipWhereUniqueInput[]
+    connect?: MembershipWhereUniqueInput | MembershipWhereUniqueInput[]
+    update?: MembershipUpdateWithWhereUniqueWithoutGroupInput | MembershipUpdateWithWhereUniqueWithoutGroupInput[]
+    updateMany?: MembershipUpdateManyWithWhereWithoutGroupInput | MembershipUpdateManyWithWhereWithoutGroupInput[]
+    deleteMany?: MembershipScalarWhereInput | MembershipScalarWhereInput[]
   }
 
   export type ChatUncheckedUpdateOneWithoutGroupNestedInput = {
@@ -14118,15 +14118,15 @@ export namespace Prisma {
     update?: XOR<XOR<ChatUpdateToOneWithWhereWithoutGroupInput, ChatUpdateWithoutGroupInput>, ChatUncheckedUpdateWithoutGroupInput>
   }
 
-  export type UserCreateNestedOneWithoutParticipationsInput = {
-    create?: XOR<UserCreateWithoutParticipationsInput, UserUncheckedCreateWithoutParticipationsInput>
-    connectOrCreate?: UserCreateOrConnectWithoutParticipationsInput
+  export type UserCreateNestedOneWithoutMembershipsInput = {
+    create?: XOR<UserCreateWithoutMembershipsInput, UserUncheckedCreateWithoutMembershipsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutMembershipsInput
     connect?: UserWhereUniqueInput
   }
 
-  export type GroupCreateNestedOneWithoutParticipationsInput = {
-    create?: XOR<GroupCreateWithoutParticipationsInput, GroupUncheckedCreateWithoutParticipationsInput>
-    connectOrCreate?: GroupCreateOrConnectWithoutParticipationsInput
+  export type GroupCreateNestedOneWithoutMembershipsInput = {
+    create?: XOR<GroupCreateWithoutMembershipsInput, GroupUncheckedCreateWithoutMembershipsInput>
+    connectOrCreate?: GroupCreateOrConnectWithoutMembershipsInput
     connect?: GroupWhereUniqueInput
   }
 
@@ -14134,20 +14134,20 @@ export namespace Prisma {
     set?: $Enums.Role
   }
 
-  export type UserUpdateOneRequiredWithoutParticipationsNestedInput = {
-    create?: XOR<UserCreateWithoutParticipationsInput, UserUncheckedCreateWithoutParticipationsInput>
-    connectOrCreate?: UserCreateOrConnectWithoutParticipationsInput
-    upsert?: UserUpsertWithoutParticipationsInput
+  export type UserUpdateOneRequiredWithoutMembershipsNestedInput = {
+    create?: XOR<UserCreateWithoutMembershipsInput, UserUncheckedCreateWithoutMembershipsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutMembershipsInput
+    upsert?: UserUpsertWithoutMembershipsInput
     connect?: UserWhereUniqueInput
-    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutParticipationsInput, UserUpdateWithoutParticipationsInput>, UserUncheckedUpdateWithoutParticipationsInput>
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutMembershipsInput, UserUpdateWithoutMembershipsInput>, UserUncheckedUpdateWithoutMembershipsInput>
   }
 
-  export type GroupUpdateOneRequiredWithoutParticipationsNestedInput = {
-    create?: XOR<GroupCreateWithoutParticipationsInput, GroupUncheckedCreateWithoutParticipationsInput>
-    connectOrCreate?: GroupCreateOrConnectWithoutParticipationsInput
-    upsert?: GroupUpsertWithoutParticipationsInput
+  export type GroupUpdateOneRequiredWithoutMembershipsNestedInput = {
+    create?: XOR<GroupCreateWithoutMembershipsInput, GroupUncheckedCreateWithoutMembershipsInput>
+    connectOrCreate?: GroupCreateOrConnectWithoutMembershipsInput
+    upsert?: GroupUpsertWithoutMembershipsInput
     connect?: GroupWhereUniqueInput
-    update?: XOR<XOR<GroupUpdateToOneWithWhereWithoutParticipationsInput, GroupUpdateWithoutParticipationsInput>, GroupUncheckedUpdateWithoutParticipationsInput>
+    update?: XOR<XOR<GroupUpdateToOneWithWhereWithoutMembershipsInput, GroupUpdateWithoutMembershipsInput>, GroupUncheckedUpdateWithoutMembershipsInput>
   }
 
   export type FriendshipCreateNestedOneWithoutChatInput = {
@@ -14589,25 +14589,25 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
-  export type ParticipationCreateWithoutUserInput = {
+  export type MembershipCreateWithoutUserInput = {
     role?: $Enums.Role
     endedAt?: Date | string | null
-    group: GroupCreateNestedOneWithoutParticipationsInput
+    group: GroupCreateNestedOneWithoutMembershipsInput
   }
 
-  export type ParticipationUncheckedCreateWithoutUserInput = {
+  export type MembershipUncheckedCreateWithoutUserInput = {
     groupId: number
     role?: $Enums.Role
     endedAt?: Date | string | null
   }
 
-  export type ParticipationCreateOrConnectWithoutUserInput = {
-    where: ParticipationWhereUniqueInput
-    create: XOR<ParticipationCreateWithoutUserInput, ParticipationUncheckedCreateWithoutUserInput>
+  export type MembershipCreateOrConnectWithoutUserInput = {
+    where: MembershipWhereUniqueInput
+    create: XOR<MembershipCreateWithoutUserInput, MembershipUncheckedCreateWithoutUserInput>
   }
 
-  export type ParticipationCreateManyUserInputEnvelope = {
-    data: ParticipationCreateManyUserInput | ParticipationCreateManyUserInput[]
+  export type MembershipCreateManyUserInputEnvelope = {
+    data: MembershipCreateManyUserInput | MembershipCreateManyUserInput[]
     skipDuplicates?: boolean
   }
 
@@ -14734,30 +14734,30 @@ export namespace Prisma {
     data: XOR<FriendshipUpdateManyMutationInput, FriendshipUncheckedUpdateManyWithoutFriendAInput>
   }
 
-  export type ParticipationUpsertWithWhereUniqueWithoutUserInput = {
-    where: ParticipationWhereUniqueInput
-    update: XOR<ParticipationUpdateWithoutUserInput, ParticipationUncheckedUpdateWithoutUserInput>
-    create: XOR<ParticipationCreateWithoutUserInput, ParticipationUncheckedCreateWithoutUserInput>
+  export type MembershipUpsertWithWhereUniqueWithoutUserInput = {
+    where: MembershipWhereUniqueInput
+    update: XOR<MembershipUpdateWithoutUserInput, MembershipUncheckedUpdateWithoutUserInput>
+    create: XOR<MembershipCreateWithoutUserInput, MembershipUncheckedCreateWithoutUserInput>
   }
 
-  export type ParticipationUpdateWithWhereUniqueWithoutUserInput = {
-    where: ParticipationWhereUniqueInput
-    data: XOR<ParticipationUpdateWithoutUserInput, ParticipationUncheckedUpdateWithoutUserInput>
+  export type MembershipUpdateWithWhereUniqueWithoutUserInput = {
+    where: MembershipWhereUniqueInput
+    data: XOR<MembershipUpdateWithoutUserInput, MembershipUncheckedUpdateWithoutUserInput>
   }
 
-  export type ParticipationUpdateManyWithWhereWithoutUserInput = {
-    where: ParticipationScalarWhereInput
-    data: XOR<ParticipationUpdateManyMutationInput, ParticipationUncheckedUpdateManyWithoutUserInput>
+  export type MembershipUpdateManyWithWhereWithoutUserInput = {
+    where: MembershipScalarWhereInput
+    data: XOR<MembershipUpdateManyMutationInput, MembershipUncheckedUpdateManyWithoutUserInput>
   }
 
-  export type ParticipationScalarWhereInput = {
-    AND?: ParticipationScalarWhereInput | ParticipationScalarWhereInput[]
-    OR?: ParticipationScalarWhereInput[]
-    NOT?: ParticipationScalarWhereInput | ParticipationScalarWhereInput[]
-    userId?: IntFilter<"Participation"> | number
-    groupId?: IntFilter<"Participation"> | number
-    role?: EnumRoleFilter<"Participation"> | $Enums.Role
-    endedAt?: DateTimeNullableFilter<"Participation"> | Date | string | null
+  export type MembershipScalarWhereInput = {
+    AND?: MembershipScalarWhereInput | MembershipScalarWhereInput[]
+    OR?: MembershipScalarWhereInput[]
+    NOT?: MembershipScalarWhereInput | MembershipScalarWhereInput[]
+    userId?: IntFilter<"Membership"> | number
+    groupId?: IntFilter<"Membership"> | number
+    role?: EnumRoleFilter<"Membership"> | $Enums.Role
+    endedAt?: DateTimeNullableFilter<"Membership"> | Date | string | null
   }
 
   export type MessageUpsertWithWhereUniqueWithoutUserInput = {
@@ -14818,7 +14818,7 @@ export namespace Prisma {
     receivedRequests?: RequestCreateNestedManyWithoutReceiverInput
     friendshipsA?: FriendshipCreateNestedManyWithoutFriendBInput
     friendshipsB?: FriendshipCreateNestedManyWithoutFriendAInput
-    participations?: ParticipationCreateNestedManyWithoutUserInput
+    memberships?: MembershipCreateNestedManyWithoutUserInput
     messages?: MessageCreateNestedManyWithoutUserInput
   }
 
@@ -14832,7 +14832,7 @@ export namespace Prisma {
     receivedRequests?: RequestUncheckedCreateNestedManyWithoutReceiverInput
     friendshipsA?: FriendshipUncheckedCreateNestedManyWithoutFriendBInput
     friendshipsB?: FriendshipUncheckedCreateNestedManyWithoutFriendAInput
-    participations?: ParticipationUncheckedCreateNestedManyWithoutUserInput
+    memberships?: MembershipUncheckedCreateNestedManyWithoutUserInput
     messages?: MessageUncheckedCreateNestedManyWithoutUserInput
   }
 
@@ -14861,7 +14861,7 @@ export namespace Prisma {
     receivedRequests?: RequestUpdateManyWithoutReceiverNestedInput
     friendshipsA?: FriendshipUpdateManyWithoutFriendBNestedInput
     friendshipsB?: FriendshipUpdateManyWithoutFriendANestedInput
-    participations?: ParticipationUpdateManyWithoutUserNestedInput
+    memberships?: MembershipUpdateManyWithoutUserNestedInput
     messages?: MessageUpdateManyWithoutUserNestedInput
   }
 
@@ -14875,7 +14875,7 @@ export namespace Prisma {
     receivedRequests?: RequestUncheckedUpdateManyWithoutReceiverNestedInput
     friendshipsA?: FriendshipUncheckedUpdateManyWithoutFriendBNestedInput
     friendshipsB?: FriendshipUncheckedUpdateManyWithoutFriendANestedInput
-    participations?: ParticipationUncheckedUpdateManyWithoutUserNestedInput
+    memberships?: MembershipUncheckedUpdateManyWithoutUserNestedInput
     messages?: MessageUncheckedUpdateManyWithoutUserNestedInput
   }
 
@@ -14887,7 +14887,7 @@ export namespace Prisma {
     receivedRequests?: RequestCreateNestedManyWithoutReceiverInput
     friendshipsA?: FriendshipCreateNestedManyWithoutFriendBInput
     friendshipsB?: FriendshipCreateNestedManyWithoutFriendAInput
-    participations?: ParticipationCreateNestedManyWithoutUserInput
+    memberships?: MembershipCreateNestedManyWithoutUserInput
     messages?: MessageCreateNestedManyWithoutUserInput
     password?: PasswordCreateNestedOneWithoutUserInput
   }
@@ -14901,7 +14901,7 @@ export namespace Prisma {
     receivedRequests?: RequestUncheckedCreateNestedManyWithoutReceiverInput
     friendshipsA?: FriendshipUncheckedCreateNestedManyWithoutFriendBInput
     friendshipsB?: FriendshipUncheckedCreateNestedManyWithoutFriendAInput
-    participations?: ParticipationUncheckedCreateNestedManyWithoutUserInput
+    memberships?: MembershipUncheckedCreateNestedManyWithoutUserInput
     messages?: MessageUncheckedCreateNestedManyWithoutUserInput
     password?: PasswordUncheckedCreateNestedOneWithoutUserInput
   }
@@ -14919,7 +14919,7 @@ export namespace Prisma {
     sentRequests?: RequestCreateNestedManyWithoutSenderInput
     friendshipsA?: FriendshipCreateNestedManyWithoutFriendBInput
     friendshipsB?: FriendshipCreateNestedManyWithoutFriendAInput
-    participations?: ParticipationCreateNestedManyWithoutUserInput
+    memberships?: MembershipCreateNestedManyWithoutUserInput
     messages?: MessageCreateNestedManyWithoutUserInput
     password?: PasswordCreateNestedOneWithoutUserInput
   }
@@ -14933,7 +14933,7 @@ export namespace Prisma {
     sentRequests?: RequestUncheckedCreateNestedManyWithoutSenderInput
     friendshipsA?: FriendshipUncheckedCreateNestedManyWithoutFriendBInput
     friendshipsB?: FriendshipUncheckedCreateNestedManyWithoutFriendAInput
-    participations?: ParticipationUncheckedCreateNestedManyWithoutUserInput
+    memberships?: MembershipUncheckedCreateNestedManyWithoutUserInput
     messages?: MessageUncheckedCreateNestedManyWithoutUserInput
     password?: PasswordUncheckedCreateNestedOneWithoutUserInput
   }
@@ -14962,7 +14962,7 @@ export namespace Prisma {
     receivedRequests?: RequestUpdateManyWithoutReceiverNestedInput
     friendshipsA?: FriendshipUpdateManyWithoutFriendBNestedInput
     friendshipsB?: FriendshipUpdateManyWithoutFriendANestedInput
-    participations?: ParticipationUpdateManyWithoutUserNestedInput
+    memberships?: MembershipUpdateManyWithoutUserNestedInput
     messages?: MessageUpdateManyWithoutUserNestedInput
     password?: PasswordUpdateOneWithoutUserNestedInput
   }
@@ -14976,7 +14976,7 @@ export namespace Prisma {
     receivedRequests?: RequestUncheckedUpdateManyWithoutReceiverNestedInput
     friendshipsA?: FriendshipUncheckedUpdateManyWithoutFriendBNestedInput
     friendshipsB?: FriendshipUncheckedUpdateManyWithoutFriendANestedInput
-    participations?: ParticipationUncheckedUpdateManyWithoutUserNestedInput
+    memberships?: MembershipUncheckedUpdateManyWithoutUserNestedInput
     messages?: MessageUncheckedUpdateManyWithoutUserNestedInput
     password?: PasswordUncheckedUpdateOneWithoutUserNestedInput
   }
@@ -15000,7 +15000,7 @@ export namespace Prisma {
     sentRequests?: RequestUpdateManyWithoutSenderNestedInput
     friendshipsA?: FriendshipUpdateManyWithoutFriendBNestedInput
     friendshipsB?: FriendshipUpdateManyWithoutFriendANestedInput
-    participations?: ParticipationUpdateManyWithoutUserNestedInput
+    memberships?: MembershipUpdateManyWithoutUserNestedInput
     messages?: MessageUpdateManyWithoutUserNestedInput
     password?: PasswordUpdateOneWithoutUserNestedInput
   }
@@ -15014,7 +15014,7 @@ export namespace Prisma {
     sentRequests?: RequestUncheckedUpdateManyWithoutSenderNestedInput
     friendshipsA?: FriendshipUncheckedUpdateManyWithoutFriendBNestedInput
     friendshipsB?: FriendshipUncheckedUpdateManyWithoutFriendANestedInput
-    participations?: ParticipationUncheckedUpdateManyWithoutUserNestedInput
+    memberships?: MembershipUncheckedUpdateManyWithoutUserNestedInput
     messages?: MessageUncheckedUpdateManyWithoutUserNestedInput
     password?: PasswordUncheckedUpdateOneWithoutUserNestedInput
   }
@@ -15027,7 +15027,7 @@ export namespace Prisma {
     sentRequests?: RequestCreateNestedManyWithoutSenderInput
     receivedRequests?: RequestCreateNestedManyWithoutReceiverInput
     friendshipsA?: FriendshipCreateNestedManyWithoutFriendBInput
-    participations?: ParticipationCreateNestedManyWithoutUserInput
+    memberships?: MembershipCreateNestedManyWithoutUserInput
     messages?: MessageCreateNestedManyWithoutUserInput
     password?: PasswordCreateNestedOneWithoutUserInput
   }
@@ -15041,7 +15041,7 @@ export namespace Prisma {
     sentRequests?: RequestUncheckedCreateNestedManyWithoutSenderInput
     receivedRequests?: RequestUncheckedCreateNestedManyWithoutReceiverInput
     friendshipsA?: FriendshipUncheckedCreateNestedManyWithoutFriendBInput
-    participations?: ParticipationUncheckedCreateNestedManyWithoutUserInput
+    memberships?: MembershipUncheckedCreateNestedManyWithoutUserInput
     messages?: MessageUncheckedCreateNestedManyWithoutUserInput
     password?: PasswordUncheckedCreateNestedOneWithoutUserInput
   }
@@ -15059,7 +15059,7 @@ export namespace Prisma {
     sentRequests?: RequestCreateNestedManyWithoutSenderInput
     receivedRequests?: RequestCreateNestedManyWithoutReceiverInput
     friendshipsB?: FriendshipCreateNestedManyWithoutFriendAInput
-    participations?: ParticipationCreateNestedManyWithoutUserInput
+    memberships?: MembershipCreateNestedManyWithoutUserInput
     messages?: MessageCreateNestedManyWithoutUserInput
     password?: PasswordCreateNestedOneWithoutUserInput
   }
@@ -15073,7 +15073,7 @@ export namespace Prisma {
     sentRequests?: RequestUncheckedCreateNestedManyWithoutSenderInput
     receivedRequests?: RequestUncheckedCreateNestedManyWithoutReceiverInput
     friendshipsB?: FriendshipUncheckedCreateNestedManyWithoutFriendAInput
-    participations?: ParticipationUncheckedCreateNestedManyWithoutUserInput
+    memberships?: MembershipUncheckedCreateNestedManyWithoutUserInput
     messages?: MessageUncheckedCreateNestedManyWithoutUserInput
     password?: PasswordUncheckedCreateNestedOneWithoutUserInput
   }
@@ -15118,7 +15118,7 @@ export namespace Prisma {
     sentRequests?: RequestUpdateManyWithoutSenderNestedInput
     receivedRequests?: RequestUpdateManyWithoutReceiverNestedInput
     friendshipsA?: FriendshipUpdateManyWithoutFriendBNestedInput
-    participations?: ParticipationUpdateManyWithoutUserNestedInput
+    memberships?: MembershipUpdateManyWithoutUserNestedInput
     messages?: MessageUpdateManyWithoutUserNestedInput
     password?: PasswordUpdateOneWithoutUserNestedInput
   }
@@ -15132,7 +15132,7 @@ export namespace Prisma {
     sentRequests?: RequestUncheckedUpdateManyWithoutSenderNestedInput
     receivedRequests?: RequestUncheckedUpdateManyWithoutReceiverNestedInput
     friendshipsA?: FriendshipUncheckedUpdateManyWithoutFriendBNestedInput
-    participations?: ParticipationUncheckedUpdateManyWithoutUserNestedInput
+    memberships?: MembershipUncheckedUpdateManyWithoutUserNestedInput
     messages?: MessageUncheckedUpdateManyWithoutUserNestedInput
     password?: PasswordUncheckedUpdateOneWithoutUserNestedInput
   }
@@ -15156,7 +15156,7 @@ export namespace Prisma {
     sentRequests?: RequestUpdateManyWithoutSenderNestedInput
     receivedRequests?: RequestUpdateManyWithoutReceiverNestedInput
     friendshipsB?: FriendshipUpdateManyWithoutFriendANestedInput
-    participations?: ParticipationUpdateManyWithoutUserNestedInput
+    memberships?: MembershipUpdateManyWithoutUserNestedInput
     messages?: MessageUpdateManyWithoutUserNestedInput
     password?: PasswordUpdateOneWithoutUserNestedInput
   }
@@ -15170,7 +15170,7 @@ export namespace Prisma {
     sentRequests?: RequestUncheckedUpdateManyWithoutSenderNestedInput
     receivedRequests?: RequestUncheckedUpdateManyWithoutReceiverNestedInput
     friendshipsB?: FriendshipUncheckedUpdateManyWithoutFriendANestedInput
-    participations?: ParticipationUncheckedUpdateManyWithoutUserNestedInput
+    memberships?: MembershipUncheckedUpdateManyWithoutUserNestedInput
     messages?: MessageUncheckedUpdateManyWithoutUserNestedInput
     password?: PasswordUncheckedUpdateOneWithoutUserNestedInput
   }
@@ -15197,25 +15197,25 @@ export namespace Prisma {
     messages?: MessageUncheckedUpdateManyWithoutChatNestedInput
   }
 
-  export type ParticipationCreateWithoutGroupInput = {
+  export type MembershipCreateWithoutGroupInput = {
     role?: $Enums.Role
     endedAt?: Date | string | null
-    user: UserCreateNestedOneWithoutParticipationsInput
+    user: UserCreateNestedOneWithoutMembershipsInput
   }
 
-  export type ParticipationUncheckedCreateWithoutGroupInput = {
+  export type MembershipUncheckedCreateWithoutGroupInput = {
     userId: number
     role?: $Enums.Role
     endedAt?: Date | string | null
   }
 
-  export type ParticipationCreateOrConnectWithoutGroupInput = {
-    where: ParticipationWhereUniqueInput
-    create: XOR<ParticipationCreateWithoutGroupInput, ParticipationUncheckedCreateWithoutGroupInput>
+  export type MembershipCreateOrConnectWithoutGroupInput = {
+    where: MembershipWhereUniqueInput
+    create: XOR<MembershipCreateWithoutGroupInput, MembershipUncheckedCreateWithoutGroupInput>
   }
 
-  export type ParticipationCreateManyGroupInputEnvelope = {
-    data: ParticipationCreateManyGroupInput | ParticipationCreateManyGroupInput[]
+  export type MembershipCreateManyGroupInputEnvelope = {
+    data: MembershipCreateManyGroupInput | MembershipCreateManyGroupInput[]
     skipDuplicates?: boolean
   }
 
@@ -15236,20 +15236,20 @@ export namespace Prisma {
     create: XOR<ChatCreateWithoutGroupInput, ChatUncheckedCreateWithoutGroupInput>
   }
 
-  export type ParticipationUpsertWithWhereUniqueWithoutGroupInput = {
-    where: ParticipationWhereUniqueInput
-    update: XOR<ParticipationUpdateWithoutGroupInput, ParticipationUncheckedUpdateWithoutGroupInput>
-    create: XOR<ParticipationCreateWithoutGroupInput, ParticipationUncheckedCreateWithoutGroupInput>
+  export type MembershipUpsertWithWhereUniqueWithoutGroupInput = {
+    where: MembershipWhereUniqueInput
+    update: XOR<MembershipUpdateWithoutGroupInput, MembershipUncheckedUpdateWithoutGroupInput>
+    create: XOR<MembershipCreateWithoutGroupInput, MembershipUncheckedCreateWithoutGroupInput>
   }
 
-  export type ParticipationUpdateWithWhereUniqueWithoutGroupInput = {
-    where: ParticipationWhereUniqueInput
-    data: XOR<ParticipationUpdateWithoutGroupInput, ParticipationUncheckedUpdateWithoutGroupInput>
+  export type MembershipUpdateWithWhereUniqueWithoutGroupInput = {
+    where: MembershipWhereUniqueInput
+    data: XOR<MembershipUpdateWithoutGroupInput, MembershipUncheckedUpdateWithoutGroupInput>
   }
 
-  export type ParticipationUpdateManyWithWhereWithoutGroupInput = {
-    where: ParticipationScalarWhereInput
-    data: XOR<ParticipationUpdateManyMutationInput, ParticipationUncheckedUpdateManyWithoutGroupInput>
+  export type MembershipUpdateManyWithWhereWithoutGroupInput = {
+    where: MembershipScalarWhereInput
+    data: XOR<MembershipUpdateManyMutationInput, MembershipUncheckedUpdateManyWithoutGroupInput>
   }
 
   export type ChatUpsertWithoutGroupInput = {
@@ -15275,7 +15275,7 @@ export namespace Prisma {
     messages?: MessageUncheckedUpdateManyWithoutChatNestedInput
   }
 
-  export type UserCreateWithoutParticipationsInput = {
+  export type UserCreateWithoutMembershipsInput = {
     username: string
     alias?: string | null
     avatarUrl?: string | null
@@ -15288,7 +15288,7 @@ export namespace Prisma {
     password?: PasswordCreateNestedOneWithoutUserInput
   }
 
-  export type UserUncheckedCreateWithoutParticipationsInput = {
+  export type UserUncheckedCreateWithoutMembershipsInput = {
     id?: number
     username: string
     alias?: string | null
@@ -15302,19 +15302,19 @@ export namespace Prisma {
     password?: PasswordUncheckedCreateNestedOneWithoutUserInput
   }
 
-  export type UserCreateOrConnectWithoutParticipationsInput = {
+  export type UserCreateOrConnectWithoutMembershipsInput = {
     where: UserWhereUniqueInput
-    create: XOR<UserCreateWithoutParticipationsInput, UserUncheckedCreateWithoutParticipationsInput>
+    create: XOR<UserCreateWithoutMembershipsInput, UserUncheckedCreateWithoutMembershipsInput>
   }
 
-  export type GroupCreateWithoutParticipationsInput = {
+  export type GroupCreateWithoutMembershipsInput = {
     name?: string | null
     avatarUrl?: string | null
     description?: string | null
     chat?: ChatCreateNestedOneWithoutGroupInput
   }
 
-  export type GroupUncheckedCreateWithoutParticipationsInput = {
+  export type GroupUncheckedCreateWithoutMembershipsInput = {
     id?: number
     name?: string | null
     avatarUrl?: string | null
@@ -15322,23 +15322,23 @@ export namespace Prisma {
     chat?: ChatUncheckedCreateNestedOneWithoutGroupInput
   }
 
-  export type GroupCreateOrConnectWithoutParticipationsInput = {
+  export type GroupCreateOrConnectWithoutMembershipsInput = {
     where: GroupWhereUniqueInput
-    create: XOR<GroupCreateWithoutParticipationsInput, GroupUncheckedCreateWithoutParticipationsInput>
+    create: XOR<GroupCreateWithoutMembershipsInput, GroupUncheckedCreateWithoutMembershipsInput>
   }
 
-  export type UserUpsertWithoutParticipationsInput = {
-    update: XOR<UserUpdateWithoutParticipationsInput, UserUncheckedUpdateWithoutParticipationsInput>
-    create: XOR<UserCreateWithoutParticipationsInput, UserUncheckedCreateWithoutParticipationsInput>
+  export type UserUpsertWithoutMembershipsInput = {
+    update: XOR<UserUpdateWithoutMembershipsInput, UserUncheckedUpdateWithoutMembershipsInput>
+    create: XOR<UserCreateWithoutMembershipsInput, UserUncheckedCreateWithoutMembershipsInput>
     where?: UserWhereInput
   }
 
-  export type UserUpdateToOneWithWhereWithoutParticipationsInput = {
+  export type UserUpdateToOneWithWhereWithoutMembershipsInput = {
     where?: UserWhereInput
-    data: XOR<UserUpdateWithoutParticipationsInput, UserUncheckedUpdateWithoutParticipationsInput>
+    data: XOR<UserUpdateWithoutMembershipsInput, UserUncheckedUpdateWithoutMembershipsInput>
   }
 
-  export type UserUpdateWithoutParticipationsInput = {
+  export type UserUpdateWithoutMembershipsInput = {
     username?: StringFieldUpdateOperationsInput | string
     alias?: NullableStringFieldUpdateOperationsInput | string | null
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
@@ -15351,7 +15351,7 @@ export namespace Prisma {
     password?: PasswordUpdateOneWithoutUserNestedInput
   }
 
-  export type UserUncheckedUpdateWithoutParticipationsInput = {
+  export type UserUncheckedUpdateWithoutMembershipsInput = {
     id?: IntFieldUpdateOperationsInput | number
     username?: StringFieldUpdateOperationsInput | string
     alias?: NullableStringFieldUpdateOperationsInput | string | null
@@ -15365,25 +15365,25 @@ export namespace Prisma {
     password?: PasswordUncheckedUpdateOneWithoutUserNestedInput
   }
 
-  export type GroupUpsertWithoutParticipationsInput = {
-    update: XOR<GroupUpdateWithoutParticipationsInput, GroupUncheckedUpdateWithoutParticipationsInput>
-    create: XOR<GroupCreateWithoutParticipationsInput, GroupUncheckedCreateWithoutParticipationsInput>
+  export type GroupUpsertWithoutMembershipsInput = {
+    update: XOR<GroupUpdateWithoutMembershipsInput, GroupUncheckedUpdateWithoutMembershipsInput>
+    create: XOR<GroupCreateWithoutMembershipsInput, GroupUncheckedCreateWithoutMembershipsInput>
     where?: GroupWhereInput
   }
 
-  export type GroupUpdateToOneWithWhereWithoutParticipationsInput = {
+  export type GroupUpdateToOneWithWhereWithoutMembershipsInput = {
     where?: GroupWhereInput
-    data: XOR<GroupUpdateWithoutParticipationsInput, GroupUncheckedUpdateWithoutParticipationsInput>
+    data: XOR<GroupUpdateWithoutMembershipsInput, GroupUncheckedUpdateWithoutMembershipsInput>
   }
 
-  export type GroupUpdateWithoutParticipationsInput = {
+  export type GroupUpdateWithoutMembershipsInput = {
     name?: NullableStringFieldUpdateOperationsInput | string | null
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
     chat?: ChatUpdateOneWithoutGroupNestedInput
   }
 
-  export type GroupUncheckedUpdateWithoutParticipationsInput = {
+  export type GroupUncheckedUpdateWithoutMembershipsInput = {
     id?: IntFieldUpdateOperationsInput | number
     name?: NullableStringFieldUpdateOperationsInput | string | null
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
@@ -15412,7 +15412,7 @@ export namespace Prisma {
     name?: string | null
     avatarUrl?: string | null
     description?: string | null
-    participations?: ParticipationCreateNestedManyWithoutGroupInput
+    memberships?: MembershipCreateNestedManyWithoutGroupInput
   }
 
   export type GroupUncheckedCreateWithoutChatInput = {
@@ -15420,7 +15420,7 @@ export namespace Prisma {
     name?: string | null
     avatarUrl?: string | null
     description?: string | null
-    participations?: ParticipationUncheckedCreateNestedManyWithoutGroupInput
+    memberships?: MembershipUncheckedCreateNestedManyWithoutGroupInput
   }
 
   export type GroupCreateOrConnectWithoutChatInput = {
@@ -15495,7 +15495,7 @@ export namespace Prisma {
     name?: NullableStringFieldUpdateOperationsInput | string | null
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
-    participations?: ParticipationUpdateManyWithoutGroupNestedInput
+    memberships?: MembershipUpdateManyWithoutGroupNestedInput
   }
 
   export type GroupUncheckedUpdateWithoutChatInput = {
@@ -15503,7 +15503,7 @@ export namespace Prisma {
     name?: NullableStringFieldUpdateOperationsInput | string | null
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
-    participations?: ParticipationUncheckedUpdateManyWithoutGroupNestedInput
+    memberships?: MembershipUncheckedUpdateManyWithoutGroupNestedInput
   }
 
   export type MessageUpsertWithWhereUniqueWithoutChatInput = {
@@ -15531,7 +15531,7 @@ export namespace Prisma {
     receivedRequests?: RequestCreateNestedManyWithoutReceiverInput
     friendshipsA?: FriendshipCreateNestedManyWithoutFriendBInput
     friendshipsB?: FriendshipCreateNestedManyWithoutFriendAInput
-    participations?: ParticipationCreateNestedManyWithoutUserInput
+    memberships?: MembershipCreateNestedManyWithoutUserInput
     password?: PasswordCreateNestedOneWithoutUserInput
   }
 
@@ -15545,7 +15545,7 @@ export namespace Prisma {
     receivedRequests?: RequestUncheckedCreateNestedManyWithoutReceiverInput
     friendshipsA?: FriendshipUncheckedCreateNestedManyWithoutFriendBInput
     friendshipsB?: FriendshipUncheckedCreateNestedManyWithoutFriendAInput
-    participations?: ParticipationUncheckedCreateNestedManyWithoutUserInput
+    memberships?: MembershipUncheckedCreateNestedManyWithoutUserInput
     password?: PasswordUncheckedCreateNestedOneWithoutUserInput
   }
 
@@ -15591,7 +15591,7 @@ export namespace Prisma {
     receivedRequests?: RequestUpdateManyWithoutReceiverNestedInput
     friendshipsA?: FriendshipUpdateManyWithoutFriendBNestedInput
     friendshipsB?: FriendshipUpdateManyWithoutFriendANestedInput
-    participations?: ParticipationUpdateManyWithoutUserNestedInput
+    memberships?: MembershipUpdateManyWithoutUserNestedInput
     password?: PasswordUpdateOneWithoutUserNestedInput
   }
 
@@ -15605,7 +15605,7 @@ export namespace Prisma {
     receivedRequests?: RequestUncheckedUpdateManyWithoutReceiverNestedInput
     friendshipsA?: FriendshipUncheckedUpdateManyWithoutFriendBNestedInput
     friendshipsB?: FriendshipUncheckedUpdateManyWithoutFriendANestedInput
-    participations?: ParticipationUncheckedUpdateManyWithoutUserNestedInput
+    memberships?: MembershipUncheckedUpdateManyWithoutUserNestedInput
     password?: PasswordUncheckedUpdateOneWithoutUserNestedInput
   }
 
@@ -15650,7 +15650,7 @@ export namespace Prisma {
     endedAt?: Date | string | null
   }
 
-  export type ParticipationCreateManyUserInput = {
+  export type MembershipCreateManyUserInput = {
     groupId: number
     role?: $Enums.Role
     endedAt?: Date | string | null
@@ -15724,19 +15724,19 @@ export namespace Prisma {
     endedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
-  export type ParticipationUpdateWithoutUserInput = {
+  export type MembershipUpdateWithoutUserInput = {
     role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
     endedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    group?: GroupUpdateOneRequiredWithoutParticipationsNestedInput
+    group?: GroupUpdateOneRequiredWithoutMembershipsNestedInput
   }
 
-  export type ParticipationUncheckedUpdateWithoutUserInput = {
+  export type MembershipUncheckedUpdateWithoutUserInput = {
     groupId?: IntFieldUpdateOperationsInput | number
     role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
     endedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
-  export type ParticipationUncheckedUpdateManyWithoutUserInput = {
+  export type MembershipUncheckedUpdateManyWithoutUserInput = {
     groupId?: IntFieldUpdateOperationsInput | number
     role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
     endedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -15771,25 +15771,25 @@ export namespace Prisma {
     metadata?: NullableJsonNullValueInput | InputJsonValue
   }
 
-  export type ParticipationCreateManyGroupInput = {
+  export type MembershipCreateManyGroupInput = {
     userId: number
     role?: $Enums.Role
     endedAt?: Date | string | null
   }
 
-  export type ParticipationUpdateWithoutGroupInput = {
+  export type MembershipUpdateWithoutGroupInput = {
     role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
     endedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    user?: UserUpdateOneRequiredWithoutParticipationsNestedInput
+    user?: UserUpdateOneRequiredWithoutMembershipsNestedInput
   }
 
-  export type ParticipationUncheckedUpdateWithoutGroupInput = {
+  export type MembershipUncheckedUpdateWithoutGroupInput = {
     userId?: IntFieldUpdateOperationsInput | number
     role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
     endedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
-  export type ParticipationUncheckedUpdateManyWithoutGroupInput = {
+  export type MembershipUncheckedUpdateManyWithoutGroupInput = {
     userId?: IntFieldUpdateOperationsInput | number
     role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
     endedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null

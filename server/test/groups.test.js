@@ -1,104 +1,52 @@
 const request = require("supertest");
-const bcrypt = require("bcryptjs");
 const { v2: cloudinary } = require("cloudinary");
-const {
-  describe,
-  test,
-  expect,
-  beforeAll,
-  beforeEach,
-  afterAll,
-} = require("@jest/globals");
 const { store } = require("../middlewares/session");
 const prisma = require("../lib/prisma");
 const app = require("../app");
-const { cleanupRelationships, getFriendshipKey } = require("./utils");
+const {
+  seedUsers,
+  loginAgent,
+  cleanupRelationships,
+  cleanupGroups,
+  cleanupUsers,
+  getFriendshipKey,
+  mockSocketIo,
+} = require("./utils");
 
-let users;
-let groups;
-let agent;
-
-beforeAll(async () => {
-  users = {
-    main: {
-      username: "grpmain",
-      password: "password123",
-    },
-    friendMember: {
-      username: "grpfriendmember",
-      password: "password123",
-    },
-    friendOutsider: {
-      username: "grpfriendoutsider",
-      password: "password123",
-    },
-    friendExMember: {
-      username: "grpfriendexmember",
-      password: "password123",
-    },
-    stranger: {
-      username: "grpstranger",
-      password: "password123",
-    },
+describe("Testing groups routes", () => {
+  const users = {
+    main: { username: "grpmain", password: "password123" },
+    friendMember: { username: "grpfriendmember", password: "password123" },
+    friendOutsider: { username: "grpfriendoutsider", password: "password123" },
+    friendExMember: { username: "grpfriendexmember", password: "password123" },
+    stranger: { username: "grpstranger", password: "password123" },
   };
 
-  for (const [key, user] of Object.entries(users)) {
-    const { password, ...profile } = user;
-    const hash = await bcrypt.hash(password, 10);
+  let groups;
+  let agent;
 
-    const record = await prisma.user.upsert({
-      where: { username: user.username },
-      update: {
-        ...profile,
-        password: {
-          upsert: {
-            create: { hash },
-            update: { hash },
-          },
-        },
-      },
-      create: {
-        ...profile,
-        password: {
-          create: { hash },
-        },
-      },
-    });
+  beforeAll(async () => {
+    mockSocketIo();
+    await seedUsers(users);
 
-    users[key].id = record.id;
-  }
+    const friendships = [
+      getFriendshipKey(users.main.id, users.friendMember.id),
+      getFriendshipKey(users.main.id, users.friendOutsider.id),
+      getFriendshipKey(users.main.id, users.friendExMember.id),
+    ];
 
-  const friendships = [
-    getFriendshipKey(users.main.id, users.friendMember.id),
-    getFriendshipKey(users.main.id, users.friendOutsider.id),
-    getFriendshipKey(users.main.id, users.friendExMember.id),
-  ];
+    const userIds = Object.values(users).map((u) => u.id);
+    await cleanupRelationships(userIds);
+    await prisma.friendship.createMany({ data: friendships });
 
-  const userIds = Object.values(users).map((u) => u.id);
-  await cleanupRelationships(userIds);
-  await prisma.friendship.createMany({ data: friendships });
-
-  agent = request.agent(app);
-  await agent
-    .post("/login")
-    .send({
-      username: users.main.username,
-      password: users.main.password,
-    })
-    .expect(200);
-});
-
-beforeEach(async () => {
-  jest.clearAllMocks();
-
-  const userIds = Object.values(users).map((u) => u.id);
-  await prisma.group.deleteMany({
-    where: {
-      participations: {
-        some: { userId: { in: userIds } },
-      },
-    },
+    agent = await loginAgent(app, users.main);
   });
+
+  beforeEach(async () => {
+    jest.clearAllMocks();
+
+    const userIds = Object.values(users).map((u) => u.id);
+    await cleanupGroups(userIds);
 
   const ownedGroup = await prisma.group.create({
     data: {
@@ -106,7 +54,7 @@ beforeEach(async () => {
       description: "Group where main is ADMIN",
       avatarUrl: "https://test.com/owned.png",
       chat: { create: {} },
-      participations: {
+      memberships: {
         create: [
           { userId: users.main.id, role: "ADMIN" },
           { userId: users.friendMember.id, role: "MEMBER" },
@@ -126,7 +74,7 @@ beforeEach(async () => {
       name: "Member Group",
       description: "Group where main is MEMBER",
       chat: { create: {} },
-      participations: {
+      memberships: {
         create: [
           { userId: users.friendMember.id, role: "ADMIN" },
           { userId: users.main.id, role: "MEMBER" },
@@ -142,7 +90,7 @@ beforeEach(async () => {
       description: "Secret description",
       avatarUrl: "https://test.com/stranger.png",
       chat: { create: {} },
-      participations: {
+      memberships: {
         create: [{ userId: users.stranger.id, role: "ADMIN" }],
       },
     },
@@ -156,32 +104,13 @@ beforeEach(async () => {
   };
 });
 
-afterAll(async () => {
-  jest.restoreAllMocks();
-
-  const userIds = Object.values(users)
-    .map((u) => u.id)
-    .filter(Boolean);
-
-  await prisma.group.deleteMany({
-    where: {
-      participations: {
-        some: { userId: { in: userIds } },
-      },
-    },
-  });
-  await cleanupRelationships(userIds);
-  await prisma.user.deleteMany({
-    where: {
-      username: { in: Object.values(users).map((u) => u.username) },
-    },
+  afterAll(async () => {
+    jest.restoreAllMocks();
+    await cleanupUsers(users);
+    await store.shutdown();
   });
 
-  await store.shutdown();
-});
-
-describe("Testing group routes", () => {
-  test("should return 401 if not logged in", async () => {
+  it("returns 401 if not logged in", async () => {
     await request(app).post("/groups").expect(401);
     await request(app).get("/groups/1").expect(401);
     await request(app).patch("/groups/1").expect(401);
@@ -192,7 +121,7 @@ describe("Testing group routes", () => {
   });
 
   describe("POST /groups", () => {
-    test("should return 422 if memberIds contains non-integer", async () => {
+    it("should return 422 if memberIds contains non-integer", async () => {
       const res = await agent
         .post("/groups")
         .send({ name: "Bad Group", memberIds: [1, "not-an-int", 2] })
@@ -207,7 +136,7 @@ describe("Testing group routes", () => {
       );
     });
 
-    test("should return 422 if memberIds contains non-positive value", async () => {
+    it("should return 422 if memberIds contains non-positive value", async () => {
       const res = await agent
         .post("/groups")
         .send({ name: "Bad Group", memberIds: [1, 2, -1] })
@@ -222,7 +151,7 @@ describe("Testing group routes", () => {
       );
     });
 
-    test("should return 422 if name exceeds 64 characters", async () => {
+    it("should return 422 if name exceeds 64 characters", async () => {
       const res = await agent
         .post("/groups")
         .send({
@@ -241,7 +170,7 @@ describe("Testing group routes", () => {
       );
     });
 
-    test("should return 422 if description exceeds 128 characters", async () => {
+    it("should return 422 if description exceeds 128 characters", async () => {
       const res = await agent
         .post("/groups")
         .send({
@@ -261,7 +190,7 @@ describe("Testing group routes", () => {
       );
     });
 
-    test("should return 400 if no other members are provided besides creator", async () => {
+    it("should return 400 if no other members are provided besides creator", async () => {
       await agent
         .post("/groups")
         .send({
@@ -271,7 +200,7 @@ describe("Testing group routes", () => {
         .expect(400);
     });
 
-    test("should return 409 if any member is not in user's friend list", async () => {
+    it("should return 409 if any member is not in user's friend list", async () => {
       await agent
         .post("/groups")
         .send({
@@ -281,7 +210,7 @@ describe("Testing group routes", () => {
         .expect(409);
     });
 
-    test("should successfully create a group with valid friends", async () => {
+    it("should successfully create a group with valid friends", async () => {
       const res = await agent
         .post("/groups")
         .send({
@@ -304,7 +233,7 @@ describe("Testing group routes", () => {
           id: newGroupId,
           name: "New Squad",
           description: "Our group chat",
-          participations: expect.arrayContaining([
+          memberships: expect.arrayContaining([
             { userId: users.main.id, groupId: newGroupId, role: "ADMIN" },
             {
               userId: users.friendMember.id,
@@ -321,7 +250,7 @@ describe("Testing group routes", () => {
       );
     });
 
-    test("should successfully create a group with avatar upload", async () => {
+    it("should successfully create a group with avatar upload", async () => {
       const uploadedUrl = "https://res.cloudinary.com/demo/group-avatar.png";
       jest
         .spyOn(cloudinary.uploader, "upload")
@@ -350,7 +279,7 @@ describe("Testing group routes", () => {
   });
 
   describe("GET /groups/:groupId", () => {
-    test("should return 422 if groupId is not an integer", async () => {
+    it("should return 422 if groupId is not an integer", async () => {
       const res = await agent.get("/groups/not-an-id").expect(422);
 
       expect(res.body.errors).toEqual(
@@ -364,7 +293,7 @@ describe("Testing group routes", () => {
       );
     });
 
-    test("should return full group details (including description and participations) if user is an active member", async () => {
+    it("should return full group details (including description and memberships) if user is an active member", async () => {
       const res = await agent.get(`/groups/${groups.owned.id}`).expect(200);
 
       expect(res.body).toEqual({
@@ -374,7 +303,7 @@ describe("Testing group routes", () => {
           description: groups.owned.description,
           avatarUrl: groups.owned.avatarUrl,
           chat: { id: groups.owned.chat.id },
-          participations: expect.arrayContaining([
+          memberships: expect.arrayContaining([
             {
               userId: users.main.id,
               groupId: groups.owned.id,
@@ -388,10 +317,10 @@ describe("Testing group routes", () => {
           ]),
         },
       });
-      expect(res.body.group.participations).toHaveLength(2);
+      expect(res.body.group.memberships).toHaveLength(2);
     });
 
-    test("should return public group details (without description and participations) if user is not an active member", async () => {
+    it("should return public group details (without description and memberships) if user is not an active member", async () => {
       const res = await agent.get(`/groups/${groups.stranger.id}`).expect(200);
 
       expect(res.body).toEqual({
@@ -403,10 +332,10 @@ describe("Testing group routes", () => {
         },
       });
       expect(res.body.group.description).toBeUndefined();
-      expect(res.body.group.participations).toBeUndefined();
+      expect(res.body.group.memberships).toBeUndefined();
     });
 
-    test("should return null group if group does not exist", async () => {
+    it("should return null group if group does not exist", async () => {
       const res = await agent.get("/groups/99999999").expect(200);
 
       expect(res.body).toEqual({ group: null });
@@ -414,17 +343,17 @@ describe("Testing group routes", () => {
   });
 
   describe("DELETE /groups/:groupId/members/me", () => {
-    test("should return 422 if groupId is not an integer", async () => {
+    it("should return 422 if groupId is not an integer", async () => {
       await agent.delete("/groups/not-an-id/members/me").expect(422);
     });
 
-    test("should return 403 if user is not an active member of the group", async () => {
+    it("should return 403 if user is not an active member of the group", async () => {
       await agent
         .delete(`/groups/${groups.stranger.id}/members/me`)
         .expect(403);
     });
 
-    test("should successfully leave group if user is a MEMBER", async () => {
+    it("should successfully leave group if user is a MEMBER", async () => {
       const res = await agent
         .delete(`/groups/${groups.member.id}/members/me`)
         .expect(200);
@@ -434,11 +363,11 @@ describe("Testing group routes", () => {
       const groupRes = await agent
         .get(`/groups/${groups.member.id}`)
         .expect(200);
-      expect(groupRes.body.group.participations).toBeUndefined();
+      expect(groupRes.body.group.memberships).toBeUndefined();
       expect(groupRes.body.group.description).toBeUndefined();
     });
 
-    test("should successfully leave group and promote another member to ADMIN if user is an ADMIN", async () => {
+    it("should successfully leave group and promote another member to ADMIN if user is an ADMIN", async () => {
       const res = await agent
         .delete(`/groups/${groups.owned.id}/members/me`)
         .expect(200);
@@ -457,7 +386,7 @@ describe("Testing group routes", () => {
       const groupRes = await friendAgent
         .get(`/groups/${groups.owned.id}`)
         .expect(200);
-      expect(groupRes.body.group.participations).toEqual([
+      expect(groupRes.body.group.memberships).toEqual([
         {
           userId: users.friendMember.id,
           groupId: groups.owned.id,
@@ -466,7 +395,7 @@ describe("Testing group routes", () => {
       ]);
     });
 
-    test("should successfully leave group if user is the last remaining member", async () => {
+    it("should successfully leave group if user is the last remaining member", async () => {
       await agent
         .delete(`/groups/${groups.owned.id}/members/${users.friendMember.id}`)
         .expect(200);
@@ -480,33 +409,33 @@ describe("Testing group routes", () => {
       const groupRes = await agent
         .get(`/groups/${groups.owned.id}`)
         .expect(200);
-      expect(groupRes.body.group.participations).toBeUndefined();
+      expect(groupRes.body.group.memberships).toBeUndefined();
     });
   });
 
   describe("PATCH /groups/:groupId", () => {
-    test("should return 422 if groupId is not an integer", async () => {
+    it("should return 422 if groupId is not an integer", async () => {
       await agent
         .patch("/groups/not-an-id")
         .send({ name: "Updated" })
         .expect(422);
     });
 
-    test("should return 403 if user is not an active member of the group", async () => {
+    it("should return 403 if user is not an active member of the group", async () => {
       await agent
         .patch(`/groups/${groups.stranger.id}`)
         .send({ name: "Hijacked" })
         .expect(403);
     });
 
-    test("should return 403 if user is a MEMBER but not an ADMIN", async () => {
+    it("should return 403 if user is a MEMBER but not an ADMIN", async () => {
       await agent
         .patch(`/groups/${groups.member.id}`)
         .send({ name: "Member Edit" })
         .expect(403);
     });
 
-    test("should return 422 if neither name, description, nor avatar is provided", async () => {
+    it("should return 422 if neither name, description, nor avatar is provided", async () => {
       const res = await agent
         .patch(`/groups/${groups.owned.id}`)
         .send({})
@@ -521,7 +450,7 @@ describe("Testing group routes", () => {
       );
     });
 
-    test("should return 422 if name exceeds 64 characters", async () => {
+    it("should return 422 if name exceeds 64 characters", async () => {
       const res = await agent
         .patch(`/groups/${groups.owned.id}`)
         .send({ name: "n".repeat(65) })
@@ -537,7 +466,7 @@ describe("Testing group routes", () => {
       );
     });
 
-    test("should return 422 if description exceeds 128 characters", async () => {
+    it("should return 422 if description exceeds 128 characters", async () => {
       const res = await agent
         .patch(`/groups/${groups.owned.id}`)
         .send({ description: "d".repeat(129) })
@@ -553,7 +482,7 @@ describe("Testing group routes", () => {
       );
     });
 
-    test("should successfully update group name and description if user is ADMIN", async () => {
+    it("should successfully update group name and description if user is ADMIN", async () => {
       const updates = {
         name: "Renamed Group",
         description: "Updated group description",
@@ -578,7 +507,7 @@ describe("Testing group routes", () => {
       );
     });
 
-    test("should successfully update group avatar if user is ADMIN", async () => {
+    it("should successfully update group avatar if user is ADMIN", async () => {
       const uploadedUrl = "https://res.cloudinary.com/demo/updated-group.png";
       jest
         .spyOn(cloudinary.uploader, "upload")
@@ -602,21 +531,21 @@ describe("Testing group routes", () => {
   });
 
   describe("POST /groups/:groupId/members", () => {
-    test("should return 422 if groupId is not an integer", async () => {
+    it("should return 422 if groupId is not an integer", async () => {
       await agent
         .post("/groups/not-an-id/members")
         .send({ memberId: users.friendOutsider.id })
         .expect(422);
     });
 
-    test("should return 403 if user is not an ADMIN of the group", async () => {
+    it("should return 403 if user is not an ADMIN of the group", async () => {
       await agent
         .post(`/groups/${groups.member.id}/members`)
         .send({ memberId: users.friendOutsider.id })
         .expect(403);
     });
 
-    test("should return 422 if memberId is missing", async () => {
+    it("should return 422 if memberId is missing", async () => {
       const res = await agent
         .post(`/groups/${groups.owned.id}/members`)
         .send({})
@@ -632,7 +561,7 @@ describe("Testing group routes", () => {
       );
     });
 
-    test("should return 422 if memberId is not a positive integer", async () => {
+    it("should return 422 if memberId is not a positive integer", async () => {
       const res = await agent
         .post(`/groups/${groups.owned.id}/members`)
         .send({ memberId: -3 })
@@ -648,35 +577,35 @@ describe("Testing group routes", () => {
       );
     });
 
-    test("should return 422 if trying to add oneself", async () => {
+    it("should return 422 if trying to add oneself", async () => {
       await agent
         .post(`/groups/${groups.owned.id}/members`)
         .send({ memberId: users.main.id })
         .expect(422);
     });
 
-    test("should return 404 if target user does not exist", async () => {
+    it("should return 404 if target user does not exist", async () => {
       await agent
         .post(`/groups/${groups.owned.id}/members`)
         .send({ memberId: 99999999 })
         .expect(404);
     });
 
-    test("should return 409 if target user is already an active member", async () => {
+    it("should return 409 if target user is already an active member", async () => {
       await agent
         .post(`/groups/${groups.owned.id}/members`)
         .send({ memberId: users.friendMember.id })
         .expect(409);
     });
 
-    test("should return 422 if target user is not a friend", async () => {
+    it("should return 422 if target user is not a friend", async () => {
       await agent
         .post(`/groups/${groups.owned.id}/members`)
         .send({ memberId: users.stranger.id })
         .expect(422);
     });
 
-    test("should successfully add a friend to the group", async () => {
+    it("should successfully add a friend to the group", async () => {
       const res = await agent
         .post(`/groups/${groups.owned.id}/members`)
         .send({ memberId: users.friendOutsider.id })
@@ -687,7 +616,7 @@ describe("Testing group routes", () => {
       const groupRes = await agent
         .get(`/groups/${groups.owned.id}`)
         .expect(200);
-      expect(groupRes.body.group.participations).toEqual(
+      expect(groupRes.body.group.memberships).toEqual(
         expect.arrayContaining([
           {
             userId: users.friendOutsider.id,
@@ -698,7 +627,7 @@ describe("Testing group routes", () => {
       );
     });
 
-    test("should successfully re-add a former member who previously left", async () => {
+    it("should successfully re-add a former member who previously left", async () => {
       const res = await agent
         .post(`/groups/${groups.owned.id}/members`)
         .send({ memberId: users.friendExMember.id })
@@ -709,7 +638,7 @@ describe("Testing group routes", () => {
       const groupRes = await agent
         .get(`/groups/${groups.owned.id}`)
         .expect(200);
-      expect(groupRes.body.group.participations).toEqual(
+      expect(groupRes.body.group.memberships).toEqual(
         expect.arrayContaining([
           {
             userId: users.friendExMember.id,
@@ -722,7 +651,7 @@ describe("Testing group routes", () => {
   });
 
   describe("PATCH /groups/:groupId/members/:memberId", () => {
-    test("should return 422 if groupId or memberId is not an integer", async () => {
+    it("should return 422 if groupId or memberId is not an integer", async () => {
       await agent
         .patch("/groups/not-an-id/members/1")
         .send({ role: "ADMIN" })
@@ -733,14 +662,14 @@ describe("Testing group routes", () => {
         .expect(422);
     });
 
-    test("should return 403 if user is not an ADMIN of the group", async () => {
+    it("should return 403 if user is not an ADMIN of the group", async () => {
       await agent
         .patch(`/groups/${groups.member.id}/members/${users.friendMember.id}`)
         .send({ role: "MEMBER" })
         .expect(403);
     });
 
-    test("should return 422 if role is missing", async () => {
+    it("should return 422 if role is missing", async () => {
       const res = await agent
         .patch(`/groups/${groups.owned.id}/members/${users.friendMember.id}`)
         .send({})
@@ -756,7 +685,7 @@ describe("Testing group routes", () => {
       );
     });
 
-    test("should return 422 if role is invalid", async () => {
+    it("should return 422 if role is invalid", async () => {
       const res = await agent
         .patch(`/groups/${groups.owned.id}/members/${users.friendMember.id}`)
         .send({ role: "OWNER" })
@@ -772,21 +701,21 @@ describe("Testing group routes", () => {
       );
     });
 
-    test("should return 422 if trying to update own role", async () => {
+    it("should return 422 if trying to update own role", async () => {
       await agent
         .patch(`/groups/${groups.owned.id}/members/${users.main.id}`)
         .send({ role: "MEMBER" })
         .expect(422);
     });
 
-    test("should return 404 if target user is not an active member of the group", async () => {
+    it("should return 404 if target user is not an active member of the group", async () => {
       await agent
         .patch(`/groups/${groups.owned.id}/members/${users.friendOutsider.id}`)
         .send({ role: "ADMIN" })
         .expect(404);
     });
 
-    test("should successfully update member role", async () => {
+    it("should successfully update member role", async () => {
       const res = await agent
         .patch(`/groups/${groups.owned.id}/members/${users.friendMember.id}`)
         .send({ role: "ADMIN" })
@@ -797,7 +726,7 @@ describe("Testing group routes", () => {
       const groupRes = await agent
         .get(`/groups/${groups.owned.id}`)
         .expect(200);
-      expect(groupRes.body.group.participations).toEqual(
+      expect(groupRes.body.group.memberships).toEqual(
         expect.arrayContaining([
           {
             userId: users.friendMember.id,
@@ -810,32 +739,32 @@ describe("Testing group routes", () => {
   });
 
   describe("DELETE /groups/:groupId/members/:memberId", () => {
-    test("should return 422 if groupId or memberId is not an integer", async () => {
+    it("should return 422 if groupId or memberId is not an integer", async () => {
       await agent.delete("/groups/not-an-id/members/1").expect(422);
       await agent
         .delete(`/groups/${groups.owned.id}/members/not-an-id`)
         .expect(422);
     });
 
-    test("should return 403 if user is not an ADMIN of the group", async () => {
+    it("should return 403 if user is not an ADMIN of the group", async () => {
       await agent
         .delete(`/groups/${groups.member.id}/members/${users.friendMember.id}`)
         .expect(403);
     });
 
-    test("should return 422 if trying to remove oneself", async () => {
+    it("should return 422 if trying to remove oneself", async () => {
       await agent
         .delete(`/groups/${groups.owned.id}/members/${users.main.id}`)
         .expect(422);
     });
 
-    test("should return 404 if target user is not an active member of the group", async () => {
+    it("should return 404 if target user is not an active member of the group", async () => {
       await agent
         .delete(`/groups/${groups.owned.id}/members/${users.friendOutsider.id}`)
         .expect(404);
     });
 
-    test("should successfully remove member from the group", async () => {
+    it("should successfully remove member from the group", async () => {
       const res = await agent
         .delete(`/groups/${groups.owned.id}/members/${users.friendMember.id}`)
         .expect(200);
@@ -845,7 +774,7 @@ describe("Testing group routes", () => {
       const groupRes = await agent
         .get(`/groups/${groups.owned.id}`)
         .expect(200);
-      expect(groupRes.body.group.participations).toEqual([
+      expect(groupRes.body.group.memberships).toEqual([
         {
           userId: users.main.id,
           groupId: groups.owned.id,

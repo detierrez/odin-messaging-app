@@ -1,49 +1,26 @@
-require("dotenv/config");
 const request = require("supertest");
-const bcrypt = require("bcryptjs");
 const { store } = require("../middlewares/session");
-const prisma = require("../lib/prisma");
 const app = require("../app");
+const { seedUsers, cleanupUsers } = require("./utils");
 
 describe("Testing auth routes", () => {
   const users = {
     existing: {
-      username: "existinguser",
+      username: "authexisting",
       password: "a_correct_password123",
     },
     new: {
-      username: "newuser",
+      username: "authnew",
       password: "a_correct_password123",
     },
   };
 
   beforeAll(async () => {
-    const hash = await bcrypt.hash(users.existing.password, 10);
-
-    await prisma.user.upsert({
-      where: { username: users.existing.username },
-      update: {
-        password: {
-          upsert: {
-            create: { hash },
-            update: { hash },
-          },
-        },
-      },
-      create: {
-        username: users.existing.username,
-        password: {
-          create: { hash },
-        },
-      },
-    });
+    await seedUsers({ existing: users.existing });
   });
 
   afterAll(async () => {
-    for (const user of Object.values(users)) {
-      await prisma.user.delete({ where: { username: user.username } });
-    }
-
+    await cleanupUsers(users);
     await store.shutdown();
   });
 
@@ -64,6 +41,95 @@ describe("Testing auth routes", () => {
   });
 
   describe("POST /signup", () => {
+    it("returns 422 if username and password are missing", async () => {
+      const res = await request(app).post("/signup").send({}).expect(422);
+
+      expect(res.body).toEqual(
+        expect.objectContaining({
+          status: "UNPROCESSABLE_ENTITY",
+          code: 422,
+          errors: expect.arrayContaining([
+            expect.objectContaining({
+              type: "VALIDATION_ERROR",
+              field: "username",
+            }),
+            expect.objectContaining({
+              type: "VALIDATION_ERROR",
+              field: "password",
+            }),
+          ]),
+        }),
+      );
+    });
+
+    it("returns 422 if username does not start with a letter", async () => {
+      const res = await request(app)
+        .post("/signup")
+        .send({ username: "123user", password: "password123" })
+        .expect(422);
+
+      expect(res.body.errors).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            field: "username",
+            message: "username must start with a letter",
+          }),
+        ]),
+      );
+    });
+
+    it("returns 422 if username contains non-alphanumeric characters", async () => {
+      const res = await request(app)
+        .post("/signup")
+        .send({ username: "invalid_user!", password: "password123" })
+        .expect(422);
+
+      expect(res.body.errors).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            field: "username",
+            message: "username must only contain letters and numbers",
+          }),
+        ]),
+      );
+    });
+
+    it("returns 422 if password is shorter than 8 characters", async () => {
+      const res = await request(app)
+        .post("/signup")
+        .send({ username: "validuser", password: "short" })
+        .expect(422);
+
+      expect(res.body.errors).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            field: "password",
+            message: "password must be between 8 and 64 characters long",
+          }),
+        ]),
+      );
+    });
+
+    it("returns 422 if password is longer than 64 characters", async () => {
+      const res = await request(app)
+        .post("/signup")
+        .send({
+          username: "validuser",
+          password:
+            "averylongpasswordthatwilldefinitelynotpassanychecksintheapplication",
+        })
+        .expect(422);
+
+      expect(res.body.errors).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            field: "password",
+            message: "password must be between 8 and 64 characters long",
+          }),
+        ]),
+      );
+    });
+
     it("fails if username already exists", async () => {
       await request(app)
         .post("/signup")

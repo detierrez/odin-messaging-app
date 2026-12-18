@@ -12,11 +12,11 @@ module.exports.postMember = async (req, res) => {
     throw new HttpError(422, "You cannot add yourself.");
   }
 
-  const { participation, message } = await prisma.$transaction(async (tx) => {
+  const { membership, message } = await prisma.$transaction(async (tx) => {
     const user = await tx.user.findUnique({
       where: { id: memberId },
       select: {
-        participations: { where: { groupId, endedAt: null } },
+        memberships: { where: { groupId, endedAt: null } },
         friendshipsA: { where: { friendAId: userId, endedAt: null } },
         friendshipsB: { where: { friendBId: userId, endedAt: null } },
       },
@@ -26,7 +26,7 @@ module.exports.postMember = async (req, res) => {
       throw new HttpError(404, "User not found.");
     }
 
-    if (user.participations.length > 0) {
+    if (user.memberships.length > 0) {
       throw new HttpError(409, "This user is already a member.");
     }
 
@@ -34,7 +34,7 @@ module.exports.postMember = async (req, res) => {
       throw new HttpError(422, "You are not friends with this user.");
     }
 
-    const { group, ...participation } = await tx.participation.upsert({
+    const { group, ...membership } = await tx.membership.upsert({
       where: { userId_groupId: { userId: memberId, groupId } },
       update: { endedAt: null, role: "MEMBER" },
       create: { userId: memberId, groupId },
@@ -60,11 +60,11 @@ module.exports.postMember = async (req, res) => {
       select: apiSelectors.message,
     });
 
-    return { participation, message };
+    return { membership, message };
   });
 
-  socketIo.notifyGroup(groupId, "add_participation", {
-    participation,
+  socketIo.notifyGroup(groupId, "add_membership", {
+    membership,
   });
   socketIo.addToGroupRoom(memberId, groupId);
   socketIo.notifyGroup(groupId, "add_message", { message });
@@ -77,7 +77,7 @@ module.exports.deleteMembers = async (req, res) => {
   const { groupId } = matchedData(req);
 
   const { group, message } = await prisma.$transaction(async (tx) => {
-    await tx.participation.updateMany({
+    await tx.membership.updateMany({
       where: { groupId, endedAt: null },
       data: { endedAt: new Date() },
     });
@@ -92,7 +92,7 @@ module.exports.deleteMembers = async (req, res) => {
 
   socketIo.notifyGroup(groupId, "add_message", { message });
   socketIo.notifyGroup(groupId, "update_group", {
-    group: { id: groupId, description: null, participations: null },
+    group: { id: groupId, description: null, memberships: null },
   });
   socketIo.closeGroupRoom(groupId);
 
@@ -107,10 +107,10 @@ module.exports.patchMember = async (req, res) => {
     throw new HttpError(422, "You cannot update your own role");
   }
 
-  const { participation, message } = await prisma.$transaction(async (tx) => {
+  const { membership, message } = await prisma.$transaction(async (tx) => {
     let query;
     try {
-      query = await tx.participation.update({
+      query = await tx.membership.update({
         where: { userId_groupId: { userId: memberId, groupId }, endedAt: null },
         data: { role },
         select: {
@@ -126,7 +126,7 @@ module.exports.patchMember = async (req, res) => {
         : error;
     }
 
-    const { group, ...participation } = query;
+    const { group, ...membership } = query;
 
     const message = await tx.message.create({
       data: {
@@ -138,11 +138,11 @@ module.exports.patchMember = async (req, res) => {
       select: apiSelectors.message,
     });
 
-    return { participation, message };
+    return { membership, message };
   });
 
   socketIo.notifyGroup(groupId, "add_message", { message });
-  socketIo.notifyGroup(groupId, "update_participation", { participation });
+  socketIo.notifyGroup(groupId, "update_membership", { membership });
 
   res.json({ success: true });
 };
@@ -155,11 +155,11 @@ module.exports.deleteMember = async (req, res) => {
     throw new HttpError(422, "You cannot remove yourself.");
   }
 
-  const { participation, message } = await prisma.$transaction(async (tx) => {
+  const { membership, message } = await prisma.$transaction(async (tx) => {
     let query;
 
     try {
-      query = await tx.participation.update({
+      query = await tx.membership.update({
         where: { userId_groupId: { userId: memberId, groupId }, endedAt: null },
         data: { endedAt: new Date() },
         select: {
@@ -174,7 +174,7 @@ module.exports.deleteMember = async (req, res) => {
         : error;
     }
 
-    const { group, ...participation } = query;
+    const { group, ...membership } = query;
 
     const message = await tx.message.create({
       data: {
@@ -186,14 +186,14 @@ module.exports.deleteMember = async (req, res) => {
       select: apiSelectors.message,
     });
 
-    return { participation, message };
+    return { membership, message };
   });
 
   socketIo.notifyGroup(groupId, "add_message", { message });
   socketIo.removeFromGroupRoom(memberId, groupId);
-  socketIo.notifyGroup(groupId, "remove_participation", { participation });
+  socketIo.notifyGroup(groupId, "remove_membership", { membership });
   socketIo.notifyUser(memberId, "update_group", {
-    group: { id: groupId, description: null, participations: null },
+    group: { id: groupId, description: null, memberships: null },
   });
 
   res.json({ success: true });
@@ -203,14 +203,14 @@ module.exports.deleteMemberMe = async (req, res) => {
   const { id: userId } = req.user;
   const { groupId } = matchedData(req);
 
-  const { participation, message, promotedParticipation, promotionMessage } =
+  const { membership, message, promotedMembership, promotionMessage } =
     await prisma.$transaction(async (tx) => {
       const {
         group: {
           chat: { id: chatId },
         },
-        ...participation
-      } = await tx.participation.update({
+        ...membership
+      } = await tx.membership.update({
         where: { userId_groupId: { userId, groupId }, endedAt: null },
         data: { endedAt: new Date() },
         select: {
@@ -230,22 +230,22 @@ module.exports.deleteMemberMe = async (req, res) => {
         select: apiSelectors.message,
       });
 
-      if (participation.role !== "ADMIN") {
-        return { participation, message };
+      if (membership.role !== "ADMIN") {
+        return { membership, message };
       }
 
-      const succeedingParticipation = await tx.participation.findFirst({
+      const succeedingMembership = await tx.membership.findFirst({
         where: { groupId, endedAt: null },
         select: { userId: true },
       });
 
-      if (!succeedingParticipation) {
-        return { participation, message };
+      if (!succeedingMembership) {
+        return { membership, message };
       }
 
-      const promotedId = succeedingParticipation.userId;
+      const promotedId = succeedingMembership.userId;
       const role = "ADMIN";
-      const promotedParticipation = await tx.participation.update({
+      const promotedMembership = await tx.membership.update({
         where: {
           userId_groupId: { userId: promotedId, groupId },
         },
@@ -264,24 +264,24 @@ module.exports.deleteMemberMe = async (req, res) => {
       });
 
       return {
-        participation,
+        membership,
         message,
-        promotedParticipation,
+        promotedMembership,
         promotionMessage,
       };
     });
 
   socketIo.notifyGroup(groupId, "add_message", { message });
   socketIo.removeFromGroupRoom(userId, groupId);
-  socketIo.notifyGroup(groupId, "remove_participation", { participation });
+  socketIo.notifyGroup(groupId, "remove_membership", { membership });
   socketIo.notifyUser(userId, "update_group", {
-    group: { id: groupId, description: null, participations: null },
+    group: { id: groupId, description: null, memberships: null },
   });
 
-  if (promotedParticipation) {
+  if (promotedMembership) {
     socketIo.notifyGroup(groupId, "add_message", { message: promotionMessage });
-    socketIo.notifyGroup(groupId, "update_participation", {
-      participation: promotedParticipation,
+    socketIo.notifyGroup(groupId, "update_membership", {
+      membership: promotedMembership,
     });
   }
 

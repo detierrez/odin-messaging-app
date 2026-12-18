@@ -50,13 +50,13 @@ const initializeIo = (app, options) => {
 
   io.on("connection", async (socket) => {
     const userId = socket.request.user.id;
-    const participations = await prisma.participation.findMany({
+    const memberships = await prisma.membership.findMany({
       where: { userId, endedAt: null },
       select: { groupId: true },
     });
 
     socket.join(`user-${userId}`);
-    participations.forEach(({ groupId }) => socket.join(`group-${groupId}`));
+    memberships.forEach(({ groupId }) => socket.join(`group-${groupId}`));
 
     console.log(
       `user ${userId} joined rooms: ${Array.from(socket.rooms.values()).join(", ")}`,

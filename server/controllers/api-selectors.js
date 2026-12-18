@@ -30,13 +30,13 @@ const group = {
   description: false,
   avatarUrl: true,
   chat: { select: { id: true } },
-  participations: false,
+  memberships: false,
 };
 
 const fullAccessGroup = {
   ...group,
   description: true,
-  participations: {
+  memberships: {
     where: { endedAt: null },
     select: { userId: true, groupId: true, role: true },
   },

@@ -21,13 +21,13 @@ model User {
   avatarUrl   String?
   description String?
 
-  sentRequests     Request[]       @relation("sentRequests")
-  receivedRequests Request[]       @relation("receivedRequests")
-  friendshipsA     Friendship[]    @relation("userFriendshipsA")
-  friendshipsB     Friendship[]    @relation("userFriendshipsB")
-  participations   Participation[] @relation("userParticipations")
-  messages         Message[]       @relation("userMessages")
-  password         Password?       @relation("userPassword")
+  sentRequests     Request[]    @relation("sentRequests")
+  receivedRequests Request[]    @relation("receivedRequests")
+  friendshipsA     Friendship[] @relation("userFriendshipsA")
+  friendshipsB     Friendship[] @relation("userFriendshipsB")
+  memberships      Membership[] @relation("userMemberships")
+  messages         Message[]    @relation("userMessages")
+  password         Password?    @relation("userPassword")
 }
 
 model Password {
@@ -65,18 +65,18 @@ model Group {
   avatarUrl   String?
   description String?
 
-  participations Participation[] @relation("groupParticipations")
-  chat           Chat?           @relation("groupChat")
+  memberships Membership[] @relation("groupMemberships")
+  chat        Chat?        @relation("groupChat")
 }
 
-model Participation {
+model Membership {
   userId  Int
   groupId Int
   role    Role      @default(MEMBER)
   endedAt DateTime?
 
-  user  User  @relation("userParticipations", fields: [userId], references: [id], onDelete: Cascade)
-  group Group @relation("groupParticipations", fields: [groupId], references: [id], onDelete: Cascade)
+  user  User  @relation("userMemberships", fields: [userId], references: [id], onDelete: Cascade)
+  group Group @relation("groupMemberships", fields: [groupId], references: [id], onDelete: Cascade)
 
   @@id([userId, groupId])
 }

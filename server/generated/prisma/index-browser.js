@@ -158,7 +158,7 @@ exports.Prisma.GroupScalarFieldEnum = {
   description: 'description'
 };
 
-exports.Prisma.ParticipationScalarFieldEnum = {
+exports.Prisma.MembershipScalarFieldEnum = {
   userId: 'userId',
   groupId: 'groupId',
   role: 'role',
@@ -230,7 +230,7 @@ exports.Prisma.ModelName = {
   Request: 'Request',
   Friendship: 'Friendship',
   Group: 'Group',
-  Participation: 'Participation',
+  Membership: 'Membership',
   Chat: 'Chat',
   Message: 'Message'
 };

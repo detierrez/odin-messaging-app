@@ -1,94 +1,72 @@
 const request = require("supertest");
-const bcrypt = require("bcryptjs");
 const { v2: cloudinary } = require("cloudinary");
-const {
-  describe,
-  test,
-  expect,
-  beforeAll,
-  afterAll,
-} = require("@jest/globals");
 const { store } = require("../middlewares/session");
-const prisma = require("../lib/prisma");
 const socketIo = require("../lib/socket-io");
 const app = require("../app");
-
-const users = {
-  user_1: {
-    username: "testuser1",
-    password: "testuser1",
-    alias: "Test user 1",
-    avatarUrl: "https://test.com/avatar.png",
-    description: "I don't exist",
-  },
-  user_2: {
-    username: "testuser2",
-    password: "testuser2",
-    alias: "Test user 2",
-    avatarUrl: "https://test.com/avatar2.png",
-    description: "I don't exist either",
-  },
-};
+const {
+  seedUsers,
+  loginAgent,
+  cleanupUsers,
+  mockSocketIo,
+} = require("./utils");
 
 describe("Testing users routes", () => {
+  const users = {
+    user_1: {
+      username: "usrmain",
+      password: "password123",
+      alias: "Test user 1",
+      avatarUrl: "https://test.com/avatar.png",
+      description: "I don't exist",
+    },
+    user_2: {
+      username: "usrother",
+      password: "password123",
+      alias: "Test user 2",
+      avatarUrl: "https://test.com/avatar2.png",
+      description: "I don't exist either",
+    },
+  };
+
   let agent;
 
   beforeAll(async () => {
-    jest.spyOn(socketIo, "notifyUser").mockImplementation(() => {});
+    mockSocketIo();
+    await seedUsers(users);
+    agent = await loginAgent(app, users.user_1);
+  });
 
-    for (const [key, user] of Object.entries(users)) {
-      const { password, ...profile } = user;
-      const hash = await bcrypt.hash(password, 10);
-
-      const record = await prisma.user.upsert({
-        where: { username: user.username },
-        update: {
-          ...profile,
-          password: {
-            upsert: {
-              create: { hash },
-              update: { hash },
-            },
-          },
-        },
-        create: {
-          ...profile,
-          password: {
-            create: { hash },
-          },
-        },
-      });
-
-      users[key].id = record.id;
-    }
-
-    agent = request.agent(app);
-    await agent
-      .post("/login")
-      .send({
-        username: users.user_1.username,
-        password: users.user_1.password,
-      })
-      .expect(200);
+  beforeEach(() => {
+    jest.clearAllMocks();
   });
 
   afterAll(async () => {
     jest.restoreAllMocks();
-
-    await prisma.user.deleteMany({
-      where: {
-        OR: [
-          { username: users.user_1.username },
-          { username: users.user_2.username },
-        ],
-      },
-    });
-
+    await cleanupUsers(users);
     await store.shutdown();
   });
 
+  it("returns 401 if not logged in", async () => {
+    const res = await request(app).get("/users/me").expect(401);
+    expect(res.body).toEqual(
+      expect.objectContaining({
+        status: "UNAUTHORIZED",
+        code: 401,
+        errors: expect.arrayContaining([
+          expect.objectContaining({
+            message: "Unauthenticated.",
+            type: "UNAUTHENTICATED",
+          }),
+        ]),
+      }),
+    );
+
+    await request(app).patch("/users/me").send({ alias: "Hacker" }).expect(401);
+    await request(app).get(`/users/${users.user_2.id}`).expect(401);
+  });
+
   describe("GET /users/me", () => {
-    test("should return logged in user", async () => {
+    it("returns logged in user", async () => {
       const res = await agent.get("/users/me").expect(200);
 
       expect(res.body).toEqual({
@@ -101,27 +79,61 @@ describe("Testing users routes", () => {
         },
       });
     });
+  });
 
-    test("should return 401 if not logged in", async () => {
-      const res = await request(app).get("/users/me").expect(401);
+  describe("PATCH /users/me", () => {
+    it("returns 422 if neither alias, description, nor avatar is provided", async () => {
+      const res = await agent.patch("/users/me").send({}).expect(422);
 
       expect(res.body).toEqual(
         expect.objectContaining({
-          status: "UNAUTHORIZED",
-          code: 401,
+          status: "UNPROCESSABLE_ENTITY",
+          code: 422,
           errors: expect.arrayContaining([
             expect.objectContaining({
-              message: "Unauthenticated.",
-              type: "UNAUTHENTICATED",
+              type: "VALIDATION_ERROR",
+              message: "Either alias, description or avatar must be provided",
             }),
           ]),
         }),
       );
     });
-  });
 
-  describe("PATCH /users/me", () => {
-    test("should update user alias and description if authenticated", async () => {
+    it("returns 422 if alias exceeds 64 characters", async () => {
+      const res = await agent
+        .patch("/users/me")
+        .send({ alias: "a".repeat(65) })
+        .expect(422);
+
+      expect(res.body.errors).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            type: "VALIDATION_ERROR",
+            field: "alias",
+            message: "Alias cannot exceed 64 characters",
+          }),
+        ]),
+      );
+    });
+
+    it("returns 422 if description exceeds 128 characters", async () => {
+      const res = await agent
+        .patch("/users/me")
+        .send({ description: "d".repeat(129) })
+        .expect(422);
+
+      expect(res.body.errors).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            type: "VALIDATION_ERROR",
+            field: "description",
+            message: "Description cannot exceed 128 characters",
+          }),
+        ]),
+      );
+    });
+
+    it("updates user alias and description", async () => {
       const updates = {
         alias: "Updated Alias",
         description: "Updated description",
@@ -150,7 +162,7 @@ describe("Testing users routes", () => {
       );
     });
 
-    test("should update user with only alias provided", async () => {
+    it("updates user with only alias provided", async () => {
       const res = await agent
         .patch("/users/me")
         .send({ alias: "Only Alias" })
@@ -164,7 +176,7 @@ describe("Testing users routes", () => {
       );
     });
 
-    test("should update user with only description provided", async () => {
+    it("updates user with only description provided", async () => {
       const res = await agent
         .patch("/users/me")
         .send({ description: "Only description" })
@@ -178,7 +190,7 @@ describe("Testing users routes", () => {
       );
     });
 
-    test("should update user avatar when file is uploaded", async () => {
+    it("updates user avatar when file is uploaded", async () => {
       const uploadedAvatarUrl = "https://res.cloudinary.com/demo/avatar.png";
       const uploadSpy = jest
         .spyOn(cloudinary.uploader, "upload")
@@ -200,23 +212,11 @@ describe("Testing users routes", () => {
         }),
       );
     });
+  });
 
-    test("should return 401 if not logged in", async () => {
-      const res = await request(app)
-        .patch("/users/me")
-        .send({ alias: "Hacker" })
-        .expect(401);
-
-      expect(res.body).toEqual(
-        expect.objectContaining({
-          status: "UNAUTHORIZED",
-          code: 401,
-        }),
-      );
-    });
-
-    test("should return 422 if neither alias, description, nor avatar is provided", async () => {
-      const res = await agent.patch("/users/me").send({}).expect(422);
+  describe("GET /users/:userId", () => {
+    it("returns 422 if userId is not an integer", async () => {
+      const res = await agent.get("/users/not-an-id").expect(422);
 
       expect(res.body).toEqual(
         expect.objectContaining({
@@ -225,77 +225,15 @@ describe("Testing users routes", () => {
           errors: expect.arrayContaining([
             expect.objectContaining({
               type: "VALIDATION_ERROR",
-              message: "Either alias, description or avatar must be provided",
+              field: "userId",
+              location: "params",
             }),
           ]),
         }),
       );
     });
 
-    test("should return 422 if alias exceeds 64 characters", async () => {
-      const res = await agent
-        .patch("/users/me")
-        .send({ alias: "a".repeat(65) })
-        .expect(422);
-
-      expect(res.body.errors).toEqual(
-        expect.arrayContaining([
-          expect.objectContaining({
-            type: "VALIDATION_ERROR",
-            field: "alias",
-            message: "Alias cannot exceed 64 characters",
-          }),
-        ]),
-      );
-    });
-
-    test("should return 422 if description exceeds 128 characters", async () => {
-      const res = await agent
-        .patch("/users/me")
-        .send({ description: "d".repeat(129) })
-        .expect(422);
-
-      expect(res.body.errors).toEqual(
-        expect.arrayContaining([
-          expect.objectContaining({
-            type: "VALIDATION_ERROR",
-            field: "description",
-            message: "Description cannot exceed 128 characters",
-          }),
-        ]),
-      );
-    });
-  });
-
-  describe("GET /users/:userId", () => {
-    test("should return user if exists", async () => {
-      const res = await agent.get(`/users/${users.user_2.id}`).expect(200);
-
-      expect(res.body).toEqual({
-        user: {
-          id: users.user_2.id,
-          username: users.user_2.username,
-          alias: users.user_2.alias,
-          avatarUrl: users.user_2.avatarUrl,
-          description: users.user_2.description,
-        },
-      });
-    });
-
-    test("should return 401 if not logged in", async () => {
-      const res = await request(app)
-        .get(`/users/${users.user_2.id}`)
-        .expect(401);
-
-      expect(res.body).toEqual(
-        expect.objectContaining({
-          status: "UNAUTHORIZED",
-          code: 401,
-        }),
-      );
-    });
-
-    test("should return 404 if user does not exist", async () => {
+    it("returns 404 if user does not exist", async () => {
       const nonExistentId = 99999999;
       const res = await agent.get(`/users/${nonExistentId}`).expect(404);
 
@@ -312,22 +250,18 @@ describe("Testing users routes", () => {
       );
     });
 
-    test("should return 422 if userId is not an integer", async () => {
-      const res = await agent.get("/users/not-an-id").expect(422);
+    it("returns user if exists", async () => {
+      const res = await agent.get(`/users/${users.user_2.id}`).expect(200);
 
-      expect(res.body).toEqual(
-        expect.objectContaining({
-          status: "UNPROCESSABLE_ENTITY",
-          code: 422,
-          errors: expect.arrayContaining([
-            expect.objectContaining({
-              type: "VALIDATION_ERROR",
-              field: "userId",
-              location: "params",
-            }),
-          ]),
-        }),
-      );
+      expect(res.body).toEqual({
+        user: {
+          id: users.user_2.id,
+          username: users.user_2.username,
+          alias: users.user_2.alias,
+          avatarUrl: users.user_2.avatarUrl,
+          description: users.user_2.description,
+        },
+      });
     });
   });
 });

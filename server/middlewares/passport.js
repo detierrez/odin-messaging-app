@@ -7,10 +7,7 @@ const { HttpError } = require("../lib/errors");
 passport.use(
   new LocalStrategy(async (username, password, done) => {
     try {
-      const {
-        password: { hash },
-        ...user
-      } = await prisma.user.findUnique({
+      const foundUser = await prisma.user.findUnique({
         where: { username },
         select: {
           id: true,
@@ -19,11 +16,16 @@ passport.use(
         },
       });
 
-      if (!user) {
+      if (!foundUser || !foundUser.password) {
         throw new HttpError(401, "Incorrect username or password", {
           type: "FAILED_AUTHENTICATION",
         });
       }
+
+      const {
+        password: { hash },
+        ...user
+      } = foundUser;
 
       const isPasswordValid = await bcrypt.compare(password, hash);
       if (!isPasswordValid) {

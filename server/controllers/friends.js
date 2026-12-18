@@ -163,5 +163,5 @@ module.exports.deleteFriend = async (req, res) => {
   socketIo.notifyUser(friendId, "remove_friend", { friendId: userId });
   socketIo.notifyUser([userId, friendId], "add_message", { message });
 
-  res.json({ success: true });
+  res.json({ friendId });
 };

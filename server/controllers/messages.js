@@ -12,7 +12,7 @@ module.exports.getMessages = async (req, res) => {
     where: {
       id: chatId,
       OR: [
-        { group: { participations: { some: { userId } } } },
+        { group: { memberships: { some: { userId } } } },
         { OR: [{ friendAId: userId }, { friendBId: userId }] },
       ],
     },
@@ -20,7 +20,7 @@ module.exports.getMessages = async (req, res) => {
       friendship: { select: { endedAt: true } },
       group: {
         select: {
-          participations: { where: { userId }, select: { endedAt: true } },
+          memberships: { where: { userId }, select: { endedAt: true } },
         },
       },
     },
@@ -31,7 +31,7 @@ module.exports.getMessages = async (req, res) => {
   }
 
   const { group, friendship } = chat;
-  const { endedAt } = group ? group.participations[0] : friendship;
+  const { endedAt } = group ? group.memberships[0] : friendship;
 
   const messages = await prisma.message.findMany({
     where: {
@@ -58,7 +58,7 @@ module.exports.postMessage = async (req, res) => {
       where: {
         id: chatId,
         OR: [
-          { group: { participations: { some: { userId, endedAt: null } } } },
+          { group: { memberships: { some: { userId, endedAt: null } } } },
           {
             friendship: {
               OR: [{ friendAId: userId }, { friendBId: userId }],

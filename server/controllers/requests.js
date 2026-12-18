@@ -81,7 +81,7 @@ module.exports.postRequest = async (req, res) => {
   });
 
   socketIo.notifyUser([senderId, receiverId], "add_request", { request });
-  res.json({ success: true });
+  res.json({ request });
 };
 
 module.exports.deleteRequest = async (req, res) => {
@@ -107,5 +107,5 @@ module.exports.deleteRequest = async (req, res) => {
   });
 
   socketIo.notifyUser([userId, otherUserId], "remove_request", { request });
-  res.json({ success: true });
+  res.json({ request });
 };

@@ -9,14 +9,14 @@ module.exports.checkRole = (role) => async (req, res, next) => {
   const { groupId } = matchedData(req);
 
   const { role: currentRole } =
-    (await getParticipation(prisma, userId, groupId)) ?? {};
+    (await getMembership(prisma, userId, groupId)) ?? {};
 
   const requiredRoles = role === "MEMBER" ? ["MEMBER", "ADMIN"] : ["ADMIN"];
 
   if (!currentRole || !requiredRoles.includes(currentRole)) {
     throw new HttpError(
       403,
-      `You do not have ${role.toLowerCase()} participation in this chat.`,
+      `You do not have ${role.toLowerCase()} membership in this chat.`,
     );
   }
 
@@ -28,10 +28,10 @@ module.exports.getGroup = async (req, res) => {
   const { groupId } = matchedData(req);
 
   const group = await prisma.$transaction(async (tx) => {
-    const participation = await getParticipation(tx, userId, groupId);
+    const membership = await getMembership(tx, userId, groupId);
     const group = await prisma.group.findUnique({
       where: { id: groupId },
-      select: !!participation
+      select: !!membership
         ? apiSelectors.fullAccessGroup
         : apiSelectors.group,
     });
@@ -90,7 +90,7 @@ module.exports.postGroup = async (req, res) => {
       name,
       description,
       avatarUrl,
-      participations: {
+      memberships: {
         create: allMembers.map((memberId) => ({
           userId: memberId,
           role: memberId === userId ? "ADMIN" : "MEMBER",
@@ -123,7 +123,7 @@ module.exports.postGroup = async (req, res) => {
   });
 
   socketIo.addToGroupRoom(allMembers, groupId);
-  socketIo.notifyGroup(groupId, "add_message", message);
+  socketIo.notifyGroup(groupId, "add_message", { message });
 
   res.json({ success: true });
 };
@@ -165,8 +165,8 @@ module.exports.patchGroup = async (req, res) => {
   res.json({ success: true });
 };
 
-async function getParticipation(client, userId, groupId) {
-  const participation = await client.participation.findUnique({
+async function getMembership(client, userId, groupId) {
+  const membership = await client.membership.findUnique({
     where: {
       userId_groupId: { userId, groupId },
       endedAt: null,
@@ -174,5 +174,5 @@ async function getParticipation(client, userId, groupId) {
     select: { role: true },
   });
 
-  return participation;
+  return membership;
 }

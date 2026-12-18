@@ -7,7 +7,7 @@ module.exports.getChats = async (req, res) => {
   const chats = await prisma.chat.findMany({
     where: {
       OR: [
-        { group: { participations: { some: { userId } } } },
+        { group: { memberships: { some: { userId } } } },
         { OR: [{ friendAId: userId }, { friendBId: userId }] },
       ],
     },

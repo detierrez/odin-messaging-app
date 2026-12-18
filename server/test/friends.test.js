@@ -1,153 +1,85 @@
-require("dotenv/config");
-
 const request = require("supertest");
-const bcrypt = require("bcryptjs");
-const {
-  describe,
-  test,
-  expect,
-  beforeAll,
-  beforeEach,
-  afterAll,
-} = require("@jest/globals");
 const { store } = require("../middlewares/session");
 const prisma = require("../lib/prisma");
 const socketIo = require("../lib/socket-io");
 const app = require("../app");
-const { cleanupRelationships, getFriendshipKey } = require("./utils");
+const {
+  seedUsers,
+  loginAgent,
+  cleanupRelationships,
+  cleanupUsers,
+  getFriendshipKey,
+  mockSocketIo,
+} = require("./utils");
 
-let users;
-let friendships;
-let requests;
-let chats;
-
-let agent;
-
-beforeAll(async () => {
-  jest.spyOn(socketIo, "notifyUser").mockImplementation(() => {});
-
-  users = {
-    main: {
-      username: "main",
-      password: "password123",
-    },
-    friendA: {
-      username: "friendA",
-      password: "password123",
-    },
-    friendB: {
-      username: "friendB",
-      password: "password123",
-    },
-    exFriend: {
-      username: "exFriend",
-      password: "password123",
-    },
-    newFriend: {
-      username: "newFriend",
-      password: "password123",
-    },
-    idol: {
-      username: "idol",
-      password: "password123",
-    },
-    stranger: {
-      username: "stranger",
-      password: "password123",
-    },
+describe("Testing friends routes", () => {
+  const users = {
+    main: { username: "frdmain", password: "password123" },
+    friendA: { username: "frda", password: "password123" },
+    friendB: { username: "frdb", password: "password123" },
+    exFriend: { username: "frdex", password: "password123" },
+    newFriend: { username: "frdnew", password: "password123" },
+    idol: { username: "frdidol", password: "password123" },
+    stranger: { username: "frdstranger", password: "password123" },
   };
 
-  for (const [key, user] of Object.entries(users)) {
-    const { password, ...profile } = user;
-    const hash = await bcrypt.hash(password, 10);
+  let friendships;
+  let requests;
+  let chats;
+  let agent;
 
-    const record = await prisma.user.upsert({
-      where: { username: user.username },
-      update: {
-        ...profile,
-        password: {
-          upsert: {
-            create: { hash },
-            update: { hash },
-          },
-        },
+  beforeAll(async () => {
+    mockSocketIo();
+    await seedUsers(users);
+
+    requests = [
+      { senderId: users.main.id, receiverId: users.idol.id },
+      { senderId: users.newFriend.id, receiverId: users.main.id },
+      { senderId: users.exFriend.id, receiverId: users.main.id },
+    ];
+
+    friendships = [
+      getFriendshipKey(users.main.id, users.friendA.id),
+      getFriendshipKey(users.main.id, users.friendB.id),
+      {
+        ...getFriendshipKey(users.main.id, users.exFriend.id),
+        endedAt: new Date(),
       },
-      create: {
-        ...profile,
-        password: {
-          create: { hash },
-        },
-      },
-    });
+    ];
 
-    users[key].id = record.id;
-  }
+    chats = [
+      getFriendshipKey(users.main.id, users.friendA.id),
+      getFriendshipKey(users.main.id, users.friendB.id),
+      getFriendshipKey(users.main.id, users.exFriend.id),
+    ];
 
-  requests = [
-    { senderId: users.main.id, receiverId: users.idol.id },
-    { senderId: users.newFriend.id, receiverId: users.main.id },
-    { senderId: users.exFriend.id, receiverId: users.main.id },
-  ];
-
-  friendships = [
-    getFriendshipKey(users.main.id, users.friendA.id),
-    getFriendshipKey(users.main.id, users.friendB.id),
-    {
-      ...getFriendshipKey(users.main.id, users.exFriend.id),
-      endedAt: new Date(),
-    },
-  ];
-
-  chats = [
-    getFriendshipKey(users.main.id, users.friendA.id),
-    getFriendshipKey(users.main.id, users.friendB.id),
-    getFriendshipKey(users.main.id, users.exFriend.id),
-  ];
-
-  agent = request.agent(app);
-  await agent
-    .post("/login")
-    .send({
-      username: users.main.username,
-      password: users.main.password,
-    })
-    .expect(200);
-});
-
-beforeEach(async () => {
-  jest.clearAllMocks();
-
-  const ids = Object.values(users).map((user) => user.id);
-  await cleanupRelationships(ids);
-  await prisma.request.createMany({ data: requests });
-  await prisma.friendship.createMany({ data: friendships });
-  await prisma.chat.createMany({ data: chats });
-});
-
-afterAll(async () => {
-  jest.restoreAllMocks();
-
-  const ids = Object.values(users)
-    .map((user) => user.id)
-    .filter(Boolean);
-  await cleanupRelationships(ids);
-
-  await prisma.user.deleteMany({
-    where: {
-      username: { in: Object.values(users).map((user) => user.username) },
-    },
+    agent = await loginAgent(app, users.main);
   });
 
-  await store.shutdown();
-});
+  beforeEach(async () => {
+    jest.clearAllMocks();
 
-describe("Testing friend routes", () => {
+    const ids = Object.values(users).map((user) => user.id);
+    await cleanupRelationships(ids);
+    await prisma.request.createMany({ data: requests });
+    await prisma.friendship.createMany({ data: friendships });
+    await prisma.chat.createMany({ data: chats });
+  });
+
+  afterAll(async () => {
+    jest.restoreAllMocks();
+    await cleanupUsers(users);
+    await store.shutdown();
+  });
+
+  it("returns 401 if not logged in", async () => {
+    await request(app).get("/friends").expect(401);
+    await request(app).post(`/friends/${users.newFriend.id}`).expect(401);
+    await request(app).delete(`/friends/${users.friendA.id}`).expect(401);
+  });
+
   describe("GET /friends", () => {
-    test("should return 401 if not logged in", async () => {
-      await request(app).get("/friends").expect(401);
-    });
-
-    test("should successfully return friends", async () => {
+    it("returns active friends", async () => {
       const response = await agent.get("/friends").expect(200);
 
       expect(response.body.friendIds).toEqual(
@@ -163,7 +95,7 @@ describe("Testing friend routes", () => {
       );
     });
 
-    test("should return empty array if has no friends", async () => {
+    it("returns empty array if user has no friends", async () => {
       await prisma.friendship.deleteMany({
         where: {
           OR: [
@@ -180,11 +112,7 @@ describe("Testing friend routes", () => {
   });
 
   describe("POST /friends/:friendId", () => {
-    test("should return 401 if not logged in", async () => {
-      await request(app).post(`/friends/${users.newFriend.id}`).expect(401);
-    });
-
-    test("should return 422 if friendId is not an integer", async () => {
+    it("returns 422 if friendId is not an integer", async () => {
       const response = await agent.post("/friends/not-an-id").expect(422);
 
       expect(response.body).toEqual(
@@ -202,7 +130,7 @@ describe("Testing friend routes", () => {
       );
     });
 
-    test("should return 422 if trying to befriend oneself", async () => {
+    it("returns 422 if trying to befriend oneself", async () => {
       const response = await agent
         .post(`/friends/${users.main.id}`)
         .expect(422);
@@ -220,7 +148,7 @@ describe("Testing friend routes", () => {
       );
     });
 
-    test("should return 404 if user does not exist", async () => {
+    it("returns 404 if user does not exist", async () => {
       const response = await agent.post("/friends/99999999").expect(404);
 
       expect(response.body).toEqual(
@@ -231,7 +159,7 @@ describe("Testing friend routes", () => {
       );
     });
 
-    test("should return error if there is no request", async () => {
+    it("returns 409 if there is no request", async () => {
       const response = await agent
         .post(`/friends/${users.stranger.id}`)
         .expect(409);
@@ -249,7 +177,7 @@ describe("Testing friend routes", () => {
       );
     });
 
-    test("should return error if there is a sent request", async () => {
+    it("returns 409 if there is a sent request", async () => {
       const response = await agent
         .post(`/friends/${users.idol.id}`)
         .expect(409);
@@ -267,7 +195,7 @@ describe("Testing friend routes", () => {
       );
     });
 
-    test("should successfully add friend if there is a received request", async () => {
+    it("adds friend if there is a received request", async () => {
       const response = await agent
         .post(`/friends/${users.newFriend.id}`)
         .expect(200);
@@ -330,7 +258,7 @@ describe("Testing friend routes", () => {
       );
     });
 
-    test("should successfully resume a friendship", async () => {
+    it("resumes a previously ended friendship", async () => {
       const response = await agent
         .post(`/friends/${users.exFriend.id}`)
         .expect(200);
@@ -352,11 +280,7 @@ describe("Testing friend routes", () => {
   });
 
   describe("DELETE /friends/:friendId", () => {
-    test("should return 401 if not logged in", async () => {
-      await request(app).delete(`/friends/${users.friendA.id}`).expect(401);
-    });
-
-    test("should return 422 if friendId is not an integer", async () => {
+    it("returns 422 if friendId is not an integer", async () => {
       const response = await agent.delete("/friends/not-an-id").expect(422);
 
       expect(response.body).toEqual(
@@ -374,7 +298,7 @@ describe("Testing friend routes", () => {
       );
     });
 
-    test("should return 422 if trying to unfriend oneself", async () => {
+    it("returns 422 if trying to unfriend oneself", async () => {
       const response = await agent
         .delete(`/friends/${users.main.id}`)
         .expect(422);
@@ -392,7 +316,7 @@ describe("Testing friend routes", () => {
       );
     });
 
-    test("should return 404 if user does not exist", async () => {
+    it("returns 404 if user does not exist", async () => {
       const response = await agent.delete("/friends/99999999").expect(404);
 
       expect(response.body).toEqual(
@@ -403,7 +327,7 @@ describe("Testing friend routes", () => {
       );
     });
 
-    test("should return error if not friends", async () => {
+    it("returns 409 if not friends", async () => {
       const response = await agent
         .delete(`/friends/${users.stranger.id}`)
         .expect(409);
@@ -416,12 +340,12 @@ describe("Testing friend routes", () => {
       );
     });
 
-    test("should successfully end friendship otherwise", async () => {
+    it("ends an active friendship", async () => {
       const response = await agent
         .delete(`/friends/${users.friendA.id}`)
         .expect(200);
 
-      expect(response.body).toEqual({ success: true });
+      expect(response.body).toEqual({ friendId: users.friendA.id });
 
       const updatedFriendship = await prisma.friendship.findUnique({
         where: {
