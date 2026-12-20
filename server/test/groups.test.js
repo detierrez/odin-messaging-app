@@ -116,6 +116,7 @@ describe("Testing groups routes", () => {
     await request(app).patch("/groups/1").expect(401);
     await request(app).delete("/groups/1/members/me").expect(401);
     await request(app).post("/groups/1/members").expect(401);
+    await request(app).delete("/groups/1/members").expect(401);
     await request(app).patch("/groups/1/members/1").expect(401);
     await request(app).delete("/groups/1/members/1").expect(401);
   });
@@ -781,6 +782,79 @@ describe("Testing groups routes", () => {
           role: "ADMIN",
         },
       ]);
+    });
+  });
+
+  describe("DELETE /groups/:groupId/members", () => {
+    it("should return 422 if groupId is not an integer", async () => {
+      await agent.delete("/groups/not-an-id/members").expect(422);
+    });
+
+    it("should return 403 if user is not an active member of the group", async () => {
+      await agent.delete(`/groups/${groups.stranger.id}/members`).expect(403);
+    });
+
+    it("should return 403 if user is a MEMBER but not an ADMIN", async () => {
+      await agent.delete(`/groups/${groups.member.id}/members`).expect(403);
+    });
+
+    it("should successfully close the group, end all active memberships, and record a CLOSE message", async () => {
+      const exMemberBefore = await prisma.membership.findUnique({
+        where: {
+          userId_groupId: {
+            userId: users.friendExMember.id,
+            groupId: groups.owned.id,
+          },
+        },
+      });
+
+      const res = await agent
+        .delete(`/groups/${groups.owned.id}/members`)
+        .expect(200);
+
+      expect(res.body).toEqual({ success: true });
+
+      const groupRes = await agent
+        .get(`/groups/${groups.owned.id}`)
+        .expect(200);
+      expect(groupRes.body.group.description).toBeUndefined();
+      expect(groupRes.body.group.memberships).toBeUndefined();
+
+      const activeMemberships = await prisma.membership.count({
+        where: { groupId: groups.owned.id, endedAt: null },
+      });
+      expect(activeMemberships).toBe(0);
+
+      const exMemberAfter = await prisma.membership.findUnique({
+        where: {
+          userId_groupId: {
+            userId: users.friendExMember.id,
+            groupId: groups.owned.id,
+          },
+        },
+      });
+      expect(exMemberAfter.endedAt).toEqual(exMemberBefore.endedAt);
+
+      const messagesRes = await agent
+        .get(`/chats/${groups.owned.chat.id}/messages`)
+        .expect(200);
+      expect(messagesRes.body.messages[0]).toEqual(
+        expect.objectContaining({
+          chatId: groups.owned.chat.id,
+          userId: users.main.id,
+          type: "CLOSE",
+          content: null,
+          attachmentUrl: null,
+          metadata: null,
+        }),
+      );
+
+      await agent
+        .post(`/chats/${groups.owned.chat.id}/messages`)
+        .send({ content: "Cannot post to closed group" })
+        .expect(404);
+
+      await agent.delete(`/groups/${groups.owned.id}/members`).expect(403);
     });
   });
 });

@@ -21,8 +21,8 @@ model User {
     avatarUrl   String?
     description String?
 
-    sentRequests     Request[]       @relation("sentRequests")
-    receivedRequests Request[]       @relation("receivedRequests")
+    sentRequests     Request[]    @relation("sentRequests")
+    receivedRequests Request[]    @relation("receivedRequests")
     friendshipsA     Friendship[] @relation("userFriendshipsA")
     friendshipsB     Friendship[] @relation("userFriendshipsB")
     memberships      Membership[] @relation("userMemberships")

@@ -76,15 +76,22 @@ module.exports.deleteMembers = async (req, res) => {
   const { id: userId } = req.user;
   const { groupId } = matchedData(req);
 
-  const { group, message } = await prisma.$transaction(async (tx) => {
+  const { message } = await prisma.$transaction(async (tx) => {
+    const now = new Date();
+
     await tx.membership.updateMany({
       where: { groupId, endedAt: null },
-      data: { endedAt: new Date() },
+      data: { endedAt: now },
+    });
+
+    const { id: chatId } = await tx.chat.findUnique({
+      where: { groupId },
+      select: { id: true },
     });
 
     const message = await tx.message.create({
-      data: { groupId, type: "CLOSE", userId },
-      select: { ...apiSelectors.message },
+      data: { chatId, type: "CLOSE", userId, sentAt: now },
+      select: apiSelectors.message,
     });
 
     return { message };

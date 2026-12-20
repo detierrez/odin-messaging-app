@@ -765,6 +765,38 @@ describe("Testing socket notifications", () => {
 
         expect(friendMsgEvent).toEqual({ message: res.body.message });
       });
+
+      it("succeeds receiving CLOSE message notifications for all active members when closing a group", async () => {
+        await Promise.all([
+          waitForEvent(users.friend.socket, "add_message"),
+          waitForEvent(users.main.socket, "add_message"),
+          users.friend.agent
+            .post(`/groups/${groupId}/members`)
+            .send({ memberId: users.main.id })
+            .expect(200),
+        ]);
+
+        const [friendCloseEvent, mainCloseEvent] = await Promise.all([
+          waitForEvent(users.friend.socket, "add_message"),
+          waitForEvent(users.main.socket, "add_message"),
+          expectOthersNoEvent(users, ["friend", "main"], "add_message"),
+          users.friend.agent.delete(`/groups/${groupId}/members`).expect(200),
+        ]);
+
+        const expectedCloseMessage = expect.objectContaining({
+          id: expect.any(Number),
+          chatId: groupChatId,
+          userId: users.friend.id,
+          type: "CLOSE",
+          sentAt: expect.any(String),
+          content: null,
+          attachmentUrl: null,
+          metadata: null,
+        });
+
+        expect(friendCloseEvent).toEqual({ message: expectedCloseMessage });
+        expect(mainCloseEvent).toEqual(friendCloseEvent);
+      });
     });
   });
 
@@ -1152,6 +1184,53 @@ describe("Testing socket notifications", () => {
           memberships: null,
         },
       });
+    });
+
+    it("succeeds receiving update_group notifications for all active members when closing a group", async () => {
+      const [openEvent] = await Promise.all([
+        waitForEvent(users.main.socket, "add_message"),
+        waitForEvent(users.friend.socket, "add_message"),
+        waitForEvent(users.third.socket, "add_message"),
+        users.main.agent
+          .post("/groups")
+          .send({
+            name: "Group To Close",
+            memberIds: [users.friend.id, users.third.id],
+          })
+          .expect(200),
+      ]);
+
+      const { groupId: closingGroupId } = await prisma.chat.findUnique({
+        where: { id: openEvent.message.chatId },
+        select: { groupId: true },
+      });
+
+      await Promise.all([
+        waitForEvent(users.third.socket, "update_group"),
+        users.main.agent
+          .delete(`/groups/${closingGroupId}/members/${users.third.id}`)
+          .expect(200),
+      ]);
+
+      const [mainEvent, friendEvent] = await Promise.all([
+        waitForEvent(users.main.socket, "update_group"),
+        waitForEvent(users.friend.socket, "update_group"),
+        expectOthersNoEvent(users, ["main", "friend"], "update_group"),
+        users.main.agent
+          .delete(`/groups/${closingGroupId}/members`)
+          .expect(200),
+      ]);
+
+      const expected = {
+        group: {
+          id: closingGroupId,
+          description: null,
+          memberships: null,
+        },
+      };
+
+      expect(mainEvent).toEqual(expected);
+      expect(friendEvent).toEqual(expected);
     });
   });
 

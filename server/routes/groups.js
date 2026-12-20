@@ -27,6 +27,13 @@ groups.post(
   c.members.postMember,
 );
 
+groups.delete(
+  "/:groupId/members",
+  v.paramId("groupId"),
+  c.groups.checkRole("ADMIN"),
+  c.members.deleteMembers,
+);
+
 groups.patch(
   "/:groupId/members/:memberId",
   v.paramId("groupId"),
