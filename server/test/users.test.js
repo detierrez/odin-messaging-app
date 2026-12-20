@@ -1,12 +1,16 @@
 const request = require("supertest");
 const { v2: cloudinary } = require("cloudinary");
 const { store } = require("../middlewares/session");
+const prisma = require("../lib/prisma");
 const socketIo = require("../lib/socket-io");
 const app = require("../app");
 const {
   seedUsers,
   loginAgent,
+  cleanupRelationships,
+  cleanupGroups,
   cleanupUsers,
+  getFriendshipKey,
   mockSocketIo,
 } = require("./utils");
 
@@ -25,6 +29,10 @@ describe("Testing users routes", () => {
       alias: "Test user 2",
       avatarUrl: "https://test.com/avatar2.png",
       description: "I don't exist either",
+    },
+    user_3: {
+      username: "usrex",
+      password: "password123",
     },
   };
 
@@ -149,8 +157,8 @@ describe("Testing users routes", () => {
           description: updates.description,
         }),
       });
-      expect(socketIo.notifyUser).toHaveBeenCalledWith(
-        users.user_1.id,
+      expect(socketIo.notifyRooms).toHaveBeenCalledWith(
+        { userIds: [users.user_1.id], groupIds: [] },
         "update_user",
         {
           user: {
@@ -160,6 +168,72 @@ describe("Testing users routes", () => {
           },
         },
       );
+    });
+
+    it("notifies active friends and active group rooms while excluding ended relationships", async () => {
+      const userIds = Object.values(users).map((u) => u.id);
+      await cleanupGroups(userIds);
+      await cleanupRelationships(userIds);
+
+      await prisma.friendship.createMany({
+        data: [
+          getFriendshipKey(users.user_1.id, users.user_2.id),
+          {
+            ...getFriendshipKey(users.user_1.id, users.user_3.id),
+            endedAt: new Date(),
+          },
+        ],
+      });
+
+      const activeGroup = await prisma.group.create({
+        data: {
+          name: "Active Shared Group",
+          chat: { create: {} },
+          memberships: {
+            create: [
+              { userId: users.user_1.id, role: "ADMIN" },
+              { userId: users.user_2.id, role: "MEMBER" },
+            ],
+          },
+        },
+      });
+
+      await prisma.group.create({
+        data: {
+          name: "Exited Group",
+          chat: { create: {} },
+          memberships: {
+            create: [
+              { userId: users.user_1.id, role: "MEMBER", endedAt: new Date() },
+              { userId: users.user_2.id, role: "ADMIN" },
+            ],
+          },
+        },
+      });
+
+      try {
+        await agent
+          .patch("/users/me")
+          .send({ alias: "Broadcasted Alias" })
+          .expect(200);
+
+        expect(socketIo.notifyRooms).toHaveBeenCalledWith(
+          {
+            userIds: [users.user_1.id, users.user_2.id],
+            groupIds: [activeGroup.id],
+          },
+          "update_user",
+          {
+            user: {
+              id: users.user_1.id,
+              alias: "Broadcasted Alias",
+            },
+          },
+        );
+      } finally {
+        await cleanupGroups(userIds);
+        await cleanupRelationships(userIds);
+      }
     });
 
     it("updates user with only alias provided", async () => {

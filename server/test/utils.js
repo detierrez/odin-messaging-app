@@ -85,6 +85,7 @@ const getFriendshipKey = (userId1, userId2) => {
 
 const mockSocketIo = () => {
   jest.spyOn(socketIo, "notifyUser").mockImplementation(() => {});
+  jest.spyOn(socketIo, "notifyRooms").mockImplementation(() => {});
   jest.spyOn(socketIo, "notifyGroup").mockImplementation(() => {});
   jest.spyOn(socketIo, "addToGroupRoom").mockImplementation(() => {});
   jest.spyOn(socketIo, "removeFromGroupRoom").mockImplementation(() => {});

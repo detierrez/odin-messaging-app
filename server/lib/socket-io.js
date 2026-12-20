@@ -70,8 +70,17 @@ const initializeIo = (app, options) => {
 };
 
 function notifyUser(userIds, action, payload) {
-  console.log(`Notifying ${action} to '${getUserRoomIds(userIds)}'`);
-  io.to(getUserRoomIds(userIds)).emit(action, payload);
+  const rooms = getUserRoomIds(userIds);
+  if (rooms.length === 0) return;
+  console.log(`Notifying ${action} to '${rooms}'`);
+  io.to(rooms).emit(action, payload);
+}
+
+function notifyRooms({ userIds = [], groupIds = [] }, action, payload) {
+  const rooms = [...getUserRoomIds(userIds), ...getGroupRoomIds(groupIds)];
+  if (rooms.length === 0) return;
+  console.log(`Notifying ${action} to '${rooms}'`);
+  io.to(rooms).emit(action, payload);
 }
 
 function addToGroupRoom(userIds, groupId) {
@@ -95,9 +104,15 @@ function getUserRoomIds(userIds) {
   return userIds.map((id) => `user-${id}`);
 }
 
+function getGroupRoomIds(groupIds) {
+  groupIds = Array.isArray(groupIds) ? groupIds : [groupIds];
+  return groupIds.map((id) => `group-${id}`);
+}
+
 module.exports = {
   initializeIo,
   notifyUser,
+  notifyRooms,
   addToGroupRoom,
   removeFromGroupRoom,
   closeGroupRoom,

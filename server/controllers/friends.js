@@ -90,6 +90,7 @@ module.exports.postFriend = async (req, res) => {
           friendBId: true,
           chat: {
             select: {
+              id: true,
               messages: {
                 select: apiSelectors.message,
                 orderBy: { id: "desc" },
@@ -145,7 +146,6 @@ module.exports.deleteFriend = async (req, res) => {
         : error;
     }
 
-    console.log(friendship);
     const message = await tx.message.create({
       data: {
         chatId: friendship.chat.id,

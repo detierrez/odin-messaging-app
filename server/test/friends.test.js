@@ -256,6 +256,17 @@ describe("Testing friends routes", () => {
         "add_friend",
         { friendId: users.main.id },
       );
+      expect(socketIo.notifyUser).toHaveBeenCalledWith(
+        [users.main.id, users.newFriend.id],
+        "add_message",
+        {
+          message: expect.objectContaining({
+            chatId: friendship.chat.id,
+            type: "OPEN",
+            userId: users.main.id,
+          }),
+        },
+      );
     });
 
     it("resumes a previously ended friendship", async () => {

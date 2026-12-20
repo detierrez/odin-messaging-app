@@ -801,6 +801,44 @@ describe("Testing socket notifications", () => {
   });
 
   describe("testing user notifications", () => {
+    let sharedGroupId;
+
+    beforeAll(async () => {
+      const userIds = Object.values(users).map((user) => user.id);
+      await cleanupGroups(userIds);
+      await cleanupRelationships(userIds);
+
+      await prisma.friendship.createMany({
+        data: [
+          getFriendshipKey(users.main.id, users.friend.id),
+          getFriendshipKey(users.friend.id, users.third.id),
+          {
+            ...getFriendshipKey(users.main.id, users.exmember.id),
+            endedAt: new Date(),
+          },
+        ],
+      });
+
+      const [openEvent] = await Promise.all([
+        waitForEvent(users.friend.socket, "add_message"),
+        waitForEvent(users.main.socket, "add_message"),
+        waitForEvent(users.third.socket, "add_message"),
+        users.friend.agent
+          .post("/groups")
+          .send({
+            name: "Shared Profile Group",
+            memberIds: [users.main.id, users.third.id],
+          })
+          .expect(200),
+      ]);
+
+      const chat = await prisma.chat.findUnique({
+        where: { id: openEvent.message.chatId },
+        select: { groupId: true },
+      });
+      sharedGroupId = chat.groupId;
+    });
+
     afterEach(() => {
       jest.restoreAllMocks();
     });
@@ -811,10 +849,20 @@ describe("Testing socket notifications", () => {
       }
     });
 
-    it("succeeds receiving update_user notifications for profile field updates", async () => {
-      const [mainEvent] = await Promise.all([
+    it("delivers deduplicated update_user notifications to self, active friends, and shared group members", async () => {
+      const friendEvents = [];
+      const friendListener = (data) => friendEvents.push(data);
+      users.friend.socket.on("update_user", friendListener);
+
+      const [mainEvent, , thirdEvent] = await Promise.all([
         waitForEvent(users.main.socket, "update_user"),
-        expectOthersNoEvent(users, ["main"], "update_user"),
+        waitForEvent(users.friend.socket, "update_user"),
+        waitForEvent(users.third.socket, "update_user"),
+        expectOthersNoEvent(
+          users,
+          ["main", "friend", "third"],
+          "update_user",
+        ),
         users.main.agent
           .patch("/users/me")
           .send({
@@ -824,24 +872,39 @@ describe("Testing socket notifications", () => {
           .expect(200),
       ]);
 
-      expect(mainEvent).toEqual({
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      users.friend.socket.off("update_user", friendListener);
+
+      const expected = {
         user: {
           id: users.main.id,
           alias: "Main Alias",
           description: "Updated bio",
         },
-      });
+      };
+
+      expect(mainEvent).toEqual(expected);
+      expect(thirdEvent).toEqual(expected);
+      expect(friendEvents).toEqual([expected]);
     });
 
-    it("succeeds receiving update_user notifications for avatar updates", async () => {
+    it("delivers update_user notifications for avatar updates and excludes former group members", async () => {
+      await Promise.all([
+        waitForEvent(users.third.socket, "update_group"),
+        users.third.agent
+          .delete(`/groups/${sharedGroupId}/members/me`)
+          .expect(200),
+      ]);
+
       const uploadedUrl = "https://res.cloudinary.com/demo/user-avatar.png";
       jest
         .spyOn(cloudinary.uploader, "upload")
         .mockResolvedValueOnce({ secure_url: uploadedUrl });
 
-      const [mainEvent] = await Promise.all([
+      const [mainEvent, friendEvent] = await Promise.all([
         waitForEvent(users.main.socket, "update_user"),
-        expectOthersNoEvent(users, ["main"], "update_user"),
+        waitForEvent(users.friend.socket, "update_user"),
+        expectOthersNoEvent(users, ["main", "friend"], "update_user"),
         users.main.agent
           .patch("/users/me")
           .attach("avatar", Buffer.from("fake-avatar"), {
@@ -851,12 +914,15 @@ describe("Testing socket notifications", () => {
           .expect(200),
       ]);
 
-      expect(mainEvent).toEqual({
+      const expected = {
         user: {
           id: users.main.id,
           avatarUrl: uploadedUrl,
         },
-      });
+      };
+
+      expect(mainEvent).toEqual(expected);
+      expect(friendEvent).toEqual(expected);
     });
   });
 
@@ -1085,15 +1151,22 @@ describe("Testing socket notifications", () => {
       await new Promise((resolve) => secondSocket.once("connect", resolve));
 
       try {
-        const [firstUserEvent, secondUserEvent] = await Promise.all([
-          waitForEvent(users.exmember.socket, "update_user"),
-          waitForEvent(secondSocket, "update_user"),
-          expectOthersNoEvent(users, ["exmember"], "update_user"),
-          users.exmember.agent
-            .patch("/users/me")
-            .send({ alias: "Multi Session Member" })
-            .expect(200),
-        ]);
+        const [firstUserEvent, secondUserEvent, mainUserEvent, friendUserEvent] =
+          await Promise.all([
+            waitForEvent(users.exmember.socket, "update_user"),
+            waitForEvent(secondSocket, "update_user"),
+            waitForEvent(users.main.socket, "update_user"),
+            waitForEvent(users.friend.socket, "update_user"),
+            expectOthersNoEvent(
+              users,
+              ["main", "friend", "exmember"],
+              "update_user",
+            ),
+            users.exmember.agent
+              .patch("/users/me")
+              .send({ alias: "Multi Session Member" })
+              .expect(200),
+          ]);
 
         const expectedUserUpdate = {
           user: {
@@ -1103,6 +1176,8 @@ describe("Testing socket notifications", () => {
         };
         expect(firstUserEvent).toEqual(expectedUserUpdate);
         expect(secondUserEvent).toEqual(expectedUserUpdate);
+        expect(mainUserEvent).toEqual(expectedUserUpdate);
+        expect(friendUserEvent).toEqual(expectedUserUpdate);
 
         const [firstMsgEvent, secondMsgEvent, , res] = await Promise.all([
           waitForEvent(users.exmember.socket, "add_message"),
