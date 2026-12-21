@@ -2778,6 +2778,7 @@ export namespace Prisma {
     alias: string | null
     avatarUrl: string | null
     description: string | null
+    lastSeenAt: Date | null
   }
 
   export type UserMaxAggregateOutputType = {
@@ -2786,6 +2787,7 @@ export namespace Prisma {
     alias: string | null
     avatarUrl: string | null
     description: string | null
+    lastSeenAt: Date | null
   }
 
   export type UserCountAggregateOutputType = {
@@ -2794,6 +2796,7 @@ export namespace Prisma {
     alias: number
     avatarUrl: number
     description: number
+    lastSeenAt: number
     _all: number
   }
 
@@ -2812,6 +2815,7 @@ export namespace Prisma {
     alias?: true
     avatarUrl?: true
     description?: true
+    lastSeenAt?: true
   }
 
   export type UserMaxAggregateInputType = {
@@ -2820,6 +2824,7 @@ export namespace Prisma {
     alias?: true
     avatarUrl?: true
     description?: true
+    lastSeenAt?: true
   }
 
   export type UserCountAggregateInputType = {
@@ -2828,6 +2833,7 @@ export namespace Prisma {
     alias?: true
     avatarUrl?: true
     description?: true
+    lastSeenAt?: true
     _all?: true
   }
 
@@ -2923,6 +2929,7 @@ export namespace Prisma {
     alias: string | null
     avatarUrl: string | null
     description: string | null
+    lastSeenAt: Date | null
     _count: UserCountAggregateOutputType | null
     _avg: UserAvgAggregateOutputType | null
     _sum: UserSumAggregateOutputType | null
@@ -2950,6 +2957,7 @@ export namespace Prisma {
     alias?: boolean
     avatarUrl?: boolean
     description?: boolean
+    lastSeenAt?: boolean
     sentRequests?: boolean | User$sentRequestsArgs<ExtArgs>
     receivedRequests?: boolean | User$receivedRequestsArgs<ExtArgs>
     friendshipsA?: boolean | User$friendshipsAArgs<ExtArgs>
@@ -2966,6 +2974,7 @@ export namespace Prisma {
     alias?: boolean
     avatarUrl?: boolean
     description?: boolean
+    lastSeenAt?: boolean
   }, ExtArgs["result"]["user"]>
 
   export type UserSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -2974,6 +2983,7 @@ export namespace Prisma {
     alias?: boolean
     avatarUrl?: boolean
     description?: boolean
+    lastSeenAt?: boolean
   }, ExtArgs["result"]["user"]>
 
   export type UserSelectScalar = {
@@ -2982,9 +2992,10 @@ export namespace Prisma {
     alias?: boolean
     avatarUrl?: boolean
     description?: boolean
+    lastSeenAt?: boolean
   }
 
-  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "username" | "alias" | "avatarUrl" | "description", ExtArgs["result"]["user"]>
+  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "username" | "alias" | "avatarUrl" | "description" | "lastSeenAt", ExtArgs["result"]["user"]>
   export type UserInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     sentRequests?: boolean | User$sentRequestsArgs<ExtArgs>
     receivedRequests?: boolean | User$receivedRequestsArgs<ExtArgs>
@@ -3015,6 +3026,7 @@ export namespace Prisma {
       alias: string | null
       avatarUrl: string | null
       description: string | null
+      lastSeenAt: Date | null
     }, ExtArgs["result"]["user"]>
     composites: {}
   }
@@ -3450,6 +3462,7 @@ export namespace Prisma {
     readonly alias: FieldRef<"User", 'String'>
     readonly avatarUrl: FieldRef<"User", 'String'>
     readonly description: FieldRef<"User", 'String'>
+    readonly lastSeenAt: FieldRef<"User", 'DateTime'>
   }
     
 
@@ -11822,7 +11835,8 @@ export namespace Prisma {
     username: 'username',
     alias: 'alias',
     avatarUrl: 'avatarUrl',
-    description: 'description'
+    description: 'description',
+    lastSeenAt: 'lastSeenAt'
   };
 
   export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
@@ -12100,6 +12114,7 @@ export namespace Prisma {
     alias?: StringNullableFilter<"User"> | string | null
     avatarUrl?: StringNullableFilter<"User"> | string | null
     description?: StringNullableFilter<"User"> | string | null
+    lastSeenAt?: DateTimeNullableFilter<"User"> | Date | string | null
     sentRequests?: RequestListRelationFilter
     receivedRequests?: RequestListRelationFilter
     friendshipsA?: FriendshipListRelationFilter
@@ -12115,6 +12130,7 @@ export namespace Prisma {
     alias?: SortOrderInput | SortOrder
     avatarUrl?: SortOrderInput | SortOrder
     description?: SortOrderInput | SortOrder
+    lastSeenAt?: SortOrderInput | SortOrder
     sentRequests?: RequestOrderByRelationAggregateInput
     receivedRequests?: RequestOrderByRelationAggregateInput
     friendshipsA?: FriendshipOrderByRelationAggregateInput
@@ -12133,6 +12149,7 @@ export namespace Prisma {
     alias?: StringNullableFilter<"User"> | string | null
     avatarUrl?: StringNullableFilter<"User"> | string | null
     description?: StringNullableFilter<"User"> | string | null
+    lastSeenAt?: DateTimeNullableFilter<"User"> | Date | string | null
     sentRequests?: RequestListRelationFilter
     receivedRequests?: RequestListRelationFilter
     friendshipsA?: FriendshipListRelationFilter
@@ -12148,6 +12165,7 @@ export namespace Prisma {
     alias?: SortOrderInput | SortOrder
     avatarUrl?: SortOrderInput | SortOrder
     description?: SortOrderInput | SortOrder
+    lastSeenAt?: SortOrderInput | SortOrder
     _count?: UserCountOrderByAggregateInput
     _avg?: UserAvgOrderByAggregateInput
     _max?: UserMaxOrderByAggregateInput
@@ -12164,6 +12182,7 @@ export namespace Prisma {
     alias?: StringNullableWithAggregatesFilter<"User"> | string | null
     avatarUrl?: StringNullableWithAggregatesFilter<"User"> | string | null
     description?: StringNullableWithAggregatesFilter<"User"> | string | null
+    lastSeenAt?: DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
   }
 
   export type PasswordWhereInput = {
@@ -12607,6 +12626,7 @@ export namespace Prisma {
     alias?: string | null
     avatarUrl?: string | null
     description?: string | null
+    lastSeenAt?: Date | string | null
     sentRequests?: RequestCreateNestedManyWithoutSenderInput
     receivedRequests?: RequestCreateNestedManyWithoutReceiverInput
     friendshipsA?: FriendshipCreateNestedManyWithoutFriendBInput
@@ -12622,6 +12642,7 @@ export namespace Prisma {
     alias?: string | null
     avatarUrl?: string | null
     description?: string | null
+    lastSeenAt?: Date | string | null
     sentRequests?: RequestUncheckedCreateNestedManyWithoutSenderInput
     receivedRequests?: RequestUncheckedCreateNestedManyWithoutReceiverInput
     friendshipsA?: FriendshipUncheckedCreateNestedManyWithoutFriendBInput
@@ -12636,6 +12657,7 @@ export namespace Prisma {
     alias?: NullableStringFieldUpdateOperationsInput | string | null
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     sentRequests?: RequestUpdateManyWithoutSenderNestedInput
     receivedRequests?: RequestUpdateManyWithoutReceiverNestedInput
     friendshipsA?: FriendshipUpdateManyWithoutFriendBNestedInput
@@ -12651,6 +12673,7 @@ export namespace Prisma {
     alias?: NullableStringFieldUpdateOperationsInput | string | null
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     sentRequests?: RequestUncheckedUpdateManyWithoutSenderNestedInput
     receivedRequests?: RequestUncheckedUpdateManyWithoutReceiverNestedInput
     friendshipsA?: FriendshipUncheckedUpdateManyWithoutFriendBNestedInput
@@ -12666,6 +12689,7 @@ export namespace Prisma {
     alias?: string | null
     avatarUrl?: string | null
     description?: string | null
+    lastSeenAt?: Date | string | null
   }
 
   export type UserUpdateManyMutationInput = {
@@ -12673,6 +12697,7 @@ export namespace Prisma {
     alias?: NullableStringFieldUpdateOperationsInput | string | null
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type UserUncheckedUpdateManyInput = {
@@ -12681,6 +12706,7 @@ export namespace Prisma {
     alias?: NullableStringFieldUpdateOperationsInput | string | null
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type PasswordCreateInput = {
@@ -13119,6 +13145,17 @@ export namespace Prisma {
     not?: NestedStringNullableFilter<$PrismaModel> | string | null
   }
 
+  export type DateTimeNullableFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
+  }
+
   export type RequestListRelationFilter = {
     every?: RequestWhereInput
     some?: RequestWhereInput
@@ -13175,6 +13212,7 @@ export namespace Prisma {
     alias?: SortOrder
     avatarUrl?: SortOrder
     description?: SortOrder
+    lastSeenAt?: SortOrder
   }
 
   export type UserAvgOrderByAggregateInput = {
@@ -13187,6 +13225,7 @@ export namespace Prisma {
     alias?: SortOrder
     avatarUrl?: SortOrder
     description?: SortOrder
+    lastSeenAt?: SortOrder
   }
 
   export type UserMinOrderByAggregateInput = {
@@ -13195,6 +13234,7 @@ export namespace Prisma {
     alias?: SortOrder
     avatarUrl?: SortOrder
     description?: SortOrder
+    lastSeenAt?: SortOrder
   }
 
   export type UserSumOrderByAggregateInput = {
@@ -13233,6 +13273,20 @@ export namespace Prisma {
     _count?: NestedIntNullableFilter<$PrismaModel>
     _min?: NestedStringNullableFilter<$PrismaModel>
     _max?: NestedStringNullableFilter<$PrismaModel>
+  }
+
+  export type DateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableWithAggregatesFilter<$PrismaModel> | Date | string | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedDateTimeNullableFilter<$PrismaModel>
+    _max?: NestedDateTimeNullableFilter<$PrismaModel>
   }
 
   export type UserScalarRelationFilter = {
@@ -13293,17 +13347,6 @@ export namespace Prisma {
     receiverId?: SortOrder
   }
 
-  export type DateTimeNullableFilter<$PrismaModel = never> = {
-    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
-    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
-    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
-    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    not?: NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
-  }
-
   export type ChatNullableScalarRelationFilter = {
     is?: ChatWhereInput | null
     isNot?: ChatWhereInput | null
@@ -13340,20 +13383,6 @@ export namespace Prisma {
   export type FriendshipSumOrderByAggregateInput = {
     friendAId?: SortOrder
     friendBId?: SortOrder
-  }
-
-  export type DateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
-    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
-    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
-    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    not?: NestedDateTimeNullableWithAggregatesFilter<$PrismaModel> | Date | string | null
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _min?: NestedDateTimeNullableFilter<$PrismaModel>
-    _max?: NestedDateTimeNullableFilter<$PrismaModel>
   }
 
   export type GroupCountOrderByAggregateInput = {
@@ -13742,6 +13771,10 @@ export namespace Prisma {
     set?: string | null
   }
 
+  export type NullableDateTimeFieldUpdateOperationsInput = {
+    set?: Date | string | null
+  }
+
   export type RequestUpdateManyWithoutSenderNestedInput = {
     create?: XOR<RequestCreateWithoutSenderInput, RequestUncheckedCreateWithoutSenderInput> | RequestCreateWithoutSenderInput[] | RequestUncheckedCreateWithoutSenderInput[]
     connectOrCreate?: RequestCreateOrConnectWithoutSenderInput | RequestCreateOrConnectWithoutSenderInput[]
@@ -14002,10 +14035,6 @@ export namespace Prisma {
     create?: XOR<ChatCreateWithoutFriendshipInput, ChatUncheckedCreateWithoutFriendshipInput>
     connectOrCreate?: ChatCreateOrConnectWithoutFriendshipInput
     connect?: ChatWhereUniqueInput
-  }
-
-  export type NullableDateTimeFieldUpdateOperationsInput = {
-    set?: Date | string | null
   }
 
   export type UserUpdateOneRequiredWithoutFriendshipsBNestedInput = {
@@ -14345,6 +14374,17 @@ export namespace Prisma {
     not?: NestedStringNullableFilter<$PrismaModel> | string | null
   }
 
+  export type NestedDateTimeNullableFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
+  }
+
   export type NestedIntWithAggregatesFilter<$PrismaModel = never> = {
     equals?: number | IntFieldRefInput<$PrismaModel>
     in?: number[] | ListIntFieldRefInput<$PrismaModel>
@@ -14398,17 +14438,6 @@ export namespace Prisma {
     gt?: number | IntFieldRefInput<$PrismaModel>
     gte?: number | IntFieldRefInput<$PrismaModel>
     not?: NestedIntNullableFilter<$PrismaModel> | number | null
-  }
-
-  export type NestedDateTimeNullableFilter<$PrismaModel = never> = {
-    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
-    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
-    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
-    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    not?: NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
   }
 
   export type NestedDateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
@@ -14814,6 +14843,7 @@ export namespace Prisma {
     alias?: string | null
     avatarUrl?: string | null
     description?: string | null
+    lastSeenAt?: Date | string | null
     sentRequests?: RequestCreateNestedManyWithoutSenderInput
     receivedRequests?: RequestCreateNestedManyWithoutReceiverInput
     friendshipsA?: FriendshipCreateNestedManyWithoutFriendBInput
@@ -14828,6 +14858,7 @@ export namespace Prisma {
     alias?: string | null
     avatarUrl?: string | null
     description?: string | null
+    lastSeenAt?: Date | string | null
     sentRequests?: RequestUncheckedCreateNestedManyWithoutSenderInput
     receivedRequests?: RequestUncheckedCreateNestedManyWithoutReceiverInput
     friendshipsA?: FriendshipUncheckedCreateNestedManyWithoutFriendBInput
@@ -14857,6 +14888,7 @@ export namespace Prisma {
     alias?: NullableStringFieldUpdateOperationsInput | string | null
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     sentRequests?: RequestUpdateManyWithoutSenderNestedInput
     receivedRequests?: RequestUpdateManyWithoutReceiverNestedInput
     friendshipsA?: FriendshipUpdateManyWithoutFriendBNestedInput
@@ -14871,6 +14903,7 @@ export namespace Prisma {
     alias?: NullableStringFieldUpdateOperationsInput | string | null
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     sentRequests?: RequestUncheckedUpdateManyWithoutSenderNestedInput
     receivedRequests?: RequestUncheckedUpdateManyWithoutReceiverNestedInput
     friendshipsA?: FriendshipUncheckedUpdateManyWithoutFriendBNestedInput
@@ -14884,6 +14917,7 @@ export namespace Prisma {
     alias?: string | null
     avatarUrl?: string | null
     description?: string | null
+    lastSeenAt?: Date | string | null
     receivedRequests?: RequestCreateNestedManyWithoutReceiverInput
     friendshipsA?: FriendshipCreateNestedManyWithoutFriendBInput
     friendshipsB?: FriendshipCreateNestedManyWithoutFriendAInput
@@ -14898,6 +14932,7 @@ export namespace Prisma {
     alias?: string | null
     avatarUrl?: string | null
     description?: string | null
+    lastSeenAt?: Date | string | null
     receivedRequests?: RequestUncheckedCreateNestedManyWithoutReceiverInput
     friendshipsA?: FriendshipUncheckedCreateNestedManyWithoutFriendBInput
     friendshipsB?: FriendshipUncheckedCreateNestedManyWithoutFriendAInput
@@ -14916,6 +14951,7 @@ export namespace Prisma {
     alias?: string | null
     avatarUrl?: string | null
     description?: string | null
+    lastSeenAt?: Date | string | null
     sentRequests?: RequestCreateNestedManyWithoutSenderInput
     friendshipsA?: FriendshipCreateNestedManyWithoutFriendBInput
     friendshipsB?: FriendshipCreateNestedManyWithoutFriendAInput
@@ -14930,6 +14966,7 @@ export namespace Prisma {
     alias?: string | null
     avatarUrl?: string | null
     description?: string | null
+    lastSeenAt?: Date | string | null
     sentRequests?: RequestUncheckedCreateNestedManyWithoutSenderInput
     friendshipsA?: FriendshipUncheckedCreateNestedManyWithoutFriendBInput
     friendshipsB?: FriendshipUncheckedCreateNestedManyWithoutFriendAInput
@@ -14959,6 +14996,7 @@ export namespace Prisma {
     alias?: NullableStringFieldUpdateOperationsInput | string | null
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     receivedRequests?: RequestUpdateManyWithoutReceiverNestedInput
     friendshipsA?: FriendshipUpdateManyWithoutFriendBNestedInput
     friendshipsB?: FriendshipUpdateManyWithoutFriendANestedInput
@@ -14973,6 +15011,7 @@ export namespace Prisma {
     alias?: NullableStringFieldUpdateOperationsInput | string | null
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     receivedRequests?: RequestUncheckedUpdateManyWithoutReceiverNestedInput
     friendshipsA?: FriendshipUncheckedUpdateManyWithoutFriendBNestedInput
     friendshipsB?: FriendshipUncheckedUpdateManyWithoutFriendANestedInput
@@ -14997,6 +15036,7 @@ export namespace Prisma {
     alias?: NullableStringFieldUpdateOperationsInput | string | null
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     sentRequests?: RequestUpdateManyWithoutSenderNestedInput
     friendshipsA?: FriendshipUpdateManyWithoutFriendBNestedInput
     friendshipsB?: FriendshipUpdateManyWithoutFriendANestedInput
@@ -15011,6 +15051,7 @@ export namespace Prisma {
     alias?: NullableStringFieldUpdateOperationsInput | string | null
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     sentRequests?: RequestUncheckedUpdateManyWithoutSenderNestedInput
     friendshipsA?: FriendshipUncheckedUpdateManyWithoutFriendBNestedInput
     friendshipsB?: FriendshipUncheckedUpdateManyWithoutFriendANestedInput
@@ -15024,6 +15065,7 @@ export namespace Prisma {
     alias?: string | null
     avatarUrl?: string | null
     description?: string | null
+    lastSeenAt?: Date | string | null
     sentRequests?: RequestCreateNestedManyWithoutSenderInput
     receivedRequests?: RequestCreateNestedManyWithoutReceiverInput
     friendshipsA?: FriendshipCreateNestedManyWithoutFriendBInput
@@ -15038,6 +15080,7 @@ export namespace Prisma {
     alias?: string | null
     avatarUrl?: string | null
     description?: string | null
+    lastSeenAt?: Date | string | null
     sentRequests?: RequestUncheckedCreateNestedManyWithoutSenderInput
     receivedRequests?: RequestUncheckedCreateNestedManyWithoutReceiverInput
     friendshipsA?: FriendshipUncheckedCreateNestedManyWithoutFriendBInput
@@ -15056,6 +15099,7 @@ export namespace Prisma {
     alias?: string | null
     avatarUrl?: string | null
     description?: string | null
+    lastSeenAt?: Date | string | null
     sentRequests?: RequestCreateNestedManyWithoutSenderInput
     receivedRequests?: RequestCreateNestedManyWithoutReceiverInput
     friendshipsB?: FriendshipCreateNestedManyWithoutFriendAInput
@@ -15070,6 +15114,7 @@ export namespace Prisma {
     alias?: string | null
     avatarUrl?: string | null
     description?: string | null
+    lastSeenAt?: Date | string | null
     sentRequests?: RequestUncheckedCreateNestedManyWithoutSenderInput
     receivedRequests?: RequestUncheckedCreateNestedManyWithoutReceiverInput
     friendshipsB?: FriendshipUncheckedCreateNestedManyWithoutFriendAInput
@@ -15115,6 +15160,7 @@ export namespace Prisma {
     alias?: NullableStringFieldUpdateOperationsInput | string | null
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     sentRequests?: RequestUpdateManyWithoutSenderNestedInput
     receivedRequests?: RequestUpdateManyWithoutReceiverNestedInput
     friendshipsA?: FriendshipUpdateManyWithoutFriendBNestedInput
@@ -15129,6 +15175,7 @@ export namespace Prisma {
     alias?: NullableStringFieldUpdateOperationsInput | string | null
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     sentRequests?: RequestUncheckedUpdateManyWithoutSenderNestedInput
     receivedRequests?: RequestUncheckedUpdateManyWithoutReceiverNestedInput
     friendshipsA?: FriendshipUncheckedUpdateManyWithoutFriendBNestedInput
@@ -15153,6 +15200,7 @@ export namespace Prisma {
     alias?: NullableStringFieldUpdateOperationsInput | string | null
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     sentRequests?: RequestUpdateManyWithoutSenderNestedInput
     receivedRequests?: RequestUpdateManyWithoutReceiverNestedInput
     friendshipsB?: FriendshipUpdateManyWithoutFriendANestedInput
@@ -15167,6 +15215,7 @@ export namespace Prisma {
     alias?: NullableStringFieldUpdateOperationsInput | string | null
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     sentRequests?: RequestUncheckedUpdateManyWithoutSenderNestedInput
     receivedRequests?: RequestUncheckedUpdateManyWithoutReceiverNestedInput
     friendshipsB?: FriendshipUncheckedUpdateManyWithoutFriendANestedInput
@@ -15280,6 +15329,7 @@ export namespace Prisma {
     alias?: string | null
     avatarUrl?: string | null
     description?: string | null
+    lastSeenAt?: Date | string | null
     sentRequests?: RequestCreateNestedManyWithoutSenderInput
     receivedRequests?: RequestCreateNestedManyWithoutReceiverInput
     friendshipsA?: FriendshipCreateNestedManyWithoutFriendBInput
@@ -15294,6 +15344,7 @@ export namespace Prisma {
     alias?: string | null
     avatarUrl?: string | null
     description?: string | null
+    lastSeenAt?: Date | string | null
     sentRequests?: RequestUncheckedCreateNestedManyWithoutSenderInput
     receivedRequests?: RequestUncheckedCreateNestedManyWithoutReceiverInput
     friendshipsA?: FriendshipUncheckedCreateNestedManyWithoutFriendBInput
@@ -15343,6 +15394,7 @@ export namespace Prisma {
     alias?: NullableStringFieldUpdateOperationsInput | string | null
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     sentRequests?: RequestUpdateManyWithoutSenderNestedInput
     receivedRequests?: RequestUpdateManyWithoutReceiverNestedInput
     friendshipsA?: FriendshipUpdateManyWithoutFriendBNestedInput
@@ -15357,6 +15409,7 @@ export namespace Prisma {
     alias?: NullableStringFieldUpdateOperationsInput | string | null
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     sentRequests?: RequestUncheckedUpdateManyWithoutSenderNestedInput
     receivedRequests?: RequestUncheckedUpdateManyWithoutReceiverNestedInput
     friendshipsA?: FriendshipUncheckedUpdateManyWithoutFriendBNestedInput
@@ -15527,6 +15580,7 @@ export namespace Prisma {
     alias?: string | null
     avatarUrl?: string | null
     description?: string | null
+    lastSeenAt?: Date | string | null
     sentRequests?: RequestCreateNestedManyWithoutSenderInput
     receivedRequests?: RequestCreateNestedManyWithoutReceiverInput
     friendshipsA?: FriendshipCreateNestedManyWithoutFriendBInput
@@ -15541,6 +15595,7 @@ export namespace Prisma {
     alias?: string | null
     avatarUrl?: string | null
     description?: string | null
+    lastSeenAt?: Date | string | null
     sentRequests?: RequestUncheckedCreateNestedManyWithoutSenderInput
     receivedRequests?: RequestUncheckedCreateNestedManyWithoutReceiverInput
     friendshipsA?: FriendshipUncheckedCreateNestedManyWithoutFriendBInput
@@ -15587,6 +15642,7 @@ export namespace Prisma {
     alias?: NullableStringFieldUpdateOperationsInput | string | null
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     sentRequests?: RequestUpdateManyWithoutSenderNestedInput
     receivedRequests?: RequestUpdateManyWithoutReceiverNestedInput
     friendshipsA?: FriendshipUpdateManyWithoutFriendBNestedInput
@@ -15601,6 +15657,7 @@ export namespace Prisma {
     alias?: NullableStringFieldUpdateOperationsInput | string | null
     avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     sentRequests?: RequestUncheckedUpdateManyWithoutSenderNestedInput
     receivedRequests?: RequestUncheckedUpdateManyWithoutReceiverNestedInput
     friendshipsA?: FriendshipUncheckedUpdateManyWithoutFriendBNestedInput

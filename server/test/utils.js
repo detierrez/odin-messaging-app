@@ -12,6 +12,7 @@ const seedUsers = async (users) => {
     const record = await prisma.user.upsert({
       where: { username: user.username },
       update: {
+        lastSeenAt: null,
         ...profile,
         password: {
           upsert: {
@@ -21,6 +22,7 @@ const seedUsers = async (users) => {
         },
       },
       create: {
+        lastSeenAt: null,
         ...profile,
         password: {
           create: { hash },

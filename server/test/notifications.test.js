@@ -858,11 +858,7 @@ describe("Testing socket notifications", () => {
         waitForEvent(users.main.socket, "update_user"),
         waitForEvent(users.friend.socket, "update_user"),
         waitForEvent(users.third.socket, "update_user"),
-        expectOthersNoEvent(
-          users,
-          ["main", "friend", "third"],
-          "update_user",
-        ),
+        expectOthersNoEvent(users, ["main", "friend", "third"], "update_user"),
         users.main.agent
           .patch("/users/me")
           .send({
@@ -1151,22 +1147,26 @@ describe("Testing socket notifications", () => {
       await new Promise((resolve) => secondSocket.once("connect", resolve));
 
       try {
-        const [firstUserEvent, secondUserEvent, mainUserEvent, friendUserEvent] =
-          await Promise.all([
-            waitForEvent(users.exmember.socket, "update_user"),
-            waitForEvent(secondSocket, "update_user"),
-            waitForEvent(users.main.socket, "update_user"),
-            waitForEvent(users.friend.socket, "update_user"),
-            expectOthersNoEvent(
-              users,
-              ["main", "friend", "exmember"],
-              "update_user",
-            ),
-            users.exmember.agent
-              .patch("/users/me")
-              .send({ alias: "Multi Session Member" })
-              .expect(200),
-          ]);
+        const [
+          firstUserEvent,
+          secondUserEvent,
+          mainUserEvent,
+          friendUserEvent,
+        ] = await Promise.all([
+          waitForEvent(users.exmember.socket, "update_user"),
+          waitForEvent(secondSocket, "update_user"),
+          waitForEvent(users.main.socket, "update_user"),
+          waitForEvent(users.friend.socket, "update_user"),
+          expectOthersNoEvent(
+            users,
+            ["main", "friend", "exmember"],
+            "update_user",
+          ),
+          users.exmember.agent
+            .patch("/users/me")
+            .send({ alias: "Multi Session Member" })
+            .expect(200),
+        ]);
 
         const expectedUserUpdate = {
           user: {
@@ -1493,6 +1493,236 @@ describe("Testing socket notifications", () => {
         expectOthersNoEvent(users, [], "update_membership"),
         users.friend.agent.delete(`/groups/${groupId}/members/me`).expect(200),
       ]);
+    });
+  });
+
+  describe("testing presence notifications", () => {
+    beforeAll(async () => {
+      const userIds = Object.values(users).map((user) => user.id);
+      await cleanupGroups(userIds);
+      await cleanupRelationships(userIds);
+
+      // Ensure all sockets are connected before setting up presence test topology
+      await Promise.all(
+        Object.values(users)
+          .filter((user) => !user.socket.connected)
+          .map((user) => {
+            const connected = waitForEvent(user.socket, "connect");
+            user.socket.connect();
+            return connected;
+          }),
+      );
+
+      await prisma.friendship.createMany({
+        data: [
+          getFriendshipKey(users.main.id, users.friend.id),
+          getFriendshipKey(users.friend.id, users.third.id),
+          {
+            ...getFriendshipKey(users.main.id, users.exmember.id),
+            endedAt: new Date(),
+          },
+        ],
+      });
+
+      await Promise.all([
+        waitForEvent(users.friend.socket, "add_message"),
+        waitForEvent(users.main.socket, "add_message"),
+        waitForEvent(users.third.socket, "add_message"),
+        users.friend.agent
+          .post("/groups")
+          .send({
+            name: "Presence Shared Group",
+            memberIds: [users.main.id, users.third.id],
+          })
+          .expect(200),
+      ]);
+    });
+
+    afterAll(() => {
+      for (const user of Object.values(users)) {
+        user.socket.removeAllListeners();
+      }
+    });
+
+    it("exposes online friend IDs via online_friends on socket connect", async () => {
+      await Promise.all([
+        waitForEvent(users.main.socket, "presence_update"),
+        waitForEvent(users.friend.socket, "presence_update"),
+        waitForEvent(users.third.socket, "disconnect"),
+        users.third.socket.disconnect(),
+      ]);
+
+      await Promise.all([
+        waitForEvent(users.main.socket, "presence_update"),
+        waitForEvent(users.friend.socket, "disconnect"),
+        users.friend.socket.disconnect(),
+      ]);
+
+      const [partialOnlinePayload] = await Promise.all([
+        waitForEvent(users.friend.socket, "online_friends"),
+        waitForEvent(users.main.socket, "presence_update"),
+        waitForEvent(users.friend.socket, "connect"),
+        users.friend.socket.connect(),
+      ]);
+
+      expect(partialOnlinePayload).toEqual({
+        onlineFriendIds: [users.main.id],
+      });
+
+      await Promise.all([
+        waitForEvent(users.main.socket, "presence_update"),
+        waitForEvent(users.friend.socket, "presence_update"),
+        waitForEvent(users.third.socket, "connect"),
+        users.third.socket.connect(),
+      ]);
+
+      await Promise.all([
+        waitForEvent(users.main.socket, "presence_update"),
+        waitForEvent(users.third.socket, "presence_update"),
+        waitForEvent(users.friend.socket, "disconnect"),
+        users.friend.socket.disconnect(),
+      ]);
+
+      const [allOnlinePayload] = await Promise.all([
+        waitForEvent(users.friend.socket, "online_friends"),
+        waitForEvent(users.main.socket, "presence_update"),
+        waitForEvent(users.third.socket, "presence_update"),
+        waitForEvent(users.friend.socket, "connect"),
+        users.friend.socket.connect(),
+      ]);
+
+      expect(allOnlinePayload.onlineFriendIds).toEqual(
+        expect.arrayContaining([users.main.id, users.third.id]),
+      );
+      expect(allOnlinePayload.onlineFriendIds).toHaveLength(2);
+    });
+
+    it("broadcasts deduplicated presence_update events and persists lastSeenAt upon disconnect", async () => {
+      const friendEvents = [];
+      const friendListener = (data) => friendEvents.push(data);
+      users.friend.socket.on("presence_update", friendListener);
+
+      const [friendOfflineEvent, thirdOfflineEvent] = await Promise.all([
+        waitForEvent(users.friend.socket, "presence_update"),
+        waitForEvent(users.third.socket, "presence_update"),
+        expectOthersNoEvent(users, ["friend", "third"], "presence_update"),
+        waitForEvent(users.main.socket, "disconnect"),
+        users.main.socket.disconnect(),
+      ]);
+
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      users.friend.socket.off("presence_update", friendListener);
+
+      expect(friendOfflineEvent).toEqual({
+        userId: users.main.id,
+        isOnline: false,
+        lastSeenAt: expect.any(String),
+      });
+      expect(thirdOfflineEvent).toEqual(friendOfflineEvent);
+      expect(friendEvents).toHaveLength(1);
+
+      const userRes = await users.friend.agent
+        .get(`/users/${users.main.id}`)
+        .expect(200);
+      expect(userRes.body.user.lastSeenAt).toBe(friendOfflineEvent.lastSeenAt);
+
+      const friendOnlineEvents = [];
+      const friendOnlineListener = (data) => friendOnlineEvents.push(data);
+      users.friend.socket.on("presence_update", friendOnlineListener);
+
+      const [friendOnlineEvent, thirdOnlineEvent] = await Promise.all([
+        waitForEvent(users.friend.socket, "presence_update"),
+        waitForEvent(users.third.socket, "presence_update"),
+        expectOthersNoEvent(users, ["friend", "third"], "presence_update"),
+        waitForEvent(users.main.socket, "connect"),
+        users.main.socket.connect(),
+      ]);
+
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      users.friend.socket.off("presence_update", friendOnlineListener);
+
+      expect(friendOnlineEvent).toEqual({
+        userId: users.main.id,
+        isOnline: true,
+      });
+      expect(thirdOnlineEvent).toEqual(friendOnlineEvent);
+      expect(friendOnlineEvents).toHaveLength(1);
+    });
+
+    it("keeps a multi-tab user online until their last socket disconnects", async () => {
+      const beforeUser = await prisma.user.findUnique({
+        where: { id: users.main.id },
+        select: { lastSeenAt: true },
+      });
+
+      const secondLogin = await request(server)
+        .post("/login")
+        .send({
+          username: users.main.username,
+          password: users.main.password,
+        })
+        .expect(200);
+
+      const secondSocket = ioc(`http://localhost:${server.address().port}`, {
+        extraHeaders: { Cookie: secondLogin.headers["set-cookie"] },
+      });
+
+      try {
+        await Promise.all([
+          waitForEvent(secondSocket, "connect"),
+          waitForEvent(secondSocket, "online_friends"),
+          expectOthersNoEvent(users, [], "presence_update"),
+        ]);
+
+        // Disconnect second tab while first tab remains connected -> should stay online
+        await Promise.all([
+          waitForEvent(secondSocket, "disconnect"),
+          expectOthersNoEvent(users, [], "presence_update"),
+          secondSocket.disconnect(),
+        ]);
+
+        const midUser = await prisma.user.findUnique({
+          where: { id: users.main.id },
+          select: { lastSeenAt: true },
+        });
+        expect(midUser.lastSeenAt).toEqual(beforeUser.lastSeenAt);
+
+        // Disconnect last remaining tab -> should now mark offline and update lastSeenAt
+        const [friendOfflineEvent, thirdOfflineEvent] = await Promise.all([
+          waitForEvent(users.friend.socket, "presence_update"),
+          waitForEvent(users.third.socket, "presence_update"),
+          expectOthersNoEvent(users, ["friend", "third"], "presence_update"),
+          waitForEvent(users.main.socket, "disconnect"),
+          users.main.socket.disconnect(),
+        ]);
+
+        expect(friendOfflineEvent).toEqual({
+          userId: users.main.id,
+          isOnline: false,
+          lastSeenAt: expect.any(String),
+        });
+        expect(thirdOfflineEvent).toEqual(friendOfflineEvent);
+
+        const afterUser = await prisma.user.findUnique({
+          where: { id: users.main.id },
+          select: { lastSeenAt: true },
+        });
+        expect(afterUser.lastSeenAt.toISOString()).toBe(
+          friendOfflineEvent.lastSeenAt,
+        );
+        expect(afterUser.lastSeenAt.getTime()).toBeGreaterThan(
+          beforeUser.lastSeenAt.getTime(),
+        );
+
+        await Promise.all([
+          waitForEvent(users.friend.socket, "presence_update"),
+          waitForEvent(users.third.socket, "presence_update"),
+          waitForEvent(users.main.socket, "connect"),
+          users.main.socket.connect(),
+        ]);
+      } finally {
+        secondSocket.disconnect();
+      }
     });
   });
 });

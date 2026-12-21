@@ -132,7 +132,8 @@ exports.Prisma.UserScalarFieldEnum = {
   username: 'username',
   alias: 'alias',
   avatarUrl: 'avatarUrl',
-  description: 'description'
+  description: 'description',
+  lastSeenAt: 'lastSeenAt'
 };
 
 exports.Prisma.PasswordScalarFieldEnum = {

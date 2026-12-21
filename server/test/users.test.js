@@ -84,6 +84,7 @@ describe("Testing users routes", () => {
           alias: users.user_1.alias,
           avatarUrl: users.user_1.avatarUrl,
           description: users.user_1.description,
+          lastSeenAt: null,
         },
       });
     });
@@ -334,8 +335,20 @@ describe("Testing users routes", () => {
           alias: users.user_2.alias,
           avatarUrl: users.user_2.avatarUrl,
           description: users.user_2.description,
+          lastSeenAt: null,
         },
       });
+    });
+
+    it("returns user lastSeenAt timestamp when populated", async () => {
+      const lastSeenAt = new Date("2026-12-20T18:00:00.000Z");
+      await prisma.user.update({
+        where: { id: users.user_2.id },
+        data: { lastSeenAt },
+      });
+
+      const res = await agent.get(`/users/${users.user_2.id}`).expect(200);
+      expect(res.body.user.lastSeenAt).toBe(lastSeenAt.toISOString());
     });
   });
 });

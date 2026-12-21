@@ -15,11 +15,12 @@ model Session {
 }
 
 model User {
-    id          Int     @id @default(autoincrement())
-    username    String  @unique
+    id          Int       @id @default(autoincrement())
+    username    String    @unique
     alias       String?
     avatarUrl   String?
     description String?
+    lastSeenAt  DateTime?
 
     sentRequests     Request[]    @relation("sentRequests")
     receivedRequests Request[]    @relation("receivedRequests")

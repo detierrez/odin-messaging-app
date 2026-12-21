@@ -4,6 +4,7 @@ const user = {
   alias: true,
   avatarUrl: true,
   description: true,
+  lastSeenAt: true,
 };
 
 const message = {

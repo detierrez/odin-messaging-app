@@ -30,10 +30,37 @@ function onlyForHandshake(middleware) {
 }
 
 let io = null;
+const onlineUsers = new Set();
+
+const presenceTargetsSelect = {
+  friendshipsA: {
+    where: { endedAt: null },
+    select: { friendAId: true },
+  },
+  friendshipsB: {
+    where: { endedAt: null },
+    select: { friendBId: true },
+  },
+  memberships: {
+    where: { endedAt: null },
+    select: { groupId: true },
+  },
+};
+
+function extractPresenceTargets({ friendshipsA, friendshipsB, memberships }) {
+  return {
+    friendIds: [
+      ...friendshipsA.map(({ friendAId }) => friendAId),
+      ...friendshipsB.map(({ friendBId }) => friendBId),
+    ],
+    groupIds: memberships.map(({ groupId }) => groupId),
+  };
+}
 
 const initializeIo = (app, options) => {
   const server = createServer(app);
   io = new Server(server, options);
+  onlineUsers.clear();
 
   io.engine.use(onlyForHandshake(m.session));
   io.engine.use(onlyForHandshake(m.passport.session));
@@ -50,24 +77,100 @@ const initializeIo = (app, options) => {
 
   io.on("connection", async (socket) => {
     const userId = socket.request.user.id;
-    const memberships = await prisma.membership.findMany({
-      where: { userId, endedAt: null },
-      select: { groupId: true },
+    const userRoom = `user-${userId}`;
+
+    const wasOffline = !onlineUsers.has(userId);
+    onlineUsers.add(userId);
+    socket.join(userRoom);
+
+    socket.on("disconnect", async () => {
+      console.log(`user ${userId} disconnected`);
+
+      const remainingSockets = await io.in(userRoom).fetchSockets();
+      if (remainingSockets.length > 0 || !onlineUsers.has(userId)) {
+        return;
+      }
+      onlineUsers.delete(userId);
+
+      const lastSeenAt = new Date();
+      let userRecord;
+      try {
+        userRecord = await prisma.user.update({
+          where: { id: userId },
+          data: { lastSeenAt },
+          select: presenceTargetsSelect,
+        });
+      } catch (error) {
+        if (error.code === "P2025" || error.code === "P2028") return;
+        console.error(error);
+        return;
+      }
+
+      const activeSockets = await io.in(userRoom).fetchSockets();
+      if (activeSockets.length > 0) {
+        return;
+      }
+
+      const { friendIds, groupIds } = extractPresenceTargets(userRecord);
+      notifyPresence(
+        userId,
+        { userIds: friendIds, groupIds },
+        { userId, isOnline: false, lastSeenAt },
+      );
     });
 
-    socket.join(`user-${userId}`);
-    memberships.forEach(({ groupId }) => socket.join(`group-${groupId}`));
+    let userRecord;
+    try {
+      userRecord = await prisma.user.findUnique({
+        where: { id: userId },
+        select: presenceTargetsSelect,
+      });
+    } catch (error) {
+      console.error(error);
+      return;
+    }
+
+    if (!userRecord || socket.disconnected) {
+      return;
+    }
+
+    const { friendIds, groupIds } = extractPresenceTargets(userRecord);
+    groupIds.forEach((groupId) => socket.join(`group-${groupId}`));
 
     console.log(
       `user ${userId} joined rooms: ${Array.from(socket.rooms.values()).join(", ")}`,
     );
-    socket.on("disconnect", () => {
-      console.log(`user ${userId} disconnected`);
+
+    socket.emit("online_friends", {
+      onlineFriendIds: getOnlineUserIds(friendIds),
     });
+
+    if (wasOffline) {
+      notifyPresence(
+        userId,
+        { userIds: friendIds, groupIds },
+        { userId, isOnline: true },
+      );
+    }
   });
 
   return server;
 };
+
+function notifyPresence(actorUserId, { userIds = [], groupIds = [] }, payload) {
+  const rooms = [...getUserRoomIds(userIds), ...getGroupRoomIds(groupIds)];
+  if (rooms.length === 0) return;
+  io.to(rooms).except(`user-${actorUserId}`).emit("presence_update", payload);
+}
+
+function isUserOnline(userId) {
+  return (io?.sockets.adapter.rooms.get(`user-${userId}`)?.size ?? 0) > 0;
+}
+
+function getOnlineUserIds(userIds) {
+  userIds = Array.isArray(userIds) ? userIds : [userIds];
+  return userIds.filter((id) => isUserOnline(id));
+}
 
 function notifyUser(userIds, action, payload) {
   const rooms = getUserRoomIds(userIds);
