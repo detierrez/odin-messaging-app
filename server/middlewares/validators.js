@@ -36,13 +36,27 @@ const optionalUsername = withUsernameValidation(
   body("username").trim().toLowerCase().optional({ values: "falsy" }),
 );
 
-const password = body("password")
-  .exists({ values: "falsy" })
-  .withMessage("password is required")
-  .isLength({ min: MIN_PASSWORD_LENGTH, max: MAX_PASSWORD_LENGTH })
-  .withMessage(
-    `password must be between ${MIN_PASSWORD_LENGTH} and ${MAX_PASSWORD_LENGTH} characters long`,
-  );
+const createPasswordValidator = (field = "password") =>
+  body(field)
+    .exists({ values: "falsy" })
+    .withMessage(`${field} is required`)
+    .isLength({ min: MIN_PASSWORD_LENGTH, max: MAX_PASSWORD_LENGTH })
+    .withMessage(
+      `${field} must be between ${MIN_PASSWORD_LENGTH} and ${MAX_PASSWORD_LENGTH} characters long`,
+    );
+
+const password = createPasswordValidator("password");
+
+const currentPassword = createPasswordValidator("currentPassword");
+
+const newPassword = createPasswordValidator("newPassword").custom(
+  (value, { req }) => {
+    if (value === req.body.currentPassword) {
+      throw new Error("newPassword must be different from currentPassword");
+    }
+    return true;
+  },
+);
 
 const alias = body("alias")
   .optional()
@@ -158,6 +172,7 @@ const bodyValidators = {
   login: [requiredUsername, password],
   signup: [requiredUsername, password],
   patchMe: [alias, description, aliasDescriptionOrAvatar],
+  patchPassword: [currentPassword, newPassword],
   postRequest: [userId, optionalUsername, userIdOrUsername],
   postGroup: [name, description, memberIds],
   patchGroup: [name, description, nameDescriptionOrAvatar],

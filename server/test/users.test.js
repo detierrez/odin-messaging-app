@@ -70,6 +70,10 @@ describe("Testing users routes", () => {
     );
 
     await request(app).patch("/users/me").send({ alias: "Hacker" }).expect(401);
+    await request(app)
+      .patch("/users/me/password")
+      .send({ currentPassword: "password123", newPassword: "newpassword123" })
+      .expect(401);
     await request(app).get(`/users/${users.user_2.id}`).expect(401);
   });
 
@@ -286,6 +290,157 @@ describe("Testing users routes", () => {
           avatarUrl: uploadedAvatarUrl,
         }),
       );
+    });
+  });
+
+  describe("PATCH /users/me/password", () => {
+    it("returns 422 if currentPassword and newPassword are missing", async () => {
+      const res = await agent.patch("/users/me/password").send({}).expect(422);
+
+      expect(res.body).toEqual(
+        expect.objectContaining({
+          status: "UNPROCESSABLE_ENTITY",
+          code: 422,
+          errors: expect.arrayContaining([
+            expect.objectContaining({
+              type: "VALIDATION_ERROR",
+              field: "currentPassword",
+              message: "currentPassword is required",
+            }),
+            expect.objectContaining({
+              type: "VALIDATION_ERROR",
+              field: "newPassword",
+              message: "newPassword is required",
+            }),
+          ]),
+        }),
+      );
+    });
+
+    it("returns 422 if currentPassword length is invalid", async () => {
+      for (const badPassword of ["short", "p".repeat(65)]) {
+        const res = await agent
+          .patch("/users/me/password")
+          .send({
+            currentPassword: badPassword,
+            newPassword: "validnewpassword",
+          })
+          .expect(422);
+
+        expect(res.body.errors).toEqual(
+          expect.arrayContaining([
+            expect.objectContaining({
+              type: "VALIDATION_ERROR",
+              field: "currentPassword",
+              message:
+                "currentPassword must be between 8 and 64 characters long",
+            }),
+          ]),
+        );
+      }
+    });
+
+    it("returns 422 if newPassword length is invalid", async () => {
+      for (const badPassword of ["short", "p".repeat(65)]) {
+        const res = await agent
+          .patch("/users/me/password")
+          .send({
+            currentPassword: users.user_1.password,
+            newPassword: badPassword,
+          })
+          .expect(422);
+
+        expect(res.body.errors).toEqual(
+          expect.arrayContaining([
+            expect.objectContaining({
+              type: "VALIDATION_ERROR",
+              field: "newPassword",
+              message: "newPassword must be between 8 and 64 characters long",
+            }),
+          ]),
+        );
+      }
+    });
+
+    it("returns 422 if newPassword is the same as currentPassword", async () => {
+      const res = await agent
+        .patch("/users/me/password")
+        .send({
+          currentPassword: users.user_1.password,
+          newPassword: users.user_1.password,
+        })
+        .expect(422);
+
+      expect(res.body.errors).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            type: "VALIDATION_ERROR",
+            field: "newPassword",
+            message: "newPassword must be different from currentPassword",
+          }),
+        ]),
+      );
+    });
+
+    it("returns 401 with FAILED_AUTHENTICATION if currentPassword is incorrect", async () => {
+      const res = await agent
+        .patch("/users/me/password")
+        .send({
+          currentPassword: "wrongpassword123",
+          newPassword: "newpassword456",
+        })
+        .expect(401);
+
+      expect(res.body).toEqual(
+        expect.objectContaining({
+          status: "UNAUTHORIZED",
+          code: 401,
+          errors: expect.arrayContaining([
+            expect.objectContaining({
+              type: "FAILED_AUTHENTICATION",
+              message: "Incorrect current password",
+            }),
+          ]),
+        }),
+      );
+    });
+
+    it("updates password and requires the new password on subsequent logins", async () => {
+      const updatedPassword = "updatedpassword456";
+
+      const res = await agent
+        .patch("/users/me/password")
+        .send({
+          currentPassword: users.user_1.password,
+          newPassword: updatedPassword,
+        })
+        .expect(200);
+
+      expect(res.body).toEqual({ success: true });
+
+      await request(app)
+        .post("/login")
+        .send({
+          username: users.user_1.username,
+          password: users.user_1.password,
+        })
+        .expect(401);
+
+      await request(app)
+        .post("/login")
+        .send({
+          username: users.user_1.username,
+          password: updatedPassword,
+        })
+        .expect(200);
+
+      await agent
+        .patch("/users/me/password")
+        .send({
+          currentPassword: updatedPassword,
+          newPassword: users.user_1.password,
+        })
+        .expect(200);
     });
   });
 

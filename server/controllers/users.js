@@ -1,3 +1,4 @@
+const bcrypt = require("bcryptjs");
 const { matchedData } = require("express-validator");
 const prisma = require("../lib/prisma");
 const socketIo = require("../lib/socket-io");
@@ -60,6 +61,35 @@ module.exports.patchMe = async (req, res) => {
   );
 
   res.json({ user });
+};
+
+module.exports.patchPassword = async (req, res) => {
+  const { id: userId } = req.user;
+  const { currentPassword, newPassword } = matchedData(req);
+
+  const passwordRecord = await prisma.password.findUnique({
+    where: { userId },
+    select: { hash: true },
+  });
+
+  const isCurrentPasswordValid =
+    passwordRecord &&
+    (await bcrypt.compare(currentPassword, passwordRecord.hash));
+
+  if (!isCurrentPasswordValid) {
+    throw new HttpError(401, "Incorrect current password", {
+      type: "FAILED_AUTHENTICATION",
+    });
+  }
+
+  const hash = await bcrypt.hash(newPassword, 12);
+
+  await prisma.password.update({
+    where: { userId },
+    data: { hash },
+  });
+
+  res.json({ success: true });
 };
 
 module.exports.getUser = async (req, res) => {
