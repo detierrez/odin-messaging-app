@@ -46,6 +46,7 @@ model Request {
     receiver User @relation("receivedRequests", fields: [receiverId], references: [id], onDelete: Cascade)
 
     @@id([senderId, receiverId])
+    @@index([receiverId])
 }
 
 model Friendship {
@@ -58,6 +59,7 @@ model Friendship {
     chat    Chat? @relation("directChat")
 
     @@id([friendAId, friendBId])
+    @@index([friendBId])
 }
 
 model Group {
@@ -80,6 +82,7 @@ model Membership {
     group Group @relation("groupMemberships", fields: [groupId], references: [id], onDelete: Cascade)
 
     @@id([userId, groupId])
+    @@index([groupId])
 }
 
 model Chat {
