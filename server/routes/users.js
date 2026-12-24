@@ -8,7 +8,12 @@ const users = Router();
 
 users.get("/me", c.users.getMe);
 users.patch("/me", m.uploadFile("avatar"), v.patchMe, c.users.patchMe);
-users.patch("/me/password", v.patchPassword, c.users.patchPassword);
+users.patch(
+  "/me/password",
+  m.rateLimit.auth,
+  v.patchPassword,
+  c.users.patchPassword,
+);
 users.get("/:userId", v.paramId("userId"), c.users.getUser);
 
 module.exports = users;

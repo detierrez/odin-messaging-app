@@ -1,6 +1,7 @@
 require("dotenv/config");
 const { v2: cloudinary } = require("cloudinary");
 const { parseFile } = require("./multer");
+const rateLimit = require("./rate-limit");
 
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
@@ -9,6 +10,7 @@ cloudinary.config({
 });
 
 const uploadFile = (fieldName) => [
+  rateLimit.upload,
   parseFile(fieldName),
   async (req, res, next) => {
     const { file } = req;

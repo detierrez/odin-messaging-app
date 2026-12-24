@@ -7,7 +7,7 @@ const { validators: v } = m;
 const requests = Router();
 
 requests.get("/", c.requests.getRequests);
-requests.post("/", v.postRequest, c.requests.postRequest);
+requests.post("/", m.rateLimit.requests, v.postRequest, c.requests.postRequest);
 requests.delete(
   "/:otherUserId",
   v.paramId("otherUserId"),

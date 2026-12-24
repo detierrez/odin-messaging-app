@@ -6,10 +6,11 @@ const auth = Router();
 
 auth.get("/status", c.auth.getStatus);
 
-auth.post("/signup", m.validators.signup, c.auth.postSignup);
+auth.post("/signup", m.rateLimit.auth, m.validators.signup, c.auth.postSignup);
 
 auth.post(
   "/login",
+  m.rateLimit.auth,
   m.validators.login,
   m.passport.authenticate,
   c.auth.postLogin,

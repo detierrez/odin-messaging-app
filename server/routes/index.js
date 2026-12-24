@@ -11,6 +11,7 @@ const { errors: e } = m;
 
 const index = Router();
 // index.use(m.debug.logger);
+index.use(m.rateLimit.api);
 index.use(m.session);
 index.use(m.passport.session);
 index.use("/", auth);
