@@ -14,7 +14,7 @@ const maskInternalErrors = (err, req, res, next) => {
     // DB error
     return next(new HttpError(502));
   }
-  if (err.code) {
+  if (typeof err.code === "number") {
     return next(new HttpError(err.code, err.message));
   }
   // Any other unknown error

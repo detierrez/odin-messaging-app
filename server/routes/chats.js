@@ -18,8 +18,9 @@ chats.get(
 chats.post(
   "/:chatId/messages",
   v.paramId("chatId"),
-  m.uploadFile("attachment"),
+  m.parseFile("attachment"),
   v.postMessage,
+  m.uploadToCloudinary("attachment"),
   c.messages.postMessage,
 );
 

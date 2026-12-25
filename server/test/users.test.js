@@ -291,6 +291,62 @@ describe("Testing users routes", () => {
         }),
       );
     });
+
+    it("deletes replaced Cloudinary avatar when uploading a new avatar", async () => {
+      const oldUrl =
+        "https://res.cloudinary.com/demo/image/upload/v1781901972/odinbox/user-1/avatar/old-user-pic.png";
+      const newUrl =
+        "https://res.cloudinary.com/demo/image/upload/v1781901973/odinbox/user-1/avatar/new-user-pic.png";
+
+      await prisma.user.update({
+        where: { id: users.user_1.id },
+        data: { avatarUrl: oldUrl },
+      });
+
+      const uploadSpy = jest
+        .spyOn(cloudinary.uploader, "upload")
+        .mockResolvedValueOnce({ secure_url: newUrl });
+      const destroySpy = jest
+        .spyOn(cloudinary.uploader, "destroy")
+        .mockResolvedValueOnce({ result: "ok" });
+
+      const res = await agent
+        .patch("/users/me")
+        .attach("avatar", Buffer.from("new-image"), {
+          filename: "new.png",
+          contentType: "image/png",
+        })
+        .expect(200);
+
+      expect(uploadSpy).toHaveBeenCalledTimes(1);
+      expect(destroySpy).toHaveBeenCalledWith(
+        "odinbox/user-1/avatar/old-user-pic",
+      );
+      expect(res.body.user.avatarUrl).toBe(newUrl);
+
+      uploadSpy.mockRestore();
+      destroySpy.mockRestore();
+    });
+
+    it("does not upload avatar to Cloudinary when validation fails", async () => {
+      const uploadSpy = jest
+        .spyOn(cloudinary.uploader, "upload")
+        .mockResolvedValueOnce({
+          secure_url: "https://res.cloudinary.com/demo/should-not-upload.png",
+        });
+
+      await agent
+        .patch("/users/me")
+        .field("alias", "a".repeat(65))
+        .attach("avatar", Buffer.from("fake-image"), {
+          filename: "avatar.png",
+          contentType: "image/png",
+        })
+        .expect(422);
+
+      expect(uploadSpy).not.toHaveBeenCalled();
+      uploadSpy.mockRestore();
+    });
   });
 
   describe("PATCH /users/me/password", () => {

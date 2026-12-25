@@ -524,7 +524,7 @@ describe("Testing chats routes", () => {
       });
 
       it("returns 422 if content exceeds 2048 characters even with an attachment", async () => {
-        jest
+        const uploadSpy = jest
           .spyOn(cloudinary.uploader, "upload")
           .mockResolvedValueOnce({ secure_url: "https://res.cloudinary.com/demo/too-long.png" });
 
@@ -537,6 +537,7 @@ describe("Testing chats routes", () => {
           })
           .expect(422);
 
+        expect(uploadSpy).not.toHaveBeenCalled();
         expect(res.body.errors).toEqual(
           expect.arrayContaining([
             expect.objectContaining({

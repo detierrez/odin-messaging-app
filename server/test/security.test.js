@@ -1,6 +1,8 @@
 const request = require("supertest");
 const { v2: cloudinary } = require("cloudinary");
 const app = require("../app");
+const { MAX_FILE_SIZE } = require("../middlewares/multer");
+const { extractPublicId } = require("../middlewares/cloudinary");
 const { store, createSessionOptions } = require("../middlewares/session");
 const { seedUsers, cleanupUsers, mockSocketIo } = require("./utils");
 
@@ -233,6 +235,99 @@ describe("Testing session, HTTP security headers, and rate limiting", () => {
           ],
         }),
       );
+
+      uploadSpy.mockRestore();
+    });
+  });
+
+  describe("File upload hardening and Cloudinary public_id extraction", () => {
+    it("extracts Cloudinary public_id and ignores external non-Cloudinary URLs", () => {
+      expect(
+        extractPublicId(
+          "https://res.cloudinary.com/demo/image/upload/v1781901972/odinbox/user-1/avatar/pic123.png",
+        ),
+      ).toBe("odinbox/user-1/avatar/pic123");
+      expect(
+        extractPublicId(
+          "https://res.cloudinary.com/demo/image/upload/odinbox/user-1/avatar/no-version.webp",
+        ),
+      ).toBe("odinbox/user-1/avatar/no-version");
+      expect(extractPublicId("https://test.com/external-avatar.png")).toBeNull();
+      expect(extractPublicId(null)).toBeNull();
+    });
+
+    it("rejects disallowed MIME types (including SVG and non-images) with 415 without uploading", async () => {
+      const agent = request.agent(app);
+      await agent
+        .post("/login")
+        .send({ username: users.main.username, password: users.main.password })
+        .expect(200);
+
+      const uploadSpy = jest.spyOn(cloudinary.uploader, "upload");
+
+      for (const [filename, contentType] of [
+        ["doc.pdf", "application/pdf"],
+        ["xss.svg", "image/svg+xml"],
+      ]) {
+        const res = await agent
+          .patch("/users/me")
+          .attach("avatar", Buffer.from("disallowed-content"), {
+            filename,
+            contentType,
+          })
+          .expect(415);
+
+        expect(res.body).toEqual(
+          expect.objectContaining({
+            status: "UNSUPPORTED_MEDIA_TYPE",
+            code: 415,
+            errors: [
+              expect.objectContaining({
+                type: "INVALID_FILE_TYPE",
+                field: "avatar",
+              }),
+            ],
+          }),
+        );
+      }
+
+      expect(uploadSpy).not.toHaveBeenCalled();
+      uploadSpy.mockRestore();
+    });
+
+    it("rejects oversized files exceeding MAX_FILE_SIZE with 413 without uploading", async () => {
+      const agent = request.agent(app);
+      await agent
+        .post("/login")
+        .send({ username: users.main.username, password: users.main.password })
+        .expect(200);
+
+      const uploadSpy = jest.spyOn(cloudinary.uploader, "upload");
+      const oversizedBuffer = Buffer.alloc(MAX_FILE_SIZE + 1, 0);
+
+      const res = await agent
+        .patch("/users/me")
+        .attach("avatar", oversizedBuffer, {
+          filename: "huge.png",
+          contentType: "image/png",
+        })
+        .expect(413);
+
+      expect(uploadSpy).not.toHaveBeenCalled();
+      expect(res.body).toEqual(
+        expect.objectContaining({
+          status: "PAYLOAD_TOO_LARGE",
+          code: 413,
+          errors: [
+            expect.objectContaining({
+              type: "FILE_TOO_LARGE",
+              field: "avatar",
+            }),
+          ],
+        }),
+      );
+
+      uploadSpy.mockRestore();
     });
   });
 });

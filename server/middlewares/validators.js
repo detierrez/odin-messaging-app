@@ -85,7 +85,7 @@ const aliasDescriptionOrAvatar = oneOf(
   [
     body("alias").exists({ values: "falsy" }),
     body("description").exists({ values: "falsy" }),
-    check().custom((_, { req }) => req.avatarUrl),
+    check().custom((_, { req }) => Boolean(req.file || req.avatarUrl)),
   ],
   { message: "Either alias, description or avatar must be provided" },
 );
@@ -94,7 +94,7 @@ const nameDescriptionOrAvatar = oneOf(
   [
     body("name").exists({ values: "falsy" }),
     body("description").exists({ values: "falsy" }),
-    check().custom((_, { req }) => req.avatarUrl),
+    check().custom((_, { req }) => Boolean(req.file || req.avatarUrl)),
   ],
   { message: "Either name, description or avatar must be provided" },
 );
@@ -151,7 +151,7 @@ const content = body("content")
 
 const contentOrAttachment = oneOf([
   body("content").exists({ values: "falsy" }),
-  check().custom((_, { req }) => req.attachmentUrl),
+  check().custom((_, { req }) => Boolean(req.file || req.attachmentUrl)),
 ]);
 
 const cursor = query("cursor")

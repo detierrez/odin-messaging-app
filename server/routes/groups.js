@@ -6,7 +6,13 @@ const { validators: v } = m;
 
 const groups = Router();
 
-groups.post("/", m.uploadFile("avatar"), v.postGroup, c.groups.postGroup);
+groups.post(
+  "/",
+  m.parseFile("avatar"),
+  v.postGroup,
+  m.uploadToCloudinary("avatar"),
+  c.groups.postGroup,
+);
 
 groups.get("/:groupId", v.paramId("groupId"), c.groups.getGroup);
 
@@ -14,8 +20,9 @@ groups.patch(
   "/:groupId",
   v.paramId("groupId"),
   c.groups.checkRole("ADMIN"),
-  m.uploadFile("avatar"),
+  m.parseFile("avatar"),
   v.patchGroup,
+  m.uploadToCloudinary("avatar"),
   c.groups.patchGroup,
 );
 

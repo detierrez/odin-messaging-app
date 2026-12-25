@@ -3,6 +3,7 @@ const { matchedData } = require("express-validator");
 const prisma = require("../lib/prisma");
 const socketIo = require("../lib/socket-io");
 const { HttpError } = require("../lib/errors");
+const { deleteCloudinaryFile } = require("../middlewares/cloudinary");
 const apiSelectors = require("./api-selectors");
 
 module.exports.getMe = async (req, res) => {
@@ -19,6 +20,13 @@ module.exports.patchMe = async (req, res) => {
   const { id: userId } = req.user;
   const { alias, description } = matchedData(req);
   const { avatarUrl } = req;
+
+  const previousUser = avatarUrl
+    ? await prisma.user.findUnique({
+        where: { id: userId },
+        select: { avatarUrl: true },
+      })
+    : null;
 
   const { friendshipsA, friendshipsB, memberships, ...user } =
     await prisma.user.update({
@@ -40,6 +48,14 @@ module.exports.patchMe = async (req, res) => {
         },
       },
     });
+
+  if (
+    avatarUrl &&
+    previousUser?.avatarUrl &&
+    previousUser.avatarUrl !== avatarUrl
+  ) {
+    await deleteCloudinaryFile(previousUser.avatarUrl);
+  }
 
   const friendIds = [
     ...friendshipsA.map(({ friendAId }) => friendAId),

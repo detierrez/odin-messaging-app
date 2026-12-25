@@ -7,7 +7,13 @@ const { validators: v } = m;
 const users = Router();
 
 users.get("/me", c.users.getMe);
-users.patch("/me", m.uploadFile("avatar"), v.patchMe, c.users.patchMe);
+users.patch(
+  "/me",
+  m.parseFile("avatar"),
+  v.patchMe,
+  m.uploadToCloudinary("avatar"),
+  c.users.patchMe,
+);
 users.patch(
   "/me/password",
   m.rateLimit.auth,

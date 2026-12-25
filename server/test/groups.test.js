@@ -529,6 +529,61 @@ describe("Testing groups routes", () => {
         .expect(200);
       expect(groupRes.body.group.avatarUrl).toBe(uploadedUrl);
     });
+
+    it("should delete replaced Cloudinary group avatar when uploading a new avatar", async () => {
+      const oldGroupUrl =
+        "https://res.cloudinary.com/demo/image/upload/v1781901972/odinbox/user-1/avatar/old-group-pic.webp";
+      const newGroupUrl =
+        "https://res.cloudinary.com/demo/image/upload/v1781901973/odinbox/user-1/avatar/new-group-pic.webp";
+
+      await prisma.group.update({
+        where: { id: groups.owned.id },
+        data: { avatarUrl: oldGroupUrl },
+      });
+
+      const uploadSpy = jest
+        .spyOn(cloudinary.uploader, "upload")
+        .mockResolvedValueOnce({ secure_url: newGroupUrl });
+      const destroySpy = jest
+        .spyOn(cloudinary.uploader, "destroy")
+        .mockResolvedValueOnce({ result: "ok" });
+
+      await agent
+        .patch(`/groups/${groups.owned.id}`)
+        .attach("avatar", Buffer.from("new-group-image"), {
+          filename: "group.webp",
+          contentType: "image/webp",
+        })
+        .expect(200);
+
+      expect(uploadSpy).toHaveBeenCalledTimes(1);
+      expect(destroySpy).toHaveBeenCalledWith(
+        "odinbox/user-1/avatar/old-group-pic",
+      );
+
+      uploadSpy.mockRestore();
+      destroySpy.mockRestore();
+    });
+
+    it("should not upload group avatar to Cloudinary when validation fails", async () => {
+      const uploadSpy = jest
+        .spyOn(cloudinary.uploader, "upload")
+        .mockResolvedValueOnce({
+          secure_url: "https://res.cloudinary.com/demo/should-not-upload.png",
+        });
+
+      await agent
+        .patch(`/groups/${groups.owned.id}`)
+        .field("name", "n".repeat(65))
+        .attach("avatar", Buffer.from("fake-image"), {
+          filename: "avatar.png",
+          contentType: "image/png",
+        })
+        .expect(422);
+
+      expect(uploadSpy).not.toHaveBeenCalled();
+      uploadSpy.mockRestore();
+    });
   });
 
   describe("POST /groups/:groupId/members", () => {

@@ -1,6 +1,7 @@
 const { matchedData } = require("express-validator");
 const prisma = require("../lib/prisma");
 const socketIo = require("../lib/socket-io");
+const { deleteCloudinaryFile } = require("../middlewares/cloudinary");
 const apiSelectors = require("./api-selectors");
 const { HttpError } = require("../lib/errors");
 
@@ -133,31 +134,44 @@ module.exports.patchGroup = async (req, res) => {
   const { groupId, name, description } = matchedData(req);
   const { avatarUrl } = req;
 
-  const { group, message } = await prisma.$transaction(async (tx) => {
-    const { chat, ...group } = await tx.group.update({
-      where: { id: groupId },
-      data: { name, description, avatarUrl },
-      select: {
-        id: true,
-        name: !!name,
-        description: !!description,
-        avatarUrl: !!avatarUrl,
-        chat: { select: { id: true } },
-      },
-    });
+  const { group, message, previousAvatarUrl } = await prisma.$transaction(
+    async (tx) => {
+      const previousGroup = avatarUrl
+        ? await tx.group.findUnique({
+            where: { id: groupId },
+            select: { avatarUrl: true },
+          })
+        : null;
 
-    const message = await tx.message.create({
-      data: {
-        chatId: chat.id,
-        type: "PROFILE_UPDATE",
-        userId,
-        metadata: { updatedFields: { name, description, avatarUrl } },
-      },
-      select: apiSelectors.message,
-    });
+      const { chat, ...group } = await tx.group.update({
+        where: { id: groupId },
+        data: { name, description, avatarUrl },
+        select: {
+          id: true,
+          name: !!name,
+          description: !!description,
+          avatarUrl: !!avatarUrl,
+          chat: { select: { id: true } },
+        },
+      });
 
-    return { group, message };
-  });
+      const message = await tx.message.create({
+        data: {
+          chatId: chat.id,
+          type: "PROFILE_UPDATE",
+          userId,
+          metadata: { updatedFields: { name, description, avatarUrl } },
+        },
+        select: apiSelectors.message,
+      });
+
+      return { group, message, previousAvatarUrl: previousGroup?.avatarUrl };
+    },
+  );
+
+  if (avatarUrl && previousAvatarUrl && previousAvatarUrl !== avatarUrl) {
+    await deleteCloudinaryFile(previousAvatarUrl);
+  }
 
   socketIo.notifyGroup(groupId, "update_group", { group });
   socketIo.notifyGroup(groupId, "add_message", { message });
