@@ -1,21 +1,15 @@
-import { useMutation } from "@tanstack/react-query";
-import { api } from "@lib/api";
 import { cross } from "@lib/icons";
 import { DEFAULT_USER_AVATAR } from "@lib/images";
-import { useOwnId, useUser } from "@hooks";
-import { Loading, SelectableImage } from "@components/common";
-import ControlLabel from "@components/common/Test";
-import MenuTitle from "../shared/MenuTitle";
-import Menu from "../shared/Menu";
+import { useOwnId, useUpdateProfile, useUser } from "@hooks";
+import { ControlLabel, Loading, SelectableImage } from "@components/common";
+import { Menu, MenuTitle } from "../shared";
 import s from "./ProfileView.module.css";
 
 export default function ProfileView({ onCloseClick, ...props }) {
   const ownId = useOwnId();
   const { isLoading, user: { avatarUrl, username, alias, description } = {} } =
     useUser(ownId, { waitAvatar: true });
-  const profileMutation = useMutation({
-    mutationFn: ({ field, value }) => api.updateProfile({ [field]: value }),
-  });
+  const profileMutation = useUpdateProfile();
 
   return (
     <Menu {...{ ...props }}>
@@ -36,7 +30,7 @@ export default function ProfileView({ onCloseClick, ...props }) {
           <SelectableImage
             className={s.avatar}
             text="Change profile picture"
-            data-field={"file"}
+            data-field="file"
             placeholder={avatarUrl ?? DEFAULT_USER_AVATAR}
             onChange={handleSubmit("file")}
           />
@@ -50,7 +44,7 @@ export default function ProfileView({ onCloseClick, ...props }) {
               renderInput={(props) => (
                 <input
                   className={s.alias}
-                  placeholder={"Add an alias"}
+                  placeholder="Add an alias"
                   {...props}
                 />
               )}
@@ -67,7 +61,7 @@ export default function ProfileView({ onCloseClick, ...props }) {
               renderInput={(props) => (
                 <textarea
                   className={s.description}
-                  placeholder={"Add a status"}
+                  placeholder="Add a status"
                   {...props}
                 />
               )}

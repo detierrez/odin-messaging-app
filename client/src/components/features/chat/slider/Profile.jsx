@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { cross } from "@lib/icons";
-import { merge } from "@lib/index";
 import { DEFAULT_GROUP_AVATAR, DEFAULT_USER_AVATAR } from "@lib/images";
+import { merge } from "@utils";
 import { useCurrentProfile } from "@hooks";
 import {
   ControlLabel,
@@ -19,12 +19,11 @@ export default function Profile({ className, onClose }) {
 
   const {
     profile: {
-      id: profileId,
+      id: _profileId,
       username,
       name,
       avatarUrl,
       description,
-      isLoading,
       isDirect,
       isAdmin,
     } = {},
@@ -59,11 +58,11 @@ export default function Profile({ className, onClose }) {
           defaultValue={name ?? ""}
           disabled={!isAdmin}
           onSubmit={handleSubmit("name")}
-          renderInput={(value, disabled, onChange, onKeyDown, ref) => (
+          renderInput={(props) => (
             <input
               className={s.name}
-              placeholder={"Add a subject"}
-              {...{ value, disabled, onChange, onKeyDown, ref }}
+              placeholder="Add a subject"
+              {...props}
             />
           )}
         />
@@ -81,11 +80,11 @@ export default function Profile({ className, onClose }) {
               defaultValue={description ?? ""}
               disabled={!isAdmin}
               onSubmit={handleSubmit("description")}
-              renderInput={(value, disabled, onChange, onKeyDown, ref) => (
+              renderInput={(props) => (
                 <textarea
                   className={s.description}
-                  placeholder={"Add a description"}
-                  {...{ value, disabled, onChange, onKeyDown, ref }}
+                  placeholder="Add a description"
+                  {...props}
                 />
               )}
             />
@@ -105,9 +104,9 @@ export default function Profile({ className, onClose }) {
     </Surface>
   );
 
-  function handleSubmit(field) {
-    return async (value) => {
-      // return await updateGroup(profileId, { [field]: value }); // APICALL
+  function handleSubmit(_field) {
+    return async (_value) => {
+      // return await updateGroup(_profileId, { [_field]: _value }); // APICALL
     };
   }
 

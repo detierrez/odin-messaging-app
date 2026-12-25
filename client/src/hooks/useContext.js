@@ -1,6 +1,5 @@
 import { useContext } from "react";
-import * as contexts from "@contexts";
+import { ElevationContext, SelectedChatContext } from "@contexts";
 
-export const useSelectedChat = () => useContext(contexts.SelectedChatContext);
-export const useCurrentChat = () => useContext(contexts.CurrentChatContext);
-export const useElevation = () => useContext(contexts.ElevationContext);
+export const useSelectedChat = () => useContext(SelectedChatContext);
+export const useElevation = () => useContext(ElevationContext);

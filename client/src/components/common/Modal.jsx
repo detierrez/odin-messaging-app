@@ -1,5 +1,5 @@
 import { useRef, useEffect, useState } from "react";
-import { merge } from "@lib/index";
+import { merge } from "@utils";
 import s from "./Modal.module.css";
 
 export default function Modal({ isOpen, onClose, children }) {

@@ -1,4 +1,4 @@
-import { merge } from "@lib/index";
+import { merge } from "@utils";
 import s from "./ClickableImage.module.css";
 
 export default function ClickableImage({

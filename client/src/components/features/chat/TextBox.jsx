@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { attach, cross, send } from "@lib/icons";
-import { merge } from "@lib/index";
+import { merge } from "@utils";
 import { useSelectedChat, useCurrentProfile } from "@hooks";
 import { IconButton } from "@components/common";
 import s from "./TextBox.module.css";

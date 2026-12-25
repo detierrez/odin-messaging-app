@@ -1,14 +1,11 @@
 import { useState } from "react";
+import { useSendRequest } from "@hooks";
 import s from "./RequestInput.module.css";
-import { useMutation } from "@tanstack/react-query";
-import { api } from "@lib/api";
 
 export default function RequestInput() {
   const [username, setUsername] = useState("");
   const isValidUsername = !!username.trim();
-  const mutation = useMutation({
-    mutationFn: () => api.sendRequest(username),
-  });
+  const sendRequestMutation = useSendRequest();
 
   return (
     <div className={s.container}>
@@ -30,9 +27,9 @@ export default function RequestInput() {
     </div>
   );
 
-  async function sendFriendRequest() {
+  function sendFriendRequest() {
     if (isValidUsername) {
-      mutation.mutate();
+      sendRequestMutation.mutate(username);
       setUsername("");
     }
   }

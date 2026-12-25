@@ -1,0 +1,40 @@
+import { useEffect } from "react";
+import { io } from "socket.io-client";
+import { useQueryClient } from "@tanstack/react-query";
+import { SERVER_BASE_URL } from "@lib/api";
+
+export function SocketProvider({ children }) {
+  const queryClient = useQueryClient();
+
+  useEffect(() => {
+    const socket = io(SERVER_BASE_URL, { withCredentials: true });
+
+    socket.on("update_user", ({ user: { id: userId, ...newData } }) =>
+      queryClient.setQueryData(["users", userId], (user) => ({
+        ...user,
+        ...newData,
+      })),
+    );
+
+    socket.on("add_message", ({ message }) =>
+      queryClient.setQueryData(
+        ["chats", message.chatId, "messages"],
+        (data) => {
+          if (!data) return data;
+          const [firstPage, ...rest] = data.pages;
+          return {
+            pages: [[message, ...firstPage], ...rest],
+            pageParams: data.pageParams,
+          };
+        },
+      ),
+    );
+
+    return () => {
+      socket.removeAllListeners();
+      socket.disconnect();
+    };
+  }, [queryClient]);
+
+  return children;
+}

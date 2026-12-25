@@ -1,8 +1,7 @@
-import { merge } from "@lib/index";
+import { merge } from "@utils";
 import { arrowRight, cross, search } from "@lib/icons";
 import { IconButton, Input, Loading } from "@components/common";
-import MenuTitle from "../shared/MenuTitle";
-import Menu from "../shared/Menu";
+import { Menu, MenuTitle } from "../shared";
 import s from "./MemberSelect.module.css";
 import { useState } from "react";
 import { useFriends, useUser } from "@hooks";

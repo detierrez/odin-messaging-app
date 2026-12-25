@@ -1,6 +1,6 @@
-import { merge } from "@lib/index";
+import { merge } from "@utils";
+import { Loading } from "./Loading";
 import s from "./IconButton.module.css";
-import { Loading } from ".";
 
 export default function IconButton({
   src,

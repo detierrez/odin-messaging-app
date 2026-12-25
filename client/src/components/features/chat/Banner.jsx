@@ -1,4 +1,4 @@
-import { merge } from "@lib/index";
+import { merge } from "@utils";
 import { useCurrentProfile } from "@hooks";
 import { Dropdown, IconButton, Loading, Surface } from "@components/common";
 import s from "./Banner.module.css";
@@ -25,7 +25,7 @@ export default function Banner({ className, onInfoClick }) {
 
 function Options({ onInfoClick }) {
   const {
-    profile: { id: profileId, isGroup, isActive, isAdmin },
+    profile: { id: _profileId, isGroup, isActive, isAdmin },
   } = useCurrentProfile();
 
   if (isGroup && !isActive) return;

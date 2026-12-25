@@ -1,6 +1,6 @@
 import { useEffect } from "react";
-import { queries } from "@lib/queries";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { queries } from "@lib/queries";
 import { isUnauthenticatedError } from "@lib/errors";
 import { usePreloadUrl } from "./usePreloadUrl";
 

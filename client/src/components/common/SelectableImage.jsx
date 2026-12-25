@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from "react";
-import { merge } from "@lib/index";
+import { merge } from "@utils";
 import s from "./SelectableImage.module.css";
 
 export default function SelectableImage({

@@ -1,4 +1,4 @@
-import { useOwnId, useUser } from "./useCache";
+import { useOwnId, useUser } from "./useQueries";
 
 export function useSystemText(message) {
   const ownId = useOwnId();

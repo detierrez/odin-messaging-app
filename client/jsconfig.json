@@ -3,15 +3,22 @@
     "ignoreDeprecations": "6.0",
     "baseUrl": "./src",
     "paths": {
+      "@components/common": ["components/common/index.js"],
       "@components/*": ["components/*"],
       "@contexts": ["contexts/index.js"],
+      "@contexts/*": ["contexts/*"],
       "@hooks": ["hooks/index.js"],
+      "@hooks/*": ["hooks/*"],
+      "@icons": ["lib/icons.js"],
+      "@images": ["lib/images.js"],
+      "@lib/api": ["lib/api/index.js"],
+      "@lib/queries": ["lib/queries/index.js"],
       "@lib/*": ["lib/*"],
       "@providers": ["providers/index.js"],
+      "@providers/*": ["providers/*"],
       "@styles/*": ["styles/*"],
-      "@utils/*": ["utils/*"],
-      "@icons/*": ["lib/icons/*"],
-      "@images/*": ["lib/images/*"]
+      "@utils": ["utils/index.js"],
+      "@utils/*": ["utils/*"]
     }
   },
   "include": ["src/**/*"]

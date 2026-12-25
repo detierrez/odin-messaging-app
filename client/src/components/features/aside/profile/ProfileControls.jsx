@@ -1,5 +1,5 @@
 import { logout } from "@lib/icons";
-import { merge } from "@lib/index";
+import { merge } from "@utils";
 import { useOwnId, useUser } from "@hooks";
 import { IconButton } from "@components/common";
 import s from "./ProfileControls.module.css";

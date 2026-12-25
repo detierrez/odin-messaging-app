@@ -5,7 +5,7 @@ import {
   useTimeTag,
   useUser,
 } from "@hooks";
-import { merge } from "@lib/index";
+import { merge } from "@utils";
 import { Loading } from "@components/common";
 import s from "./InboxEntry.module.css";
 

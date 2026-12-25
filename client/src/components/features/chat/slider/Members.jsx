@@ -1,5 +1,5 @@
 import { plus } from "@lib/icons";
-import { merge } from "@lib/index";
+import { merge } from "@utils";
 import { useCurrentProfile, useOwnId, useUser } from "@hooks";
 import { Dropdown, IconButton, Loading } from "@components/common";
 import s from "./Members.module.css";
@@ -43,14 +43,14 @@ export default function Members({ className, onMoreClick, ...props }) {
 function Member({ userId, role }) {
   const ownId = useOwnId();
   const {
-    profile: { id: groupId },
+    profile: { id: _groupId },
     isAdmin,
   } = useCurrentProfile();
   const { user, isLoading } = useUser(userId, { waitAvatar: true });
 
   const isMemberAdmin = role === "ADMIN";
   const roleAction = isMemberAdmin ? "Demote" : "Promote";
-  const nextRole = isMemberAdmin ? "MEMBER" : "ADMIN";
+  const _nextRole = isMemberAdmin ? "MEMBER" : "ADMIN";
 
   return isLoading ? (
     <div className={s.membership}>

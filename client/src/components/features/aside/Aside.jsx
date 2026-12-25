@@ -1,11 +1,11 @@
-import { merge } from "@lib/index";
+import { merge } from "@utils";
 import { useTabs } from "@hooks";
 import { SlidingTabs, Surface } from "@components/common";
 import InboxMenu from "./inbox/InboxMenu";
 import AddGroup from "./groups/AddGroup";
 import AddFriendMenu from "./friends/AddFriendMenu";
 import ProfileView from "./profile/ProfileView";
-import s from "./AsideStyles.module.css";
+import s from "./Aside.module.css";
 import ProfileControls from "./profile/ProfileControls";
 
 export default function Aside({ className }) {

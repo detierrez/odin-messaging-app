@@ -1,5 +1,5 @@
 .list {
-  composes: scrollable from "../AsideStyles.module.css";
+  composes: scrollable from "@styles/shared.css";
 }
 
 .subheading {

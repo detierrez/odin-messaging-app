@@ -1,6 +1,6 @@
-import { check, pen } from "@lib/icons";
-import { IconButton } from "@components/common";
 import { useEffect, useRef, useState } from "react";
+import { check, pen } from "@lib/icons";
+import IconButton from "./IconButton";
 
 export default function ControlLabel({
   className,
@@ -45,7 +45,7 @@ export default function ControlLabel({
     setIsEditing(false);
   }
 
-  async function handleClick() {
+  function handleClick() {
     if (isEditing) {
       submit();
     } else {
@@ -57,7 +57,7 @@ export default function ControlLabel({
     setValue(e.target.value);
   }
 
-  async function handleKeyDown() {
+  function handleKeyDown(e) {
     if (e.key === "Escape") {
       setValue(defaultValue);
       setIsEditing(false);

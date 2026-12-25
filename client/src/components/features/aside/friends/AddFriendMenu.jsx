@@ -1,12 +1,9 @@
 import { arrowLeft, check, cross } from "@lib/icons";
-import { useRequests } from "@hooks";
+import { useRequests, useRespondToRequest, useUser } from "@hooks";
 import { IconButton, Loading } from "@components/common";
-import MenuTitle from "../shared/MenuTitle";
-import Menu from "../shared/Menu";
+import { Menu, MenuTitle } from "../shared";
 import RequestInput from "./RequestInput";
 import s from "./AddFriendMenu.module.css";
-import { useMutation } from "@tanstack/react-query";
-import { api } from "@lib/api";
 
 export default function AddFriendMenu({ onGoBackClick, ...props }) {
   const { requests: { sentTo = new Set(), receivedFrom = new Set() } = {} } =
@@ -29,7 +26,7 @@ export default function AddFriendMenu({ onGoBackClick, ...props }) {
             <p className={s.requestCount}>Pending requests - {receivedCount}</p>
             <div className={s.list}>
               {Array.from(receivedFrom).map((senderId) => (
-                <RequesEntry userId={senderId} type="received" key={senderId} />
+                <RequestEntry userId={senderId} type="received" key={senderId} />
               ))}
             </div>
           </>
@@ -40,7 +37,7 @@ export default function AddFriendMenu({ onGoBackClick, ...props }) {
             <p className={s.requestCount}>Sent requests - {sentCount}</p>
             <div className={s.list}>
               {Array.from(sentTo).map((receiverId) => (
-                <RequesEntry userId={receiverId} type="sent" key={receiverId} />
+                <RequestEntry userId={receiverId} type="sent" key={receiverId} />
               ))}
             </div>
           </>
@@ -50,15 +47,11 @@ export default function AddFriendMenu({ onGoBackClick, ...props }) {
   );
 }
 
-function RequesEntry({ userId, type }) {
+function RequestEntry({ userId, type }) {
   const { user: { name, avatarUrl } = {}, isLoading } = useUser(userId, {
     waitAvatar: true,
   });
-
-  const requestMutation = useMutation({
-    mutationFn: ({ accept, userId }) =>
-      accept ? api.acceptRequest(userId) : api.deleteRequest(userId),
-  });
+  const requestMutation = useRespondToRequest();
 
   return (
     <>
@@ -73,13 +66,13 @@ function RequesEntry({ userId, type }) {
         </div>
       ) : (
         <div className={s.entry}>
-          <img className={s.avatar} src={avatarUrl} />
+          <img className={s.avatar} src={avatarUrl} alt="" />
           <div className={s.name}>{name}</div>
           {type === "received" && (
             <IconButton
               variant="cancelPadding"
               src={check}
-              alt="cancel"
+              alt="accept"
               data-accept=""
               data-user-id={userId}
               onClick={handleRequestClick}
@@ -99,6 +92,6 @@ function RequesEntry({ userId, type }) {
 
   function handleRequestClick(e) {
     const { accept, userId } = e.currentTarget.dataset;
-    requestMutation.mutate({ accept, userId });
+    requestMutation.mutate({ accept: accept !== undefined, userId });
   }
 }

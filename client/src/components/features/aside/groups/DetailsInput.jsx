@@ -1,9 +1,8 @@
 import { arrowLeft, check } from "@lib/icons";
 import { DEFAULT_GROUP_AVATAR } from "@lib/images";
-import { merge } from "@lib/index";
+import { merge } from "@utils";
 import { IconButton, SelectableImage } from "@components/common";
-import MenuTitle from "../shared/MenuTitle";
-import Menu from "../shared/Menu";
+import { Menu, MenuTitle } from "../shared";
 import s from "./DetailsInput.module.css";
 
 export default function DetailsInput({

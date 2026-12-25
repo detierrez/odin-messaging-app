@@ -1,4 +1,4 @@
-import { useGroup, useOwnId, useUser } from "./useCache";
+import { useGroup, useOwnId, useUser } from "./useQueries";
 
 export function useChatProfile(chat, { waitAvatar = false } = {}) {
   const ownId = useOwnId();

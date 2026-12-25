@@ -1,4 +1,4 @@
-import { merge } from "@lib/index";
+import { merge } from "@utils";
 import s from "./Menu.module.css";
 
 export default function Menu({ className, children, ...props }) {

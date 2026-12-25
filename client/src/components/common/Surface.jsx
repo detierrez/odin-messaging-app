@@ -1,7 +1,7 @@
 import { useContext } from "react";
 import { ElevationContext } from "@contexts";
 import s from "./Surface.module.css";
-import { merge } from "@lib/index";
+import { merge } from "@utils";
 
 const elevations = [
   "dp00",

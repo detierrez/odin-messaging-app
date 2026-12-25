@@ -1,5 +1,5 @@
 import { cross, filter, search } from "@lib/icons";
-import { merge } from "@lib/index";
+import { merge } from "@utils";
 import { Dropdown, IconButton, Input } from "@components/common";
 import InboxEntry from "./InboxEntry";
 import s from "./InboxMenu.module.css";

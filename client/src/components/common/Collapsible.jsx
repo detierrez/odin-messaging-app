@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { merge } from "@lib/index";
+import { merge } from "@utils";
 import s from "./Collapsible.module.css";
 
 export default function Collapsible({

@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from "react";
 import { differenceInDays, differenceInYears, format } from "date-fns";
-import { merge } from "@lib/index";
+import { merge } from "@utils";
 import {
   useSelectedChat,
   useMessages,
@@ -40,7 +40,7 @@ export default function History({ className }) {
     }
 
     snapshotHeight.current = scrollHeight;
-  }, [messages]);
+  }, [messages, isFetching, fetchNextPage]);
 
   return (
     <ul

@@ -1,9 +1,9 @@
 export { default as ClickableImage } from "./ClickableImage";
 export { default as Collapsible } from "./Collapsible";
-export { default as ControlLabel } from "./Test";
+export { default as ControlLabel } from "./ControlLabel";
 export { default as Dropdown } from "./Dropdown";
 export { default as Error } from "./Error";
-export { default as FormOverride } from "./FormOverride";
+export { default as ErrorPage } from "./ErrorPage";
 export { default as HydrateFallback } from "./HydrateFallback";
 export { default as IconButton } from "./IconButton";
 export { default as Input } from "./Input";

@@ -1,4 +1,5 @@
-import React, { Children, cloneElement, useState } from "react";
+import { Children, cloneElement, useState } from "react";
+import { merge } from "@utils";
 import s from "./SlidingTabs.module.css";
 
 export default function SlidingTabs({
@@ -18,9 +19,9 @@ export default function SlidingTabs({
   const keys = Array.from(tabs.keys());
   const isForward = keys.indexOf(prevTabName) < keys.indexOf(selectedTabName);
   const direction = isForward ? s.forwards : s.backwards;
-  const className = [propsClass, s.container].filter(Boolean).join(" ");
-  const prevTabClass = [s.tab, s.prev, direction].join(" ");
-  const nextTabClass = [s.tab, s.next, direction].join(" ");
+  const className = merge(propsClass, s.container);
+  const prevTabClass = merge(s.tab, s.prev, direction);
+  const nextTabClass = merge(s.tab, s.next, direction);
 
   return (
     <div {...{ ...props, className }}>
@@ -59,7 +60,7 @@ function mergeProps(element, { className, key, onAnimationEnd }) {
 
   return cloneElement(element, {
     ...existingProps,
-    className: [_className, className].filter(Boolean).join(" "),
+    className: merge(_className, className),
     key,
     onAnimationEnd: (e) => {
       if (_onAnimationEnd) _onAnimationEnd(e);

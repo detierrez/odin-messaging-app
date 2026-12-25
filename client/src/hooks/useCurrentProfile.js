@@ -1,6 +1,6 @@
-import { useChats, useFriends, useOwnId } from "./useCache";
+import { useChats, useFriends, useOwnId } from "./useQueries";
 import { useSelectedChat } from "./useContext";
-import { useChatProfile } from "./useProfile";
+import { useChatProfile } from "./useChatProfile";
 
 export function useCurrentProfile({ waitAvatar } = {}) {
   const ownId = useOwnId();

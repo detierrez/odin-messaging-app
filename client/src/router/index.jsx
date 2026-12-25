@@ -1,19 +1,13 @@
 import { RouterProvider, createBrowserRouter } from "react-router";
-import HydrateFallback from "@components/common/HydrateFallback";
-import ErrorPage from "@components/common/ErrorPage";
-import Controller from "../Controller";
+import { HydrateFallback } from "@components/common";
+import App from "@components/App";
 import Login from "@components/features/auth/Login";
 import { actions as a, loaders as l } from "./actions-loaders";
-import App from "@components/App";
 
 const router = createBrowserRouter([
   {
     id: "root",
     path: "/",
-    element: <Controller />,
-    loader: l.controller,
-    // errorElement: <ErrorPage />,
-    // shouldRevalidate: ({ formAction }) => formAction === "/login",
     HydrateFallback,
     children: [
       { index: true, element: <App />, loader: l.app },

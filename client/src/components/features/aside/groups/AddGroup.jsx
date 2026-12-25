@@ -1,10 +1,8 @@
 import { useState } from "react";
-import { useTabs } from "@hooks";
+import { useCreateGroup, useTabs } from "@hooks";
 import { SlidingTabs } from "@components/common";
 import DetailsInput from "./DetailsInput";
 import MemberSelect from "./MemberSelect";
-import { useMutation } from "@tanstack/react-query";
-import { api } from "@lib/api";
 
 export default function AddGroup({ onCancelClick, onGroupCreate, ...props }) {
   const [tab, selectTab] = useTabs("memberSelect");
@@ -13,10 +11,7 @@ export default function AddGroup({ onCancelClick, onGroupCreate, ...props }) {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [isPending, setIsPending] = useState(false);
-  const mutation = useMutation({
-    mutationFn: () =>
-      api.createGroup(name, description, Array.from(selected), file),
-  });
+  const createGroupMutation = useCreateGroup();
 
   return (
     <SlidingTabs {...{ ...props, tab }}>
@@ -55,10 +50,15 @@ export default function AddGroup({ onCancelClick, onGroupCreate, ...props }) {
     });
   }
 
-  async function handleCreateGroup() {
+  function handleCreateGroup() {
     setIsPending(true);
     try {
-      mutation.mutate();
+      createGroupMutation.mutate({
+        name,
+        description,
+        memberIds: Array.from(selected),
+        file,
+      });
       onGroupCreate();
     } catch (error) {
       setIsPending(false);

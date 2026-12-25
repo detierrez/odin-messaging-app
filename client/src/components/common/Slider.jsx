@@ -1,3 +1,4 @@
+import { merge } from "@utils";
 import s from "./Slider.module.css";
 
 export default function Slider({ className, state, setState, children }) {
@@ -16,12 +17,9 @@ export default function Slider({ className, state, setState, children }) {
   };
 
   const closingClass = state === "closing" ? s.closing : null;
-  const containerClass = [s.sliderContainer, closingClass]
-    .filter(Boolean)
-    .join(" ");
-  const sliderClass = [s.slider, className, closingClass]
-    .filter(Boolean)
-    .join(" ");
+  const containerClass = merge(s.sliderContainer, closingClass);
+  const sliderClass = merge(s.slider, className, closingClass);
+
   return (
     isOpen && (
       <div

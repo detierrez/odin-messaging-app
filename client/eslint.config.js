@@ -24,18 +24,11 @@ export default defineConfig([
       },
     },
     rules: {
-      "no-unused-vars": ["error", { varsIgnorePattern: "^[A-Z_]" }],
-    },
-  },
-  ...pluginQuery.configs["flat/recommended"],
-  {
-    rules: {
-      "@tanstack/query/exhaustive-deps": [
+      "no-unused-vars": [
         "error",
-        {
-          exemptParamNames: ["api"],
-        },
+        { varsIgnorePattern: "^[A-Z_]", argsIgnorePattern: "^_" },
       ],
     },
   },
+  ...pluginQuery.configs["flat/recommended"],
 ]);

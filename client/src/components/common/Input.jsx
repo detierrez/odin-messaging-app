@@ -1,7 +1,7 @@
-import { merge } from "@lib/index";
-import s from "./Input.module.css";
-import { IconButton } from ".";
 import { useState } from "react";
+import { merge } from "@utils";
+import IconButton from "./IconButton";
+import s from "./Input.module.css";
 
 export default function Input({
   className,

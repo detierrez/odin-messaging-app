@@ -1,5 +1,5 @@
 import { cross, plus, search } from "@lib/icons";
-import { merge } from "@lib/index";
+import { merge } from "@utils";
 import { useCurrentProfile, useFriends, useUser } from "@hooks";
 import { IconButton, Input, Loading, Surface } from "@components/common";
 import s from "./AddMembers.module.css";
@@ -45,7 +45,7 @@ export default function AddMembers({ className, onCancelClick, ...props }) {
   );
 }
 
-function InvitationEntry({ groupId, userId }) {
+function InvitationEntry({ groupId: _groupId, userId }) {
   const { user, isLoading } = useUser(userId, { waitAvatar: true });
 
   return isLoading ? (
