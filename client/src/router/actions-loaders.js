@@ -51,7 +51,16 @@ export const actions = {
       if (e instanceof ApiError) {
         return e;
       }
-      throw new Error("Error logging in", { cause: e });
+      return {
+        body: {
+          errors: [
+            {
+              type: "NETWORK_ERROR",
+              message: "Unable to connect to the server. Please try again.",
+            },
+          ],
+        },
+      };
     }
   },
 };

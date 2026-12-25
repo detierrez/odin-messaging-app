@@ -1,16 +1,16 @@
-function Error({ error }) {
-  return error.body ? (
+export default function Error({ error }) {
+  if (!error) return null;
+
+  return error.body?.errors ? (
     <ul>
-      {error.body.errors.map(({ field, reason }, idx) => (
+      {error.body.errors.map(({ field, message, reason }, idx) => (
         <li key={idx}>
-          {field && field + " "}
-          {reason}
+          {field && `${field}: `}
+          {message ?? reason}
         </li>
       ))}
     </ul>
   ) : (
-    <span>error.message</span>
+    <span>{error.message}</span>
   );
 }
-
-export default Error;

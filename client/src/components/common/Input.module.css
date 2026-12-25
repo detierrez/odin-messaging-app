@@ -10,6 +10,7 @@
   background-color: var(--input-bg-color);
   transition:
     background-color var(--transition-duration),
+    border-color var(--transition-duration),
     outline-color var(--transition-duration);
 
   &:has(> .input:focus) {
@@ -26,16 +27,30 @@
   .input {
     flex-grow: 1;
     padding: 0;
+    color: inherit;
+    font: inherit;
     background-color: transparent;
     border: none;
     outline: none;
     border-radius: 0;
     caret-color: var(--accent-color-highlighted);
+
+    &::placeholder {
+      color: var(--font-color-muted);
+    }
+
+    &:-webkit-autofill,
+    &:-webkit-autofill:hover,
+    &:-webkit-autofill:focus {
+      -webkit-text-fill-color: var(--font-color);
+      transition: background-color 9999s ease-out;
+    }
   }
 
   .button {
     box-sizing: border-box;
     padding: 0.1em;
+    flex-shrink: 0;
 
     visibility: hidden;
 

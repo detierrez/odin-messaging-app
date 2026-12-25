@@ -7,11 +7,19 @@ export default function Input({
   className,
   icon,
   buttonIcon,
+  buttonAlt = "",
+  alwaysShowButton = false,
+  value,
   onChange,
   onIconClick,
   ...props
 }) {
-  const [isButtonShown, setIsButtonShown] = useState(false);
+  const [hasUncontrolledValue, setHasUncontrolledValue] = useState(
+    Boolean(props.defaultValue),
+  );
+  const isControlled = value !== undefined;
+  const isButtonShown =
+    alwaysShowButton || (isControlled ? Boolean(value) : hasUncontrolledValue);
 
   return (
     <div className={merge(className, s.container)}>
@@ -19,6 +27,7 @@ export default function Input({
       <input
         type="text"
         className={s.input}
+        value={value}
         onChange={handleChange}
         {...props}
       />
@@ -27,6 +36,7 @@ export default function Input({
           variant="cancelPadding"
           className={merge(s.button, isButtonShown && s.visible)}
           src={buttonIcon}
+          alt={buttonAlt}
           onClick={onIconClick}
         />
       )}
@@ -34,7 +44,9 @@ export default function Input({
   );
 
   function handleChange(e) {
-    setIsButtonShown(!!e.target.value);
-    onChange(e);
+    if (!isControlled) {
+      setHasUncontrolledValue(Boolean(e.target.value));
+    }
+    onChange?.(e);
   }
 }
