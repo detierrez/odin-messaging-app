@@ -34,7 +34,6 @@
       letter-spacing: 0.02em;
       color: var(--font-color-muted);
       background-color: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.06);
     }
   }
 
