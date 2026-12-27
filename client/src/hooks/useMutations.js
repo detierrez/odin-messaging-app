@@ -20,6 +20,12 @@ export function useRespondToRequest() {
   });
 }
 
+export function useRemoveFriend() {
+  return useMutation({
+    mutationFn: (friendId) => friendsApi.removeFriend(friendId),
+  });
+}
+
 export function useCreateGroup() {
   return useMutation({
     mutationFn: ({ name, description, memberIds, file }) =>

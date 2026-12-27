@@ -1,19 +1,12 @@
 import { DEFAULT_GROUP_AVATAR, DEFAULT_USER_AVATAR } from "@lib/images";
 import { merge } from "@utils";
-import { useCurrentProfile } from "@hooks";
+import { useCurrentProfile, useRemoveFriend, useSendRequest } from "@hooks";
 import { Dropdown, IconButton, Loading, Surface } from "@components/common";
 import s from "./Banner.module.css";
 
 export default function Banner({ className, onInfoClick }) {
   const {
-    profile: {
-      name,
-      username,
-      avatarUrl,
-      isGroup,
-      isActive,
-      memberships,
-    } = {},
+    profile: { name, username, avatarUrl, isGroup, isActive, memberships } = {},
     isLoading,
   } = useCurrentProfile();
 
@@ -57,51 +50,55 @@ export default function Banner({ className, onInfoClick }) {
           {subtitle && <span className={s.subtitle}>{subtitle}</span>}
         </div>
       </button>
-      <Options onInfoClick={onInfoClick} />
+      <Dropdown>
+        <button onClick={onInfoClick}>Conversation info</button>
+        {isGroup ? <GroupOptions /> : <DirectOptions />}
+      </Dropdown>
     </Surface>
   );
 }
 
-function Options({ onInfoClick }) {
+function GroupOptions() {
   const {
-    profile: { id: _profileId, isGroup, isActive, isAdmin },
+    profile: { id: _groupId, isAdmin, isActive },
   } = useCurrentProfile();
 
-  if (isGroup && !isActive) return null;
+  if (!isActive) return null;
 
   return (
-    <Dropdown>
-      <button onClick={onInfoClick}>Conversation info</button>
-      {isGroup ? (
-        <>
-          <button onClick={handleLeave}>Leave group</button>
-          {isAdmin && <button onClick={handleClose}>Close group</button>}
-        </>
-      ) : (
-        <>
-          {isActive ? (
-            <button onClick={handleUnfriend}>Unfriend</button>
-          ) : (
-            <button onClick={handleSendRequest}>Add friend</button>
-          )}
-        </>
-      )}
-    </Dropdown>
+    <>
+      <button onClick={handleLeave}>Leave group</button>
+      {isAdmin && <button onClick={handleClose}>Close group</button>}
+    </>
   );
 
-  function handleUnfriend() {
-    // removeFriend(_profileId); // APICALL
-  }
-
-  function handleSendRequest() {
-    // sendRequest(_profileId);
-  }
-
   function handleLeave() {
-    // leaveGroup(_profileId);
+    // leaveGroup(_groupId);
   }
 
   function handleClose() {
-    // closeGroup(_profileId);
+    // closeGroup(_groupId);
+  }
+}
+
+function DirectOptions() {
+  const {
+    profile: { id: profileId, username, isActive },
+  } = useCurrentProfile();
+  const removeFriendMutation = useRemoveFriend();
+  const sendRequestMutation = useSendRequest();
+
+  return isActive ? (
+    <button onClick={handleUnfriend}>Unfriend</button>
+  ) : (
+    <button onClick={handleSendRequest}>Add friend</button>
+  );
+
+  function handleUnfriend() {
+    removeFriendMutation.mutate(profileId);
+  }
+
+  function handleSendRequest() {
+    sendRequestMutation.mutate(username);
   }
 }
