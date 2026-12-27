@@ -5,9 +5,10 @@ const rateLimit = expressRateLimit.rateLimit || expressRateLimit;
 
 const FIFTEEN_MINUTES_MS = 15 * 60 * 1000;
 
-const isRateLimitSkippedInTest = () =>
-  process.env.NODE_ENV === "test" &&
-  process.env.ENABLE_RATE_LIMIT_IN_TEST !== "true";
+const isRateLimitSkipped = () =>
+  process.env.NODE_ENV === "development" ||
+  (process.env.NODE_ENV === "test" &&
+    process.env.ENABLE_RATE_LIMIT_IN_TEST !== "true");
 
 const createLimiter = ({
   windowMs = FIFTEEN_MINUTES_MS,
@@ -21,7 +22,7 @@ const createLimiter = ({
     standardHeaders: "draft-7",
     legacyHeaders: false,
     skip: (req, res) =>
-      isRateLimitSkippedInTest() || (skip ? skip(req, res) : false),
+      isRateLimitSkipped() || (skip ? skip(req, res) : false),
     handler: (req, res, next, options) => {
       next(
         new HttpError(options.statusCode, message, {

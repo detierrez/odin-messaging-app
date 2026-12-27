@@ -136,6 +136,24 @@ describe("Testing session, HTTP security headers, and rate limiting", () => {
         .expect(422);
     });
 
+    it("skips rate limiting when NODE_ENV is development", async () => {
+      const originalNodeEnv = process.env.NODE_ENV;
+      process.env.NODE_ENV = "development";
+      const clientIp = "203.0.113.12";
+
+      try {
+        for (let i = 0; i < 20; i++) {
+          await request(app)
+            .post("/login")
+            .set("X-Forwarded-For", clientIp)
+            .send({})
+            .expect(422);
+        }
+      } finally {
+        process.env.NODE_ENV = originalNodeEnv;
+      }
+    });
+
     it("throttles POST /requests after 30 attempts", async () => {
       const clientIp = "203.0.113.20";
       const agent = request.agent(app);
