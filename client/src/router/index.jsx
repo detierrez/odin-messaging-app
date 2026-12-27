@@ -1,7 +1,7 @@
 import { RouterProvider, createBrowserRouter } from "react-router";
 import { HydrateFallback } from "@components/common";
 import App from "@components/App";
-import Login from "@components/features/auth/Login";
+import Auth from "@components/features/auth/Auth";
 import { actions as a, loaders as l } from "./actions-loaders";
 
 const router = createBrowserRouter([
@@ -12,12 +12,15 @@ const router = createBrowserRouter([
     children: [
       { index: true, element: <App />, loader: l.app },
       {
-        path: "/login",
-        element: <Login />,
-        loader: l.login,
-        action: a.login,
+        element: <Auth />,
+        loader: l.auth,
+        shouldRevalidate: () => false,
+        children: [
+          { path: "login", action: a.login },
+          { path: "signup", action: a.signup },
+        ],
       },
-      { path: "/logout", loader: l.logout },
+      { path: "logout", loader: l.logout },
     ],
   },
 ]);

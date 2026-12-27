@@ -16,6 +16,19 @@ const checkLoggedIn = async () => {
   }
 };
 
+function createNetworkError() {
+  return {
+    body: {
+      errors: [
+        {
+          type: "NETWORK_ERROR",
+          message: "Unable to connect to the server. Please try again.",
+        },
+      ],
+    },
+  };
+}
+
 export const loaders = {
   async app() {
     if (!(await checkLoggedIn())) {
@@ -24,7 +37,7 @@ export const loaders = {
     return null;
   },
 
-  async login() {
+  async auth() {
     if (await checkLoggedIn()) {
       return redirect("/");
     }
@@ -51,16 +64,42 @@ export const actions = {
       if (e instanceof ApiError) {
         return e;
       }
+      return createNetworkError();
+    }
+  },
+
+  async signup({ request }) {
+    const formData = await request.formData();
+    const username = formData.get("username");
+    const password = formData.get("password");
+    const confirmPassword = formData.get("confirmPassword");
+
+    if (password !== confirmPassword) {
       return {
         body: {
           errors: [
             {
-              type: "NETWORK_ERROR",
-              message: "Unable to connect to the server. Please try again.",
+              type: "VALIDATION_ERROR",
+              field: "confirmPassword",
+              message: "Passwords do not match",
             },
           ],
         },
       };
+    }
+
+    try {
+      await authApi.signup(username, password);
+      const params = new URLSearchParams({
+        registered: "1",
+        ...(username ? { username: String(username).trim() } : {}),
+      });
+      return redirect(`/login?${params.toString()}`);
+    } catch (e) {
+      if (e instanceof ApiError) {
+        return e;
+      }
+      return createNetworkError();
     }
   },
 };

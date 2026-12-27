@@ -4,6 +4,7 @@ import s from "./SlidingTabs.module.css";
 
 export default function SlidingTabs({
   className: propsClass,
+  autoHeight = false,
   tab: selectedTabName,
   children,
   ...props
@@ -19,7 +20,11 @@ export default function SlidingTabs({
   const keys = Array.from(tabs.keys());
   const isForward = keys.indexOf(prevTabName) < keys.indexOf(selectedTabName);
   const direction = isForward ? s.forwards : s.backwards;
-  const className = merge(propsClass, s.container);
+  const className = merge(
+    propsClass,
+    s.container,
+    autoHeight && s.autoHeight,
+  );
   const prevTabClass = merge(s.tab, s.prev, direction);
   const nextTabClass = merge(s.tab, s.next, direction);
 

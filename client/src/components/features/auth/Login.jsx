@@ -1,24 +1,40 @@
 import { useState } from "react";
-import { Form, useActionData, useNavigation } from "react-router";
-import { github, visibility, visibilityOff } from "@lib/icons";
-import { HERO_IMAGE, LOGO } from "@lib/images";
+import { Link, useFetcher, useSearchParams } from "react-router";
+import { visibility, visibilityOff } from "@lib/icons";
 import { merge } from "@utils";
-import { Input, Surface } from "@components/common";
-import s from "./Login.module.css";
+import { Input } from "@components/common";
+import s from "./Auth.module.css";
 
 function formatErrorMessage(msg) {
   if (!msg) return "";
   return msg[0].toUpperCase() + msg.slice(1);
 }
 
-export default function Login() {
-  const actionData = useActionData();
-  const navigation = useNavigation();
-  const isSubmitting = navigation.state === "submitting";
+const REGISTRATION_SUCCESS_MESSAGE =
+  "Account created! Enter your password to log in.";
+const NOTICE_STATE = {
+  NONE: "none",
+  OPEN: "open",
+  DISMISSED: "dismissed",
+};
 
-  const [username, setUsername] = useState("");
+export default function Login({ tab: _tab, className, ...props }) {
+  const fetcher = useFetcher();
+  const [searchParams] = useSearchParams();
+
+  const actionData = fetcher.data;
+  const isSubmitting = fetcher.state === "submitting";
+
+  const [username, setUsername] = useState(
+    () => searchParams.get("username") ?? "",
+  );
   const [password, setPassword] = useState("");
   const [isPasswordShown, setIsPasswordShown] = useState(false);
+  const [registrationNotice, setRegistrationNotice] = useState(() =>
+    searchParams.get("registered") === "1"
+      ? NOTICE_STATE.OPEN
+      : NOTICE_STATE.NONE,
+  );
   const [dismissed, setDismissed] = useState({
     action: null,
     username: false,
@@ -48,190 +64,155 @@ export default function Login() {
   const hasPasswordSlotError =
     hasFormError ||
     (Boolean(passwordFieldError) && !(isCurrentAction && dismissed.password));
-  const passwordSlotText = passwordFieldError || formErrorText;
+  const passwordSlotErrorText = passwordFieldError || formErrorText;
+
+  const hasSuccessMessage =
+    registrationNotice === NOTICE_STATE.OPEN && !passwordSlotErrorText;
+  const isPasswordNoticeOpen = hasPasswordSlotError || hasSuccessMessage;
+  const isShowingSuccessStyle = !passwordSlotErrorText;
+  const passwordSlotText = passwordSlotErrorText
+    ? formatErrorMessage(passwordSlotErrorText)
+    : registrationNotice !== NOTICE_STATE.NONE
+      ? REGISTRATION_SUCCESS_MESSAGE
+      : "";
 
   const isSubmitDisabled = isSubmitting || !username.trim() || !password;
 
   return (
-    <Surface className={s.login}>
-      <section className={s.heroPanel} aria-label="Odinbox overview">
-        <div className={s.brandHeader}>
-          <img className={s.logo} src={LOGO} alt="Odinbox logo" />
-          <span className={s.wordmark}>Odinbox</span>
-        </div>
-
-        <div className={s.heroContent}>
-          <div className={s.heroCopy}>
-            <h2 className={s.heroTitle}>
-              Spark a connection without missing a beat.
-            </h2>
-            <p className={s.heroSubtitle}>
-              Real-time direct messages and group spaces built to keep every
-              conversation flowing.
-            </p>
-          </div>
-
-          <div className={s.imageWrapper}>
-            <img
-              className={s.heroImage}
-              src={HERO_IMAGE}
-              alt="People connecting through Odinbox messaging"
-            />
-          </div>
-        </div>
-      </section>
-
-      <Surface className={s.authPanel}>
-        <div className={s.authContainer}>
-          <div className={s.mobileBrand}>
-            <div className={s.brandHeader}>
-              <img className={s.logo} src={LOGO} alt="Odinbox logo" />
-              <span className={s.wordmark}>Odinbox</span>
-            </div>
-            <p className={s.mobileTagline}>
-              Spark a connection without missing a beat.
-            </p>
-          </div>
-
-          <header className={s.header}>
-            <h1 className={s.title}>Welcome back</h1>
-            <p className={s.subtitle}>
-              Log in to your Odinbox account to continue.
-            </p>
-          </header>
-
-          <Form method="post" action="/login" className={s.form} noValidate>
-            <div className={s.fieldGroup}>
-              <label className={s.label} htmlFor="login-username">
-                Username
-              </label>
-              <Input
-                id="login-username"
-                type="text"
-                className={merge(
-                  s.inputField,
-                  hasUsernameError && s.inputError,
-                )}
-                name="username"
-                placeholder="Enter your username"
-                autoComplete="username"
-                autoFocus
-                required
-                disabled={isSubmitting}
-                value={username}
-                onChange={handleUsernameChange}
-                aria-invalid={hasUsernameError}
-                aria-describedby={
-                  hasUsernameError ? "login-username-error" : undefined
-                }
-              />
-              <div
-                className={merge(
-                  s.errorCollapse,
-                  hasUsernameError && s.errorOpen,
-                )}
-                aria-hidden={!hasUsernameError}
-              >
-                <div className={s.errorInner}>
-                  <p
-                    id={hasUsernameError ? "login-username-error" : undefined}
-                    className={s.fieldError}
-                  >
-                    {formatErrorMessage(usernameErrorText)}
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div className={s.fieldGroup}>
-              <label className={s.label} htmlFor="login-password">
-                Password
-              </label>
-              <Input
-                id="login-password"
-                type={isPasswordShown ? "text" : "password"}
-                className={merge(
-                  s.inputField,
-                  hasPasswordSlotError && s.inputError,
-                )}
-                name="password"
-                placeholder="Enter your password"
-                autoComplete="current-password"
-                required
-                disabled={isSubmitting}
-                value={password}
-                onChange={handlePasswordChange}
-                alwaysShowButton
-                buttonIcon={isPasswordShown ? visibilityOff : visibility}
-                buttonAlt={isPasswordShown ? "Hide password" : "Show password"}
-                onIconClick={handlePasswordVisibilityClick}
-                aria-invalid={hasPasswordSlotError}
-                aria-describedby={
-                  hasPasswordSlotError ? "login-password-error" : undefined
-                }
-              />
-              <div
-                className={merge(
-                  s.errorCollapse,
-                  hasPasswordSlotError && s.errorOpen,
-                )}
-                aria-hidden={!hasPasswordSlotError}
-              >
-                <div className={s.errorInner}>
-                  <p
-                    id={
-                      hasPasswordSlotError ? "login-password-error" : undefined
-                    }
-                    className={s.fieldError}
-                    role={hasFormError ? "alert" : undefined}
-                  >
-                    {formatErrorMessage(passwordSlotText)}
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              className={s.submit}
-              disabled={isSubmitDisabled}
-            >
-              {isSubmitting ? (
-                <>
-                  <span className={s.spinner} aria-hidden="true" />
-                  <span>Logging in...</span>
-                </>
-              ) : (
-                "Log in"
-              )}
-            </button>
-          </Form>
-
-          <p className={s.signupPrompt}>
-            Don&apos;t have an account?{" "}
-            <span
-              className={s.signupLink}
-              aria-disabled="true"
-              title="Sign up coming soon"
-            >
-              Sign up
-            </span>
+    <div className={merge(className, s.tabPane)} {...props}>
+      <div className={s.formCard}>
+        <header className={s.header}>
+          <h1 className={s.title}>Welcome back</h1>
+          <p className={s.subtitle}>
+            Log in to your Odinbox account to continue.
           </p>
-        </div>
+        </header>
 
-        <footer className={s.footer}>
-          <a
-            className={s.brand}
-            href="https://github.com/detierrez"
-            target="_blank"
-            rel="noreferrer"
+        <fetcher.Form
+          method="post"
+          action="/login"
+          className={s.form}
+          noValidate
+          onSubmit={handleFormSubmit}
+        >
+          <div className={s.fieldGroup}>
+            <label className={s.label} htmlFor="login-username">
+              Username
+            </label>
+            <Input
+              id="login-username"
+              type="text"
+              className={merge(s.inputField, hasUsernameError && s.inputError)}
+              name="username"
+              placeholder="Enter your username"
+              autoComplete="username"
+              required
+              disabled={isSubmitting}
+              value={username}
+              onChange={handleUsernameChange}
+              aria-invalid={hasUsernameError}
+              aria-describedby={
+                hasUsernameError ? "login-username-error" : undefined
+              }
+            />
+            <div
+              className={merge(
+                s.errorCollapse,
+                hasUsernameError && s.errorOpen,
+              )}
+              aria-hidden={!hasUsernameError}
+            >
+              <div className={s.errorInner}>
+                <p
+                  id={hasUsernameError ? "login-username-error" : undefined}
+                  className={s.fieldError}
+                >
+                  {formatErrorMessage(usernameErrorText)}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className={s.fieldGroup}>
+            <label className={s.label} htmlFor="login-password">
+              Password
+            </label>
+            <Input
+              id="login-password"
+              type={isPasswordShown ? "text" : "password"}
+              className={merge(
+                s.inputField,
+                hasPasswordSlotError && s.inputError,
+              )}
+              name="password"
+              placeholder="Enter your password"
+              autoComplete="current-password"
+              required
+              disabled={isSubmitting}
+              value={password}
+              onChange={handlePasswordChange}
+              alwaysShowButton
+              buttonIcon={isPasswordShown ? visibilityOff : visibility}
+              buttonAlt={isPasswordShown ? "Hide password" : "Show password"}
+              onIconClick={handlePasswordVisibilityClick}
+              aria-invalid={hasPasswordSlotError}
+              aria-describedby={
+                isPasswordNoticeOpen ? "login-password-notice" : undefined
+              }
+            />
+            <div
+              className={merge(
+                s.errorCollapse,
+                isPasswordNoticeOpen && s.errorOpen,
+              )}
+              aria-hidden={!isPasswordNoticeOpen}
+            >
+              <div className={s.errorInner}>
+                <p
+                  id={
+                    isPasswordNoticeOpen ? "login-password-notice" : undefined
+                  }
+                  className={
+                    isShowingSuccessStyle ? s.successText : s.fieldError
+                  }
+                  role={
+                    hasFormError
+                      ? "alert"
+                      : hasSuccessMessage
+                        ? "status"
+                        : undefined
+                  }
+                >
+                  {passwordSlotText}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            className={s.submit}
+            disabled={isSubmitDisabled}
           >
-            <img className={s.brandIcon} src={github} alt="" />
-            <span className={s.brandName}>detierrez</span>
-          </a>
-        </footer>
-      </Surface>
-    </Surface>
+            {isSubmitting ? (
+              <>
+                <span className={s.spinner} aria-hidden="true" />
+                <span>Logging in...</span>
+              </>
+            ) : (
+              "Log in"
+            )}
+          </button>
+        </fetcher.Form>
+
+        <p className={s.switchPrompt}>
+          Don&apos;t have an account?{" "}
+          <Link className={s.switchLink} to="/signup">
+            Sign up
+          </Link>
+        </p>
+      </div>
+    </div>
   );
 
   function dismissError(field) {
@@ -247,8 +228,19 @@ export default function Login() {
     );
   }
 
+  function dismissRegistrationNotice() {
+    setRegistrationNotice((prev) =>
+      prev === NOTICE_STATE.OPEN ? NOTICE_STATE.DISMISSED : prev,
+    );
+  }
+
+  function handleFormSubmit() {
+    dismissRegistrationNotice();
+  }
+
   function handleUsernameChange(e) {
     setUsername(e.target.value);
+    dismissRegistrationNotice();
     dismissError("username");
   }
 

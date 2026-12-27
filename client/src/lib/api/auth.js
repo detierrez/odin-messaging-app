@@ -1,6 +1,13 @@
 import { fetchBackend } from "./client";
 
 export const authApi = {
+  signup(username, password, signal) {
+    return fetchBackend("/signup", {
+      body: { username, password },
+      signal,
+    });
+  },
+
   login(username, password, signal) {
     return fetchBackend("/login", {
       body: { username, password },

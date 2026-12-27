@@ -19,7 +19,8 @@ export async function fetchBackend(path, { body, method, signal } = {}) {
 
   const response = await fetch(SERVER_BASE_URL + path, options);
   const { status } = response;
-  const payload = await response.json();
+  const text = await response.text();
+  const payload = text ? JSON.parse(text) : null;
 
   if (import.meta.env.DEV) {
     console.log(`${options.method} ${path} > ${status}`, {

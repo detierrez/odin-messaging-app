@@ -36,6 +36,19 @@
       }
     }
   }
+
+  &.autoHeight {
+    display: grid;
+    height: auto;
+    align-items: center;
+    overflow: clip;
+
+    .tab {
+      position: relative;
+      grid-area: 1 / 1;
+      height: auto;
+    }
+  }
 }
 
 @keyframes slideIn {

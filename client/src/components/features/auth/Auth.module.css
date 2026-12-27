@@ -1,4 +1,4 @@
-.login {
+.authLayout {
   min-height: 100%;
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(380px, 500px);
@@ -97,14 +97,32 @@
   justify-content: space-between;
   gap: 2rem;
   box-shadow: -8px 0 28px rgba(0, 0, 0, 0.35);
+}
 
-  .authContainer {
-    width: min(100%, 380px);
-    margin: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-  }
+.authBody {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.tabsViewport {
+  flex: 1;
+  width: 100%;
+}
+
+.tabPane {
+  width: 100%;
+  padding: 4px;
+}
+
+.formCard {
+  width: min(100%, 380px);
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
 }
 
 .mobileBrand {
@@ -113,7 +131,7 @@
   align-items: center;
   text-align: center;
   gap: 0.5rem;
-  margin-bottom: 0.5rem;
+  margin-bottom: 1.25rem;
 
   .mobileTagline {
     font-size: 0.9rem;
@@ -196,7 +214,8 @@
       grid-template-rows: 1fr;
       opacity: 1;
 
-      .fieldError {
+      .fieldError,
+      .successText {
         transform: translateY(0);
       }
     }
@@ -207,18 +226,27 @@
     overflow: hidden;
   }
 
-  .fieldError {
+  .fieldError,
+  .successText {
     padding-top: 0.45rem;
     font-size: 0.85rem;
-    color: #ff8a80;
     line-height: 1.4;
     transform: translateY(-4px);
     transition: transform 250ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
+  .fieldError {
+    color: #ff8a80;
+  }
+
+  .successText {
+    color: #69f0ae;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .errorCollapse,
-    .fieldError {
+    .fieldError,
+    .successText {
       transition: none;
     }
   }
@@ -286,15 +314,27 @@
   }
 }
 
-.signupPrompt {
+.switchPrompt {
   text-align: center;
   font-size: 0.9rem;
   color: var(--font-color-muted);
 
-  .signupLink {
+  .switchLink {
     color: #b794dc;
-    font-weight: 500;
-    cursor: default;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color var(--transition-duration);
+
+    &:hover {
+      color: #d7bef2;
+      text-decoration: underline;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--accent-color-highlighted);
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
   }
 }
 
@@ -333,7 +373,7 @@
 }
 
 @media (max-width: 900px) {
-  .login {
+  .authLayout {
     grid-template-columns: 1fr;
     background: radial-gradient(
       circle at 50% 0%,
@@ -350,15 +390,21 @@
     background-color: transparent;
     box-shadow: none;
     padding: 2rem 1.25rem;
+  }
 
-    .authContainer {
-      width: min(100%, 420px);
-      padding: 2rem 1.75rem;
-      border-radius: 16px;
-      border: var(--soft-border);
-      background-color: #1e1e1e;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
-    }
+  .authBody {
+    flex: 0 1 auto;
+    width: min(100%, 420px);
+    margin: auto;
+    padding: 2rem 1.75rem;
+    border-radius: 16px;
+    border: var(--soft-border);
+    background-color: #1e1e1e;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+  }
+
+  .tabsViewport {
+    flex: 0 1 auto;
   }
 
   .mobileBrand {
@@ -373,10 +419,13 @@
 @media (max-width: 480px) {
   .authPanel {
     padding: 1.25rem 1rem;
+  }
 
-    .authContainer {
-      padding: 1.5rem 1.25rem;
-      gap: 1.25rem;
-    }
+  .authBody {
+    padding: 1.5rem 1.25rem;
+  }
+
+  .formCard {
+    gap: 1.25rem;
   }
 }
