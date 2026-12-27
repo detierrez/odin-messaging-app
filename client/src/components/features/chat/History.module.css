@@ -70,7 +70,6 @@
 
       .messageBox {
         background: linear-gradient(135deg, #4a2078 0%, #653896 100%);
-        border-color: rgba(183, 148, 220, 0.18);
         box-shadow: 0 4px 14px rgba(45, 18, 74, 0.35);
       }
 
@@ -96,7 +95,6 @@
       max-width: min(70%, 520px);
       padding: 0.5rem 0.8rem 0.35rem;
       background-color: #25252c;
-      border: 1px solid rgba(255, 255, 255, 0.07);
       border-radius: var(--content-radius);
       border-top-left-radius: var(--tl-radius, var(--content-radius));
       border-top-right-radius: var(--tr-radius, var(--content-radius));
