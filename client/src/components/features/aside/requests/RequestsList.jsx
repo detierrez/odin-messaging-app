@@ -1,70 +1,59 @@
-import { arrowLeft, check, cross } from "@lib/icons";
+import { check, cross } from "@lib/icons";
 import { DEFAULT_USER_AVATAR } from "@lib/images";
 import { useRequests, useRespondToRequest, useUser } from "@hooks";
 import { IconButton, Loading } from "@components/common";
-import { Menu, MenuTitle } from "../shared";
-import RequestInput from "./RequestInput";
-import s from "./AddFriendMenu.module.css";
+import s from "./RequestsList.module.css";
 
-export default function AddFriendMenu({ onGoBackClick, ...props }) {
+export default function RequestsList() {
   const { requests: { sentTo = new Set(), receivedFrom = new Set() } = {} } =
     useRequests();
 
   const receivedCount = receivedFrom.size;
   const sentCount = sentTo.size;
-  const hasAnyRequests = receivedCount > 0 || sentCount > 0;
+
+  if (receivedCount === 0 && sentCount === 0) {
+    return (
+      <div className={s.emptyRequests}>
+        <p className={s.emptyTitle}>No pending requests</p>
+        <p className={s.emptySubtitle}>
+          Enter a friend&apos;s username above to send an invitation.
+        </p>
+      </div>
+    );
+  }
 
   return (
-    <Menu {...{ ...props }}>
-      <MenuTitle src={arrowLeft} alt="back" onClick={onGoBackClick}>
-        Add friends
-      </MenuTitle>
-
-      <RequestInput />
-
-      {!hasAnyRequests ? (
-        <div className={s.emptyRequests}>
-          <p className={s.emptyTitle}>No pending requests</p>
-          <p className={s.emptySubtitle}>
-            Enter a friend&apos;s username above to send an invitation.
-          </p>
-        </div>
-      ) : (
-        <div className={s.requests}>
-          {receivedCount > 0 && (
-            <div className={s.section}>
-              <p className={s.requestCount}>
-                Pending requests · {receivedCount}
-              </p>
-              <div className={s.list}>
-                {Array.from(receivedFrom).map((senderId) => (
-                  <RequestEntry
-                    userId={senderId}
-                    type="received"
-                    key={senderId}
-                  />
-                ))}
-              </div>
-            </div>
-          )}
-
-          {sentCount > 0 && (
-            <div className={s.section}>
-              <p className={s.requestCount}>Sent requests · {sentCount}</p>
-              <div className={s.list}>
-                {Array.from(sentTo).map((receiverId) => (
-                  <RequestEntry
-                    userId={receiverId}
-                    type="sent"
-                    key={receiverId}
-                  />
-                ))}
-              </div>
-            </div>
-          )}
+    <div className={s.requests}>
+      {receivedCount > 0 && (
+        <div className={s.section}>
+          <p className={s.requestCount}>Pending requests · {receivedCount}</p>
+          <div className={s.list}>
+            {Array.from(receivedFrom).map((senderId) => (
+              <RequestEntry
+                userId={senderId}
+                type="received"
+                key={senderId}
+              />
+            ))}
+          </div>
         </div>
       )}
-    </Menu>
+
+      {sentCount > 0 && (
+        <div className={s.section}>
+          <p className={s.requestCount}>Sent requests · {sentCount}</p>
+          <div className={s.list}>
+            {Array.from(sentTo).map((receiverId) => (
+              <RequestEntry
+                userId={receiverId}
+                type="sent"
+                key={receiverId}
+              />
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
 

@@ -3,10 +3,10 @@ import { useTabs } from "@hooks";
 import { SlidingTabs, Surface } from "@components/common";
 import InboxMenu from "./inbox/InboxMenu";
 import AddGroup from "./groups/AddGroup";
-import AddFriendMenu from "./friends/AddFriendMenu";
+import RequestsMenu from "./requests/RequestsMenu";
 import ProfileView from "./profile/ProfileView";
-import s from "./Aside.module.css";
 import ProfileControls from "./profile/ProfileControls";
+import s from "./Aside.module.css";
 
 export default function Aside({ className }) {
   const [tab, selectTab] = useTabs("inbox");
@@ -17,12 +17,11 @@ export default function Aside({ className }) {
         <ProfileView tab="profile" onCloseClick={selectTab("inbox")} />
         <InboxMenu
           tab="inbox"
-          onAddFriendClick={selectTab("addFriend")}
+          onAddFriendClick={selectTab("requests")}
           onAddGroupClick={selectTab("addGroup")}
         />
-        <AddFriendMenu
-          tab="addFriend"
-          className={s.verticalFlex}
+        <RequestsMenu
+          tab="requests"
           onGoBackClick={selectTab("inbox")}
         />
         <AddGroup
