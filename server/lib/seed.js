@@ -28,7 +28,7 @@ async function seed() {
   const users = [
     {
       id: 1,
-      username: "pulp",
+      username: "one",
       alias: "Purp is blurp",
       description: "Ipsum lorem",
       avatarUrl:
@@ -36,29 +36,29 @@ async function seed() {
     },
     {
       id: 2,
-      username: "fiction",
+      username: "two",
     },
     {
       id: 3,
-      username: "vincent",
+      username: "three",
       alias: "Zen",
       avatarUrl:
         "https://res.cloudinary.com/dg8iatkag/image/upload/v1781901972/odinbox/fgp4nrwfmv1y7n1arjdo.jpg",
     },
     {
       id: 4,
-      username: "jules",
+      username: "four",
       avatarUrl: "https://cdn-icons-png.flaticon.com/256/11112/11112578.png",
     },
     {
       id: 5,
-      username: "mia",
+      username: "five",
       avatarUrl:
         "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRdylxLhRufslAQAarJ-Hwy_8b3gmBuIk8PAQ&s",
     },
     {
       id: 6,
-      username: "allen",
+      username: "six",
       avatarUrl:
         "https://pbs.twimg.com/profile_images/378800000154826980/fc64e8495f56253ca7402a06f895f85a_400x400.jpeg",
     },
