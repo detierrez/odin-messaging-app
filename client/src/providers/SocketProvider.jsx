@@ -40,6 +40,20 @@ export function SocketProvider({ children }) {
       updateRequest(request, "delete"),
     );
 
+    const updateFriend = (friendId, action) => {
+      queryClient.setQueryData(["friends"], (friends) => {
+        if (!friends) return friends;
+        const nextSet = new Set(friends);
+        nextSet[action](friendId);
+        return nextSet;
+      });
+    };
+
+    socket.on("add_friend", ({ friendId }) => updateFriend(friendId, "add"));
+    socket.on("remove_friend", ({ friendId }) =>
+      updateFriend(friendId, "delete"),
+    );
+
     socket.on("add_message", ({ message }) => {
       queryClient.setQueryData(
         ["chats", message.chatId, "messages"],
