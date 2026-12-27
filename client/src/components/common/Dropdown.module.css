@@ -12,11 +12,37 @@
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: var(--soft-radius);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  animation: fadeIn 150ms ease forwards;
+
+  &.closing {
+    pointer-events: none;
+    animation: fadeOut 120ms ease forwards;
+  }
 
   > button {
     padding: 0.55rem 0.85rem;
     font-size: 0.9rem;
     font-weight: 500;
     border-radius: calc(var(--soft-radius) - 4px);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fadeOut {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
   }
 }

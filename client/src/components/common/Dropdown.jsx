@@ -6,38 +6,49 @@ import IconButton from "./IconButton";
 import Surface from "./Surface";
 import s from "./Dropdown.module.css";
 
+const DropdownState = Object.freeze({
+  CLOSED: "closed",
+  OPEN: "open",
+  CLOSING: "closing",
+});
+
 export default function Dropdown({ className, children }) {
-  const [isDropped, setIsDropped] = useState(false);
+  const [status, setStatus] = useState(DropdownState.CLOSED);
   const buttonRef = useRef(null);
   const contentRef = useRef(null);
+  const isVisible = status !== DropdownState.CLOSED;
 
   useLayoutEffect(() => {
-    if (isDropped) {
-      // Calculate rendering position
-      const button = buttonRef.current;
-      const content = contentRef.current;
-      const rect = button.getBoundingClientRect();
-      const { bottom, left, right } = rect;
-      const { scrollY, scrollX, innerWidth } = window;
-      const { offsetWidth: contentWidth } = content;
+    if (!isVisible) return;
 
-      content.style.top = `${bottom + scrollY + 4}px`;
+    // Calculate rendering position
+    const button = buttonRef.current;
+    const content = contentRef.current;
+    const rect = button.getBoundingClientRect();
+    const { bottom, left, right } = rect;
+    const { scrollY, scrollX, innerWidth } = window;
+    const { offsetWidth: contentWidth } = content;
 
-      const overflowX = left + contentWidth > innerWidth;
-      content.style.left = `${scrollX + (overflowX ? right - contentWidth : left)}px`;
+    content.style.top = `${bottom + scrollY + 4}px`;
 
-      // Event logic
-      document.body.addEventListener("click", handleClick);
+    const overflowX = left + contentWidth > innerWidth;
+    content.style.left = `${scrollX + (overflowX ? right - contentWidth : left)}px`;
+  }, [isVisible]);
 
-      return () => document.body.removeEventListener("click", handleClick);
+  useLayoutEffect(() => {
+    if (status !== DropdownState.OPEN) return;
 
-      function handleClick({ target }) {
-        if (!button.contains(target)) {
-          setIsDropped(false);
-        }
+    const button = buttonRef.current;
+    document.body.addEventListener("click", handleClick);
+
+    return () => document.body.removeEventListener("click", handleClick);
+
+    function handleClick({ target }) {
+      if (!button.contains(target)) {
+        setStatus(DropdownState.CLOSING);
       }
     }
-  }, [isDropped]);
+  }, [status]);
 
   return (
     <>
@@ -49,9 +60,16 @@ export default function Dropdown({ className, children }) {
         onClick={handleDropdownClick}
         ref={buttonRef}
       />
-      {isDropped &&
+      {isVisible &&
         createPortal(
-          <Surface className={s.content} ref={contentRef}>
+          <Surface
+            className={merge(
+              s.content,
+              status === DropdownState.CLOSING && s.closing,
+            )}
+            onAnimationEnd={handleAnimationEnd}
+            ref={contentRef}
+          >
             {children}
           </Surface>,
           document.body,
@@ -60,6 +78,14 @@ export default function Dropdown({ className, children }) {
   );
 
   function handleDropdownClick() {
-    setIsDropped((prev) => !prev);
+    setStatus((prev) =>
+      prev === DropdownState.OPEN ? DropdownState.CLOSING : DropdownState.OPEN,
+    );
+  }
+
+  function handleAnimationEnd(e) {
+    if (e.target === e.currentTarget && status === DropdownState.CLOSING) {
+      setStatus(DropdownState.CLOSED);
+    }
   }
 }
