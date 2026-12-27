@@ -16,8 +16,13 @@ export const chatsApi = {
 
   postMessage(chatId, content, attachment, signal) {
     const formData = new FormData();
-    (content || content === "") && formData.append("content", content);
-    attachment && formData.append("attachment", attachment);
+    const trimmedContent = content?.trim();
+    if (trimmedContent) {
+      formData.append("content", trimmedContent);
+    }
+    if (attachment) {
+      formData.append("attachment", attachment);
+    }
     return fetchBackend(`/chats/${chatId}/messages`, {
       body: formData,
       signal,

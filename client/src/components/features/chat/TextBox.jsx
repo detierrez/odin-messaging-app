@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { attach, cross, send } from "@lib/icons";
 import { merge } from "@utils";
-import { useCurrentProfile, useSelectedChat } from "@hooks";
+import { useCurrentProfile, useSelectedChat, useSendMessage } from "@hooks";
 import { IconButton } from "@components/common";
 import s from "./TextBox.module.css";
 
 export default function TextBox({ className }) {
   const { selectedChat } = useSelectedChat();
   const { profile: { isActive } = {}, isLoading } = useCurrentProfile();
+  const sendMessageMutation = useSendMessage();
   const [drafts, setDrafts] = useState({});
   const [attachment, setAttachment] = useState(null);
   const attachmentRef = useRef(null);
@@ -136,11 +137,29 @@ export default function TextBox({ className }) {
     removeAttachment();
   }
 
-  async function sendMessage() {
-    if (canSend) {
-      updateActiveDraft("");
-      removeAttachment();
-      // await postMessage(selectedChat, content, attachment); APICALL
-    }
+  function sendMessage() {
+    if (!canSend) return;
+
+    const chatId = selectedChat;
+    const messageContent = content;
+    const messageAttachment = attachment;
+
+    updateActiveDraft("");
+    removeAttachment();
+    sendMessageMutation.mutate(
+      {
+        chatId,
+        content: messageContent,
+        attachment: messageAttachment,
+      },
+      {
+        onError: () => {
+          setDrafts((prev) => ({
+            ...prev,
+            [chatId]: prev[chatId] || messageContent,
+          }));
+        },
+      },
+    );
   }
 }

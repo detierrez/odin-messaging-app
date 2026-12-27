@@ -22,19 +22,30 @@ export function SocketProvider({ children }) {
       }),
     );
 
-    socket.on("add_message", ({ message }) =>
+    socket.on("add_message", ({ message }) => {
       queryClient.setQueryData(
         ["chats", message.chatId, "messages"],
         (data) => {
           if (!data) return data;
-          const [firstPage, ...rest] = data.pages;
+          const [firstPage = [], ...rest] = data.pages;
           return {
             pages: [[message, ...firstPage], ...rest],
             pageParams: data.pageParams,
           };
         },
-      ),
-    );
+      );
+
+      queryClient.setQueryData(["chats"], (chats) => {
+        if (!chats?.[message.chatId]) return chats;
+        return {
+          ...chats,
+          [message.chatId]: {
+            ...chats[message.chatId],
+            messages: [message],
+          },
+        };
+      });
+    });
 
     return () => {
       socket.removeAllListeners();
