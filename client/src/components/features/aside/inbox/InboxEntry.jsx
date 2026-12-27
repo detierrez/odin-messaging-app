@@ -1,38 +1,59 @@
 import {
-  useOwnId,
   useChatProfile,
+  useOwnId,
   useSystemText,
   useTimeTag,
   useUser,
 } from "@hooks";
+import { DEFAULT_GROUP_AVATAR, DEFAULT_USER_AVATAR } from "@lib/images";
 import { merge } from "@utils";
 import { Loading } from "@components/common";
 import s from "./InboxEntry.module.css";
 
-export default function InboxEntry({ chat, ...props }) {
+export default function InboxEntry({ chat, isSelected, ...props }) {
   const { profile: { name, avatarUrl } = {}, isLoading } = useChatProfile(
     chat,
     { waitAvatar: true },
   );
-  const message = chat.messages.at(-1);
-  const { type, sentAt } = message;
-  const timeTag = useTimeTag(sentAt);
-  const isSystemMessage = type !== "USER_MESSAGE";
+  const fallbackAvatar = chat.groupId
+    ? DEFAULT_GROUP_AVATAR
+    : DEFAULT_USER_AVATAR;
+
+  const message = chat.messages?.at(-1);
+  const timeTag = useTimeTag(message?.sentAt ?? new Date());
+  const isSystemMessage = message && message.type !== "USER_MESSAGE";
 
   return isLoading ? (
-    <button className={s.entry} {...props}>
+    <button
+      type="button"
+      className={merge(s.entry, isSelected && s.selected)}
+      {...props}
+    >
       <Loading className={s.avatar} />
       <Loading className={s.name} />
       <Loading className={s.date} />
       <Loading className={s.text} />
     </button>
   ) : (
-    <button className={s.entry} {...props}>
-      <img className={s.avatar} src={avatarUrl} />
-      <div className={s.name}> {name}</div>
-      <span className={s.date}>{timeTag}</span>
-      <div className={merge(s.text)}>
-        {isSystemMessage ? (
+    <button
+      type="button"
+      className={merge(s.entry, isSelected && s.selected)}
+      {...props}
+    >
+      <img
+        className={s.avatar}
+        src={avatarUrl || fallbackAvatar}
+        alt=""
+        onError={(e) => {
+          e.currentTarget.src = fallbackAvatar;
+        }}
+      />
+      <div className={s.name}>{name}</div>
+      {message && <span className={s.date}>{timeTag}</span>}
+      <div className={s.text}>
+        {!message ? (
+          <span className={s.system}>No messages yet</span>
+        ) : isSystemMessage ? (
           <SystemText {...message} />
         ) : (
           <UserText {...message} />

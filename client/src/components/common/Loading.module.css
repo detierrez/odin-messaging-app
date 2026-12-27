@@ -1,16 +1,17 @@
 .loading {
   color: transparent !important;
-  border-radius: 5px;
-  background-color: rgba(255, 255, 255, 0.2);
-  animation: loading 750ms ease-in-out infinite alternate;
+  user-select: none;
+  border-radius: 8px;
+  background-color: rgba(255, 255, 255, 0.14);
+  animation: loading 800ms ease-in-out infinite alternate;
 }
 
 @keyframes loading {
   from {
-    opacity: 0.1;
+    opacity: 0.25;
   }
 
   to {
-    opacity: 0.6;
+    opacity: 0.65;
   }
 }

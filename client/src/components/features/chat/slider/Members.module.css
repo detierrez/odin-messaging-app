@@ -1,50 +1,82 @@
 .avatar {
   composes: avatar from "@styles/shared.css";
-  --size: 2em;
+  --size: 36px;
 }
 
 .members {
-  gap: var(--spacing);
+  margin-top: 0.35rem;
+  padding-top: 0.85rem;
+  border-top: var(--soft-border);
+  gap: 0.75rem;
   display: flex;
   flex-direction: column;
 
   .heading {
-    margin-top: var(--half-spacing);
-    gap: var(--spacing);
+    gap: 0.75rem;
     display: flex;
     align-items: center;
-    font-size: 0.85rem;
-    color: var(--font-color-muted);
 
     .title {
       flex-grow: 1;
+      font-size: 0.76rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--font-color-muted);
     }
   }
 
   .list {
-    gap: var(--spacing);
+    gap: 0.35rem;
     display: flex;
     flex-direction: column;
 
     .membership {
+      padding: 0.4rem 0.5rem;
+      margin-inline: -0.5rem;
+      border-radius: 10px;
       display: flex;
       align-items: center;
-      gap: var(--spacing);
+      gap: 0.7rem;
+
+      &:hover {
+        background-color: rgba(255, 255, 255, 0.04);
+      }
 
       .verticalWrapper {
         margin-right: auto;
         min-width: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
 
         .username {
+          max-width: 100%;
+          font-size: 0.9rem;
+          font-weight: 500;
           white-space: nowrap;
           overflow: hidden;
           text-overflow: ellipsis;
-          margin-bottom: 2px;
+
+          .youTag {
+            font-weight: 400;
+            color: var(--font-color-muted);
+          }
         }
 
-        .role {
-          font-size: 0.7rem;
-          opacity: 0.8;
+        .skeletonUsername {
+          width: 100px;
+          height: 0.9rem;
+        }
+
+        .roleBadge {
+          padding: 1px 7px;
+          border-radius: 999px;
+          font-size: 0.68rem;
+          font-weight: 600;
+          color: #d7bef2;
+          background-color: rgba(124, 82, 168, 0.24);
         }
       }
 

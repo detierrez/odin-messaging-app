@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { io } from "socket.io-client";
 import { useQueryClient } from "@tanstack/react-query";
 import { SERVER_BASE_URL } from "@lib/api";
+import { DEFAULT_USER_AVATAR } from "@lib/images";
 
 export function SocketProvider({ children }) {
   const queryClient = useQueryClient();
@@ -10,10 +11,15 @@ export function SocketProvider({ children }) {
     const socket = io(SERVER_BASE_URL, { withCredentials: true });
 
     socket.on("update_user", ({ user: { id: userId, ...newData } }) =>
-      queryClient.setQueryData(["users", userId], (user) => ({
-        ...user,
-        ...newData,
-      })),
+      queryClient.setQueryData(["users", userId], (user) => {
+        if (!user) return user;
+        const merged = { ...user, ...newData };
+        return {
+          ...merged,
+          name: merged.alias || merged.username,
+          avatarUrl: merged.avatarUrl || DEFAULT_USER_AVATAR,
+        };
+      }),
     );
 
     socket.on("add_message", ({ message }) =>

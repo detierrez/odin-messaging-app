@@ -1,21 +1,31 @@
-import { useLayoutEffect, useRef } from "react";
-import { differenceInDays, differenceInYears, format } from "date-fns";
+import { Fragment, useLayoutEffect, useRef } from "react";
+import {
+  differenceInYears,
+  format,
+  isSameDay,
+  isToday,
+  isYesterday,
+} from "date-fns";
+import { DEFAULT_USER_AVATAR } from "@lib/images";
 import { merge } from "@utils";
 import {
-  useSelectedChat,
+  useCurrentProfile,
   useMessages,
   useOwnId,
+  useSelectedChat,
   useSystemText,
   useUser,
 } from "@hooks";
-import s from "./History.module.css";
 import { Loading } from "@components/common";
+import s from "./History.module.css";
 
 export default function History({ className }) {
   const { selectedChat } = useSelectedChat();
+  const { profile: { isGroup } = {} } = useCurrentProfile();
   const {
     messages = [],
     fetchNextPage,
+    hasNextPage,
     isFetching,
   } = useMessages(selectedChat);
 
@@ -29,18 +39,18 @@ export default function History({ className }) {
     const { scrollHeight, scrollTop, clientHeight } = scrollable;
     const delta = scrollHeight - snapshotHeight.current;
 
-    if (scrollHeight === clientHeight && !isFetching) {
-      fetchNextPage(); // if no scrollbar, try to fetch
+    if (scrollHeight === clientHeight && hasNextPage && !isFetching) {
+      fetchNextPage();
     }
 
     if (snapshotHeight.current - (scrollTop + clientHeight) <= 1) {
-      scrollable.scrollTop = scrollHeight; // stay pinned to bottom
+      scrollable.scrollTop = scrollHeight;
     } else if (delta > 0) {
-      scrollable.scrollTop = scrollTop + delta; // keep anchored when history is prepended
+      scrollable.scrollTop = scrollTop + delta;
     }
 
     snapshotHeight.current = scrollHeight;
-  }, [messages, isFetching, fetchNextPage]);
+  }, [messages, hasNextPage, isFetching, fetchNextPage]);
 
   return (
     <ul
@@ -48,36 +58,57 @@ export default function History({ className }) {
       ref={scrollableRef}
       onScroll={handleScroll}
     >
-      <MessagesStrip messages={messages} />
+      {messages.length === 0 && !isFetching ? (
+        <li className={s.emptyHistory}>No messages yet — say hello!</li>
+      ) : (
+        <MessagesStrip messages={messages} isGroup={isGroup} />
+      )}
     </ul>
   );
 
   function handleScroll() {
-    if (scrollableRef.current.scrollTop <= 250 && !isFetching) {
+    if (scrollableRef.current.scrollTop <= 250 && hasNextPage && !isFetching) {
       fetchNextPage();
     }
   }
 }
 
-function MessagesStrip({ messages }) {
+function MessagesStrip({ messages, isGroup }) {
   return messages.map((message, i) => {
-    const { type, userId: authorId } = message;
+    const { type, userId: authorId, sentAt } = message;
     const previous = messages[i - 1];
     const next = messages[i + 1];
 
-    return type === "USER_MESSAGE" ? (
-      <UserMessage
-        {...{
-          ...message,
-          isContinuation:
-            previous?.type === "USER_MESSAGE" && previous?.userId === authorId,
-          hasContinuation:
-            next?.type === "USER_MESSAGE" && next?.userId === authorId,
-        }}
-        key={message.id}
-      />
-    ) : (
-      <SystemMessage {...message} key={message.id} />
+    const showDayDivider = !previous || !isSameDay(previous.sentAt, sentAt);
+    const sameDayAsPrev = !showDayDivider;
+    const sameDayAsNext = next && isSameDay(sentAt, next.sentAt);
+
+    return (
+      <Fragment key={message.id}>
+        {showDayDivider && (
+          <li className={s.dayDivider}>
+            <span>{formatDayLabel(sentAt)}</span>
+          </li>
+        )}
+        {type === "USER_MESSAGE" ? (
+          <UserMessage
+            {...message}
+            isGroup={isGroup}
+            isContinuation={
+              sameDayAsPrev &&
+              previous?.type === "USER_MESSAGE" &&
+              previous?.userId === authorId
+            }
+            hasContinuation={
+              Boolean(sameDayAsNext) &&
+              next?.type === "USER_MESSAGE" &&
+              next?.userId === authorId
+            }
+          />
+        ) : (
+          <SystemMessage {...message} />
+        )}
+      </Fragment>
     );
   });
 }
@@ -87,34 +118,50 @@ function UserMessage({
   attachmentUrl,
   content,
   sentAt,
+  isGroup,
   isContinuation,
   hasContinuation,
 }) {
   const ownId = useOwnId();
+  const isOwn = ownId === authorId;
+  const showAuthorName = isGroup && !isOwn && !isContinuation;
 
   return (
     <li
       className={merge(
         s.message,
-        ownId === authorId ? s.ownMessage : null,
-        isContinuation ? s.continuation : null,
+        isOwn && s.ownMessage,
+        isContinuation && s.continuation,
       )}
     >
-      {!hasContinuation && <Avatar className={s.avatar} userId={authorId} />}
+      {!isOwn && !hasContinuation && (
+        <Avatar className={s.avatar} userId={authorId} />
+      )}
       <div className={s.messageBox}>
+        {showAuthorName && <AuthorLabel userId={authorId} />}
         {attachmentUrl && (
           <img className={s.attachment} src={attachmentUrl} alt="" />
         )}
-        <pre className={s.content}>{content}</pre>
-        <div className={s.date}>{formatTime(sentAt)}</div>
+        {content && <pre className={s.content}>{content}</pre>}
+        <div className={s.date}>{format(sentAt, "HH:mm")}</div>
       </div>
     </li>
   );
 }
 
+function AuthorLabel({ userId }) {
+  const { user } = useUser(userId);
+  if (!user?.name) return null;
+  return <div className={s.authorName}>{user.name}</div>;
+}
+
 function SystemMessage(message) {
   const text = useSystemText(message);
-  return <li className={s.systemMessage}>{text}</li>;
+  return (
+    <li className={s.systemMessage}>
+      <span>{text}</span>
+    </li>
+  );
 }
 
 function Avatar({ userId, ...props }) {
@@ -123,14 +170,21 @@ function Avatar({ userId, ...props }) {
   return isLoading ? (
     <Loading {...props} />
   ) : (
-    <img src={user.avatarUrl} alt="" {...props} />
+    <img
+      src={user?.avatarUrl || DEFAULT_USER_AVATAR}
+      alt=""
+      onError={(e) => {
+        e.currentTarget.src = DEFAULT_USER_AVATAR;
+      }}
+      {...props}
+    />
   );
 }
 
-function formatTime(date) {
-  return differenceInDays(new Date(), date) <= 1
-    ? format(date, "H:mm")
-    : differenceInYears(new Date(), date) <= 1
-      ? format(date, "H:mm d-MM")
-      : format(date, "H:mm d-MM-Y");
+function formatDayLabel(date) {
+  if (isToday(date)) return "Today";
+  if (isYesterday(date)) return "Yesterday";
+  return differenceInYears(new Date(), date) < 1
+    ? format(date, "MMMM d")
+    : format(date, "MMMM d, yyyy");
 }

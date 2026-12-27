@@ -1,5 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import { usersApi } from "../api";
+import { DEFAULT_USER_AVATAR } from "../images";
 
 export const userQueries = {
   ownId() {
@@ -14,9 +15,11 @@ export const userQueries = {
     return queryOptions({
       queryKey: ["users", userId],
       queryFn: ({ signal }) =>
-        usersApi
-          .getUser(userId, signal)
-          .then((user) => ({ ...user, name: user.alias ?? user.username })),
+        usersApi.getUser(userId, signal).then((user) => ({
+          ...user,
+          name: user.alias || user.username,
+          avatarUrl: user.avatarUrl || DEFAULT_USER_AVATAR,
+        })),
       enabled: !!userId,
     });
   },

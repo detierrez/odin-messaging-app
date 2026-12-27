@@ -1,6 +1,8 @@
 .menu {
-  padding: var(--spacing);
-  gap: var(--spacing);
+  height: 100%;
+  padding: 1.25rem;
+  gap: 1.1rem;
   display: flex;
   flex-direction: column;
+  overflow-y: auto;
 }

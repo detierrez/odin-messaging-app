@@ -6,13 +6,13 @@
 
   .aside {
     z-index: 1;
-    width: 350px;
-
+    width: 360px;
+    flex-shrink: 0;
     box-shadow: none;
   }
 
   .main {
-    flex-grow: 2;
-    min-width: 700px;
+    flex: 1;
+    min-width: 520px;
   }
 }

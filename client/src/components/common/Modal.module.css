@@ -4,24 +4,25 @@
   border: none;
   background-color: transparent;
   translate: calc(50vw - 50%) calc(50vh - 50%);
-  animation: expand 250ms ease forwards;
+  animation: expand 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 
   &::backdrop {
-    background-color: rgb(0 0 0 / 0.5);
-    pointer-events: none; /* prevents backdrop from registering events so does not trigger closing*/
+    background-color: rgb(0 0 0 / 0.62);
+    backdrop-filter: blur(4px);
+    pointer-events: none;
     opacity: var(--backdrop-opacity);
-    transition: opacity 250ms;
+    transition: opacity 220ms ease;
   }
 
   &.closing {
-    animation: collapse 250ms ease forwards;
+    animation: collapse 180ms ease forwards;
   }
 }
 
 @keyframes expand {
   from {
     opacity: 0;
-    scale: 0.75;
+    scale: 0.92;
     --backdrop-opacity: 0;
   }
 
@@ -41,7 +42,7 @@
 
   to {
     opacity: 0;
-    scale: 0.75;
+    scale: 0.92;
     --backdrop-opacity: 0;
   }
 }

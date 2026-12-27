@@ -7,27 +7,37 @@
   --neg-spacing: calc(-1 * var(--spacing));
   --neg-half-spacing: calc(-1 * var(--half-spacing));
 
-  --scrollbar-w: 7px;
-  --accent-color: #351657;
-  --accent-color-highlighted: #77529e;
-  --soft-border: 1px solid #fff1;
-  --soft-radius: 10px;
-  --transition-duration: 250ms;
+  --scrollbar-w: 6px;
+  --accent-color: #3f1c68;
+  --accent-color-highlighted: #7c52a8;
+  --accent-gradient: linear-gradient(135deg, #4a2078 0%, #77529e 100%);
+  --soft-border: 1px solid rgba(255, 255, 255, 0.08);
+  --soft-radius: 12px;
+  --transition-duration: 220ms;
 
-  --font-color: rgba(255, 255, 255, 0.87);
-  --font-color-muted: rgba(255, 255, 255, 0.5);
-  --input-bg-color: #333;
+  --font-color: rgba(255, 255, 255, 0.9);
+  --font-color-muted: rgba(255, 255, 255, 0.52);
+  --input-bg-color: rgba(255, 255, 255, 0.06);
 
-  background-color: var(--bg-color);
-  color: rgba(255, 255, 255, 0.87);
+  font-family:
+    Inter,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+  line-height: 1.45;
+  background-color: var(--bg-color, #121212);
+  color: var(--font-color);
 }
 
-/* #root {
-  max-width: 1280px;
+button,
+input,
+textarea {
+  color: inherit;
+  font: inherit;
 }
-
-body {
-} */
 
 button {
   text-align: left;
@@ -36,17 +46,24 @@ button {
   background-color: transparent;
 
   transition:
-    filter 250ms,
-    background-color 250ms;
+    filter var(--transition-duration),
+    background-color var(--transition-duration),
+    border-color var(--transition-duration),
+    opacity var(--transition-duration);
 
-  &:hover {
-    background-color: #ffffff25;
+  &:hover:not(:disabled) {
+    background-color: rgba(255, 255, 255, 0.08);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent-color-highlighted);
+    outline-offset: 2px;
   }
 
   &:disabled {
     background-color: transparent;
     cursor: default;
-    filter: brightness(50%);
+    opacity: 0.45;
   }
 
   img {
@@ -54,22 +71,30 @@ button {
     -khtml-user-drag: none;
     -moz-user-drag: none;
     -o-user-drag: none;
-    /* user-drag: none; */
   }
 }
 
 input {
   padding: 0.5em 1em;
-  border-radius: 5px;
-}
-
-::-webkit-scrollbar-thumb {
-  background-color: #6666;
-  border-radius: 5px;
+  border-radius: 8px;
 }
 
 ::-webkit-scrollbar {
   width: var(--scrollbar-w);
+  height: var(--scrollbar-w);
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+
+  &:hover {
+    background-color: rgba(255, 255, 255, 0.28);
+  }
 }
 
 pre {

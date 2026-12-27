@@ -1,39 +1,37 @@
 import { plus } from "@lib/icons";
+import { DEFAULT_USER_AVATAR } from "@lib/images";
 import { merge } from "@utils";
 import { useCurrentProfile, useOwnId, useUser } from "@hooks";
 import { Dropdown, IconButton, Loading } from "@components/common";
 import s from "./Members.module.css";
 
 export default function Members({ className, onMoreClick, ...props }) {
-  const { profile: { participations, isAdmin } = {} } = useCurrentProfile();
+  const { profile: { memberships, isAdmin } = {} } = useCurrentProfile();
 
-  if (!participations) return;
+  if (!memberships) return null;
 
-  const sortedParticipations = participations.toSorted((pA, pB) => {
-    pA.role === pB.role
-      ? pA.name?.localeCompare(pB.name)
-      : pA.role === "ADMIN"
-        ? -1
-        : 1;
-  });
+  const sortedMemberships = memberships.toSorted((pA, pB) =>
+    pA.role === pB.role ? 0 : pA.role === "ADMIN" ? -1 : 1,
+  );
 
   return (
     <div className={merge(className, s.members)} {...{ ...props }}>
       <div className={s.heading}>
-        <p className={s.title}>Members - {sortedParticipations.length}</p>
+        <p className={s.title}>Members · {sortedMemberships.length}</p>
         {isAdmin && (
           <IconButton
             variant="cancelPadding"
             className={s.addMembers}
             src={plus}
-            alt="back"
+            alt="Add members"
+            title="Add members"
             onClick={onMoreClick}
           />
         )}
       </div>
       <div className={s.list}>
-        {sortedParticipations.map(({ userId, role }) => (
-          <Member {...{ userId, role }} key={userId} />
+        {sortedMemberships.map(({ userId, role }) => (
+          <Member userId={userId} role={role} key={userId} />
         ))}
       </div>
     </div>
@@ -42,45 +40,51 @@ export default function Members({ className, onMoreClick, ...props }) {
 
 function Member({ userId, role }) {
   const ownId = useOwnId();
-  const {
-    profile: { id: _groupId },
-    isAdmin,
-  } = useCurrentProfile();
+  const { profile: { id: _groupId, isAdmin } = {} } = useCurrentProfile();
   const { user, isLoading } = useUser(userId, { waitAvatar: true });
 
   const isMemberAdmin = role === "ADMIN";
-  const roleAction = isMemberAdmin ? "Demote" : "Promote";
+  const roleAction = isMemberAdmin ? "Demote to member" : "Promote to admin";
   const _nextRole = isMemberAdmin ? "MEMBER" : "ADMIN";
 
   return isLoading ? (
     <div className={s.membership}>
       <Loading className={s.avatar} />
       <div className={s.verticalWrapper}>
-        <Loading className={s.username} />
-        <Loading className={s.role} />
+        <Loading className={s.skeletonUsername} />
       </div>
     </div>
   ) : (
     <div className={s.membership}>
-      <img className={s.avatar} src={user.avatarUrl} alt="" />
+      <img
+        className={s.avatar}
+        src={user.avatarUrl || DEFAULT_USER_AVATAR}
+        alt=""
+        onError={(e) => {
+          e.currentTarget.src = DEFAULT_USER_AVATAR;
+        }}
+      />
       <div className={s.verticalWrapper}>
-        <div className={s.username}>{user.name}</div>
-        {isMemberAdmin && <div className={s.role}>Administrator</div>}
+        <div className={s.username}>
+          {user.name}
+          {userId === ownId && <span className={s.youTag}> (you)</span>}
+        </div>
+        {isMemberAdmin && <span className={s.roleBadge}>Admin</span>}
       </div>
       {isAdmin && userId !== ownId && (
-        <Dropdown className={s.options} title={"⋮"}>
+        <Dropdown className={s.options}>
           <button onClick={handleUpdate}>{roleAction}</button>
-          <button onClick={handleRemove}>Remove</button>
+          <button onClick={handleRemove}>Remove from group</button>
         </Dropdown>
       )}
     </div>
   );
 
   function handleUpdate() {
-    // updateMember(groupId, userId, nextRole); // APICALL
+    // updateMember(_groupId, userId, _nextRole); // APICALL
   }
 
   function handleRemove() {
-    // removeMember(groupId, userId);
+    // removeMember(_groupId, userId);
   }
 }

@@ -1,9 +1,10 @@
+import { useNavigate } from "react-router";
 import { logout } from "@lib/icons";
+import { DEFAULT_USER_AVATAR } from "@lib/images";
 import { merge } from "@utils";
 import { useOwnId, useUser } from "@hooks";
-import { IconButton } from "@components/common";
+import { IconButton, Loading } from "@components/common";
 import s from "./ProfileControls.module.css";
-import { useNavigate } from "react-router";
 
 export default function ProfileControls({
   className,
@@ -12,22 +13,52 @@ export default function ProfileControls({
 }) {
   const navigate = useNavigate();
   const ownId = useOwnId();
-  const { isLoading, user: { avatarUrl } = {} } = useUser(ownId, {
+  const {
+    isLoading,
+    user: { avatarUrl, name, username } = {},
+  } = useUser(ownId, {
     waitAvatar: true,
   });
 
   return (
     <div className={merge(className, s.controls)} {...{ ...props }}>
-      <IconButton
-        className={s.profile}
-        iconClass={s.avatar}
-        variant={isLoading && "loading"}
-        src={avatarUrl}
+      <button
+        type="button"
+        className={s.profileButton}
         onClick={onProfileClick}
-      />
+        title="Edit profile"
+      >
+        {isLoading ? (
+          <>
+            <Loading className={s.avatar} />
+            <div className={s.userMeta}>
+              <Loading className={s.skeletonName} />
+              <Loading className={s.skeletonHandle} />
+            </div>
+          </>
+        ) : (
+          <>
+            <img
+              className={s.avatar}
+              src={avatarUrl || DEFAULT_USER_AVATAR}
+              alt=""
+              onError={(e) => {
+                e.currentTarget.src = DEFAULT_USER_AVATAR;
+              }}
+            />
+            <div className={s.userMeta}>
+              <span className={s.displayName}>{name}</span>
+              {username && <span className={s.handle}>@{username}</span>}
+            </div>
+          </>
+        )}
+      </button>
+
       <IconButton
         className={s.logout}
         src={logout}
+        alt="Log out"
+        title="Log out"
         onClick={handleLogoutClick}
       />
     </div>

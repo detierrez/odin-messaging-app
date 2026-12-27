@@ -1,42 +1,75 @@
 .entry {
-  padding: var(--half-spacing);
-  column-gap: var(--spacing);
+  position: relative;
+  padding: 0.65rem 0.75rem;
+  column-gap: 0.85rem;
+  row-gap: 0.15rem;
   display: grid;
   grid-template:
     "avatar name date"
-    "avatar text text" / max-content 1fr 75px;
-  justify-content: space-between;
+    "avatar text text" / max-content minmax(0, 1fr) max-content;
   align-items: center;
+  border-radius: 12px;
+  border: 1px solid transparent;
+
+  &:hover {
+    background-color: rgba(255, 255, 255, 0.055);
+  }
+
+  &.selected {
+    background-color: rgba(124, 82, 168, 0.18);
+    border-color: rgba(155, 114, 207, 0.28);
+
+    .name {
+      color: #fff;
+    }
+
+    .date {
+      color: #c8a8eb;
+    }
+  }
 
   .avatar {
     grid-area: avatar;
-
-    height: 3em;
-    width: 3em;
+    height: 46px;
+    width: 46px;
     object-fit: cover;
     border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.05);
   }
 
   .name {
     grid-area: name;
+    font-size: 0.95rem;
+    font-weight: 600;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
   }
 
   .date {
     grid-area: date;
-    margin-left: auto;
-    font-size: 0.8rem;
+    margin-left: 0.4rem;
+    font-size: 0.74rem;
+    color: var(--font-color-muted);
+    white-space: nowrap;
   }
 
   .text {
     grid-area: text;
+    min-width: 0;
+    font-size: 0.84rem;
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
-    color: rgb(255, 255, 255, 0.6);
+    color: var(--font-color-muted);
 
-    .system,
-    .prepend {
+    .system {
       font-style: italic;
+    }
+
+    .prepend {
+      color: rgba(255, 255, 255, 0.72);
+      font-weight: 500;
     }
   }
 }

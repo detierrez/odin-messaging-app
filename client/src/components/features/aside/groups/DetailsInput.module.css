@@ -1,6 +1,10 @@
 .avatar {
   composes: avatar from "@styles/shared.css";
-  --size: 9em;
+  --size: 7.5em;
+  align-self: center;
+  box-shadow:
+    0 0 0 3px rgba(124, 82, 168, 0.35),
+    0 10px 24px rgba(0, 0, 0, 0.35);
 }
 
 .name,
@@ -8,15 +12,14 @@
   composes: input from "@styles/shared.css";
 }
 
-.avatar {
-  align-self: center;
-}
-
 .description {
   flex-grow: 1;
+  min-height: 5rem;
+  line-height: 1.4;
 }
 
 .button {
   align-self: center;
-  font-size: 2rem;
+  font-size: 1.65rem;
+  padding: 0.45em;
 }

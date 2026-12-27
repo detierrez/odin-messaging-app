@@ -1,28 +1,86 @@
 .view {
   min-height: 0;
+  height: 100%;
   display: flex;
   flex-direction: column;
+  background: radial-gradient(
+    circle at 50% 0%,
+    rgba(119, 82, 158, 0.08) 0%,
+    transparent 55%
+  );
 
   .banner {
-    padding: var(--spacing);
+    padding: 0.75rem 1.35rem;
   }
 
   .history {
-    --padding: 4.2em;
+    --padding: 3.5rem;
     flex-grow: 1;
-    padding-block: var(--spacing);
+    padding-block: 1.25rem;
     padding-inline: var(--padding) calc(var(--padding) - var(--scrollbar-w));
   }
 
   .textBox {
-    margin-inline: var(--spacing);
-    margin-bottom: var(--spacing);
+    margin-inline: 1.25rem;
+    margin-bottom: 1.1rem;
+  }
+}
+
+.welcome {
+  height: 100%;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: 0.65rem;
+  background: radial-gradient(
+    circle at 50% 45%,
+    rgba(119, 82, 158, 0.14) 0%,
+    transparent 60%
+  );
+
+  .welcomeBadge {
+    width: 72px;
+    height: 72px;
+    margin-bottom: 0.5rem;
+    border-radius: 22px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border: 1px solid rgba(155, 114, 207, 0.28);
+    background: linear-gradient(
+      145deg,
+      rgba(74, 32, 120, 0.45) 0%,
+      rgba(119, 82, 158, 0.2) 100%
+    );
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+
+    .welcomeLogo {
+      width: 34px;
+      height: auto;
+      user-select: none;
+    }
+  }
+
+  .welcomeTitle {
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .welcomeSubtitle {
+    font-size: 0.92rem;
+    color: var(--font-color-muted);
+    max-width: 36ch;
+    line-height: 1.55;
   }
 }
 
 .details {
   min-height: 0;
-  width: 250px;
+  width: 310px;
   border-left: var(--soft-border);
   box-shadow: none;
 }

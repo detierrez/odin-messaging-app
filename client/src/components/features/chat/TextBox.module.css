@@ -2,41 +2,66 @@
   composes: accent from "@styles/shared.css";
 }
 
-.box {
-  --textbox-spacing: var(--half-spacing);
-  --button-size: 40px;
-  --box-border-radius: calc(var(--button-size) / 2 + var(--textbox-spacing));
+.inactiveNotice {
+  padding: 0.75rem 1.25rem;
+  border-radius: 14px;
+  border: var(--soft-border);
+  background-color: rgba(255, 255, 255, 0.03);
+  color: var(--font-color-muted);
+  font-size: 0.88rem;
+  text-align: center;
+}
 
-  padding: var(--textbox-spacing);
-  border-radius: var(--box-border-radius);
-  background-color: #3b3b3b;
+.box {
+  --textbox-spacing: 0.5rem;
+  --button-size: 38px;
+
+  padding: var(--textbox-spacing) 0.65rem;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background-color: #232329;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+  transition:
+    border-color var(--transition-duration),
+    background-color var(--transition-duration),
+    box-shadow var(--transition-duration);
+
+  &:focus-within {
+    border-color: var(--accent-color-highlighted);
+    background-color: #272730;
+    box-shadow:
+      0 6px 20px rgba(0, 0, 0, 0.3),
+      0 0 0 2px rgba(124, 82, 168, 0.18);
+  }
 
   .topRow {
-    margin-bottom: var(--textbox-spacing);
+    margin-bottom: 0.55rem;
+    padding-top: 0.2rem;
 
     .previewContainer {
       position: relative;
-      height: 150px;
-      width: 150px;
-      border-radius: var(--box-border-radius);
-      border: var(--soft-border);
+      height: 132px;
+      width: 132px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background-color: rgba(0, 0, 0, 0.25);
       overflow: hidden;
 
       .preview {
         height: 100%;
         width: 100%;
-        object-fit: contain;
+        object-fit: cover;
       }
 
       .removeAttachment {
         position: absolute;
-        top: var(--spacing);
-        right: var(--spacing);
-        font-size: 1.15rem;
-        background-color: rgb(0 0 0 / 0.5);
+        top: 6px;
+        right: 6px;
+        font-size: 0.95rem;
+        background-color: rgb(0 0 0 / 0.65);
 
         &:hover {
-          background-color: rgb(0 0 0 / 0.25);
+          background-color: rgb(0 0 0 / 0.85);
         }
       }
     }
@@ -45,27 +70,30 @@
   .botRow {
     display: flex;
     align-items: flex-end;
-    gap: var(--textbox-spacing);
+    gap: 0.55rem;
 
     .attachment,
     .send {
       flex: 0 0 var(--button-size);
       height: var(--button-size);
       width: var(--button-size);
-      font-size: 1.25rem;
+      font-size: 1.15rem;
     }
 
     .attachment {
-      grid-area: attach;
       cursor: pointer;
       display: flex;
       justify-content: center;
       align-items: center;
       border-radius: 50%;
-      transition: background-color 250ms ease;
+      opacity: 0.75;
+      transition:
+        background-color var(--transition-duration),
+        opacity var(--transition-duration);
 
       &:hover {
-        background-color: rgb(255 255 255 / 0.2);
+        opacity: 1;
+        background-color: rgb(255 255 255 / 0.1);
       }
 
       .attachmentIcon {
@@ -79,31 +107,25 @@
     }
 
     .input {
-      --line-height: 1.2;
+      --line-height: 1.38;
 
       align-self: center;
       flex-grow: 1;
       min-width: 0;
+      padding-block: 0.35rem;
       max-height: calc(6 * var(--line-height) * 1em);
       height: auto;
+      font-size: 0.94rem;
       line-height: var(--line-height);
       overflow-y: auto;
       border: none;
       outline: none;
       resize: none;
       background-color: transparent;
+      caret-color: var(--accent-color-highlighted);
 
-      &::-webkit-scrollbar {
-        width: 8px;
-      }
-
-      &::-webkit-scrollbar-track {
-        background-color: transparent;
-      }
-
-      &::-webkit-scrollbar-thumb {
-        background-color: #666666;
-        border-radius: 4px;
+      &::placeholder {
+        color: var(--font-color-muted);
       }
     }
 
@@ -114,6 +136,7 @@
 
       &:not(.active) {
         margin: 0;
+        background-color: rgba(255, 255, 255, 0.06);
       }
     }
   }

@@ -4,11 +4,7 @@
 
 .avatar {
   composes: avatar from "@styles/shared.css";
-  --size: 8em;
-}
-
-.loading {
-  composes: loading from "@styles/shared.css";
+  --size: 7.25em;
 }
 
 .name,
@@ -18,90 +14,121 @@
 
 .menu {
   height: 100%;
-  padding: var(--spacing);
-  gap: var(--spacing);
+  padding: 1.25rem;
+  gap: 1.05rem;
   display: flex;
   flex-direction: column;
 
   .heading {
-    gap: var(--spacing);
+    gap: 0.85rem;
     display: flex;
     align-items: center;
-    font-size: 1.25rem;
-    font-weight: bold;
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
   }
 
   .avatar {
+    margin-top: 0.35rem;
     flex-shrink: 0;
+    align-self: center;
+    box-shadow:
+      0 0 0 3px rgba(124, 82, 168, 0.35),
+      0 10px 24px rgba(0, 0, 0, 0.35);
+  }
+
+  .skeletonTitle {
+    width: 65%;
+    height: 1.2rem;
+    align-self: center;
+  }
+
+  .skeletonHandle {
+    width: 40%;
+    height: 0.85rem;
     align-self: center;
   }
 
   .username {
-    margin-top: var(--neg-half-spacing);
-    font-size: 0.75rem;
+    margin-top: -0.5rem;
+    font-size: 0.82rem;
+    color: var(--font-color-muted);
     align-self: center;
   }
 
   .name {
-    font-size: 1.15rem;
+    font-size: 1.08rem;
+    font-weight: 600;
   }
 
   .statusHeading {
-    margin-block: var(--half-spacing) var(--neg-half-spacing);
-    font-size: 0.85rem;
+    margin-top: 0.35rem;
+    margin-bottom: -0.45rem;
+    font-size: 0.76rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
     color: var(--font-color-muted);
   }
 
   .nameWrapper,
   .descriptionWrapper {
-    margin-block: calc(-1 * var(--quarter-spacing));
-    gap: var(--spacing);
+    gap: 0.5rem;
     display: flex;
     align-items: center;
 
     .editButton {
       flex: 0 0 1.15em;
+      opacity: 0.75;
+
+      &:hover {
+        opacity: 1;
+      }
     }
 
     .name {
+      flex: 1;
+      min-width: 0;
       text-align: center;
     }
 
     .description {
-      line-height: 1.25;
-      border-radius: var(--half-spacing);
+      line-height: 1.4;
+      font-size: 0.9rem;
     }
 
     .name,
     .description {
-      padding-block: var(--quarter-spacing);
-      padding-inline: var(--half-spacing);
+      padding: 0.4rem 0.6rem;
       color: inherit;
+      border-color: transparent;
       background-color: transparent;
-      cursor: text;
 
       &:not(:disabled) {
+        cursor: text;
+        border-color: rgba(255, 255, 255, 0.14);
         background-color: var(--input-bg-color);
+      }
+
+      &:disabled {
+        opacity: 1;
       }
     }
 
     .description {
-      margin-left: var(--neg-half-spacing);
       flex-grow: 1;
       field-sizing: content;
       min-height: max-content;
+      background-color: rgba(255, 255, 255, 0.03);
     }
-  }
-
-  .tabs {
-    flex-basis: 300px;
-    flex-shrink: 0;
   }
 }
 
 .addMembers {
-  height: 90vh;
-  max-width: 400px;
-  padding: var(--spacing);
-  border-radius: var(--spacing);
+  width: min(90vw, 380px);
+  max-height: min(78vh, 520px);
+  padding: 1.25rem;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.55);
 }

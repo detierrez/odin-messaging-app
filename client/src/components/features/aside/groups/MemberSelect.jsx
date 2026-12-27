@@ -1,10 +1,11 @@
-import { merge } from "@utils";
+import { useState } from "react";
 import { arrowRight, cross, search } from "@lib/icons";
+import { DEFAULT_USER_AVATAR } from "@lib/images";
+import { merge } from "@utils";
+import { useFriends, useUser } from "@hooks";
 import { IconButton, Input, Loading } from "@components/common";
 import { Menu, MenuTitle } from "../shared";
 import s from "./MemberSelect.module.css";
-import { useState } from "react";
-import { useFriends, useUser } from "@hooks";
 
 export default function MemberSelect({
   isButtonDisabled,
@@ -15,33 +16,45 @@ export default function MemberSelect({
   ...props
 }) {
   const [searchText, setSearchText] = useState("");
-  const { friends, isLoading } = useFriends();
+  const { friends = new Set(), isLoading } = useFriends();
   const friendsCount = friends.size;
 
-  if (isLoading) return <div>Loading...</div>;
   return (
     <Menu {...{ ...props }}>
       <MenuTitle src={cross} alt="cancel" onClick={onCancelClick}>
-        Select Members
+        Select members
       </MenuTitle>
       <Input
         className={s.search}
-        placeholder="Search for a name"
+        placeholder="Search friends"
         icon={search}
         value={searchText}
         buttonIcon={cross}
+        buttonAlt="Clear search"
         onChange={handleSearchChange}
         onIconClick={handleSearchCancel}
       />
-      {friendsCount === 0 ? (
-        <p className={s.placeholderText}>No friends found</p>
+
+      {isLoading ? (
+        <div className={s.list}>
+          {[0, 1, 2].map((idx) => (
+            <div className={s.entry} key={idx}>
+              <Loading className={s.checkbox} />
+              <Loading className={s.avatar} />
+              <Loading className={s.skeletonName} />
+            </div>
+          ))}
+        </div>
+      ) : friendsCount === 0 ? (
+        <p className={s.placeholderText}>
+          Add friends first to create a group.
+        </p>
       ) : (
         <>
-          <div className={s.subheading}>Friends - {friendsCount}</div>
+          <div className={s.subheading}>Friends · {friendsCount}</div>
           <div className={s.list}>
             {[...friends].map((friendId) => (
               <FriendEntry
-                className={s.entry}
                 key={friendId}
                 friendId={friendId}
                 isSelected={checkSelected(friendId)}
@@ -52,10 +65,11 @@ export default function MemberSelect({
         </>
       )}
       <IconButton
-        className={merge(s.button)}
+        className={s.button}
         variant="accent"
         src={arrowRight}
-        alt="next"
+        alt="Next"
+        title="Continue to group details"
         onClick={onNextClick}
         disabled={isButtonDisabled}
       />
@@ -65,6 +79,7 @@ export default function MemberSelect({
   function handleSearchChange(e) {
     setSearchText(e.target.value);
   }
+
   function handleSearchCancel() {
     setSearchText("");
   }
@@ -73,28 +88,34 @@ export default function MemberSelect({
 function FriendEntry({ friendId, isSelected, ...props }) {
   const { user, isLoading } = useUser(friendId, { waitAvatar: true });
 
-  return (
-    <>
-      {isLoading ? (
-        <button className={s.entry} {...props}>
-          <Loading className={s.checkbox} />
-          <Loading className={s.avatar} />
-          <Loading className={s.name} />
-        </button>
-      ) : (
-        <button className={s.entry} {...props}>
-          <input
-            className={s.checkbox}
-            type="checkbox"
-            name="membersIds"
-            id="membersIds"
-            checked={isSelected}
-            readOnly
-          />
-          <img className={s.avatar} src={user.avatarUrl} alt="" />
-          <div>{user.name}</div>
-        </button>
-      )}
-    </>
+  return isLoading ? (
+    <button type="button" className={s.entry} {...props}>
+      <Loading className={s.checkbox} />
+      <Loading className={s.avatar} />
+      <Loading className={s.skeletonName} />
+    </button>
+  ) : (
+    <button
+      type="button"
+      className={merge(s.entry, isSelected && s.selectedEntry)}
+      {...props}
+    >
+      <input
+        className={s.checkbox}
+        type="checkbox"
+        name="membersIds"
+        checked={isSelected}
+        readOnly
+      />
+      <img
+        className={s.avatar}
+        src={user.avatarUrl || DEFAULT_USER_AVATAR}
+        alt=""
+        onError={(e) => {
+          e.currentTarget.src = DEFAULT_USER_AVATAR;
+        }}
+      />
+      <div className={s.name}>{user.name}</div>
+    </button>
   );
 }

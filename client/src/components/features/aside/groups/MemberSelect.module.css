@@ -2,9 +2,20 @@
   composes: scrollable from "@styles/shared.css";
 }
 
+.search {
+  padding: 0.55rem 0.9rem;
+  gap: 0.6rem;
+  border-radius: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background-color: rgba(255, 255, 255, 0.05);
+  font-size: 0.9rem;
+}
+
 .subheading {
-  margin-block: var(--half-spacing);
-  font-size: 0.85rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
   color: var(--font-color-muted);
 }
 
@@ -15,45 +26,64 @@
   justify-content: center;
   align-items: center;
   text-align: center;
-}
-
-.tag {
-  font-size: 0.85rem;
-}
-
-.separator {
-  border: var(--soft-border);
+  font-size: 0.9rem;
+  color: var(--font-color-muted);
 }
 
 .list {
-  margin: var(--neg-half-spacing);
+  margin-inline: -0.35rem;
+  padding-inline: 0.35rem;
   flex-grow: 1;
+  gap: 0.3rem;
   display: flex;
   flex-direction: column;
 
   .entry {
-    padding: var(--half-spacing);
-    gap: var(--spacing);
+    padding: 0.55rem 0.65rem;
+    gap: 0.75rem;
     display: flex;
     align-items: center;
+    border-radius: 10px;
+    border: 1px solid transparent;
+
+    &.selectedEntry {
+      background-color: rgba(124, 82, 168, 0.16);
+      border-color: rgba(155, 114, 207, 0.28);
+    }
 
     .avatar {
-      height: 2.5em;
-      width: 2.5em;
+      height: 38px;
+      width: 38px;
       border-radius: 50%;
+      object-fit: cover;
+      flex-shrink: 0;
     }
 
     .name {
       flex-grow: 1;
+      font-size: 0.92rem;
+      font-weight: 500;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .skeletonName {
+      flex: 1;
+      height: 0.95rem;
     }
 
     .checkbox {
-      width: 1em;
+      width: 1.05rem;
+      height: 1.05rem;
+      accent-color: var(--accent-color-highlighted);
+      cursor: pointer;
     }
   }
 }
 
 .button {
-  font-size: 2rem;
+  font-size: 1.65rem;
+  padding: 0.45em;
   align-self: center;
 }
