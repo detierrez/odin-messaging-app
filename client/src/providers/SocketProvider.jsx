@@ -22,6 +22,24 @@ export function SocketProvider({ children }) {
       }),
     );
 
+    const updateRequest = (request, action) => {
+      queryClient.setQueryData(["requests"], (requests) => {
+        if (!requests) return requests;
+        const ownId = queryClient.getQueryData(["ownId"]);
+        const isSent = request.senderId === ownId;
+        const key = isSent ? "sentTo" : "receivedFrom";
+        const otherUserId = isSent ? request.receiverId : request.senderId;
+        const nextSet = new Set(requests[key]);
+        nextSet[action](otherUserId);
+        return { ...requests, [key]: nextSet };
+      });
+    };
+
+    socket.on("add_request", ({ request }) => updateRequest(request, "add"));
+    socket.on("remove_request", ({ request }) =>
+      updateRequest(request, "delete"),
+    );
+
     socket.on("add_message", ({ message }) => {
       queryClient.setQueryData(
         ["chats", message.chatId, "messages"],
