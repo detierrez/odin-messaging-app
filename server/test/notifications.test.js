@@ -129,13 +129,13 @@ describe("Testing socket notifications", () => {
     });
 
     it("succeeds receiving add request notifications", async () => {
-      const [mainNotification, friendNotification, , res] = await Promise.all([
-        waitForEvent(users.main.socket, "add_request"),
-        waitForEvent(users.friend.socket, "add_request"),
-        expectOthersNoEvent(users, ["main", "friend"], "add_request"),
+      const [res, mainNotification, friendNotification] = await Promise.all([
         users.main.agent
           .post("/requests")
           .send({ username: users.friend.username }),
+        waitForEvent(users.main.socket, "add_request"),
+        waitForEvent(users.friend.socket, "add_request"),
+        expectOthersNoEvent(users, ["main", "friend"], "add_request"),
       ]);
 
       expect(mainNotification).toEqual(res.body);
@@ -143,11 +143,11 @@ describe("Testing socket notifications", () => {
     });
 
     it("succeeds receiving remove request notifications upon request deletion", async () => {
-      const [mainNotification, friendNotification, , res] = await Promise.all([
+      const [res, mainNotification, friendNotification] = await Promise.all([
+        users.main.agent.delete(`/requests/${users.friend.id}`),
         waitForEvent(users.main.socket, "remove_request"),
         waitForEvent(users.friend.socket, "remove_request"),
         expectOthersNoEvent(users, ["main", "friend"], "remove_request"),
-        users.main.agent.delete(`/requests/${users.friend.id}`),
       ]);
 
       expect(mainNotification).toEqual(res.body);
@@ -158,11 +158,11 @@ describe("Testing socket notifications", () => {
       await users.main.agent
         .post("/requests")
         .send({ username: users.friend.username });
-      const [mainNotification, friendNotification] = await Promise.all([
+      const [, mainNotification, friendNotification] = await Promise.all([
+        users.friend.agent.post(`/friends/${users.main.id}`),
         waitForEvent(users.main.socket, "remove_request"),
         waitForEvent(users.friend.socket, "remove_request"),
         expectOthersNoEvent(users, ["main", "friend"], "remove_request"),
-        users.friend.agent.post(`/friends/${users.main.id}`),
       ]);
 
       expect(mainNotification).toEqual({
@@ -190,11 +190,11 @@ describe("Testing socket notifications", () => {
         .send({ username: users.friend.username })
         .expect(200);
 
-      const [mainNotification, friendNotification, , res] = await Promise.all([
+      const [res, mainNotification, friendNotification] = await Promise.all([
+        users.friend.agent.post(`/friends/${users.main.id}`).expect(200),
         waitForEvent(users.main.socket, "add_friend"),
         waitForEvent(users.friend.socket, "add_friend"),
         expectOthersNoEvent(users, ["main", "friend"], "add_friend"),
-        users.friend.agent.post(`/friends/${users.main.id}`).expect(200),
       ]);
 
       expect(mainNotification).toEqual({ friendId: users.friend.id });
@@ -203,11 +203,11 @@ describe("Testing socket notifications", () => {
     });
 
     it("succeeds receiving remove friend notifications", async () => {
-      const [mainNotification, friendNotification, , res] = await Promise.all([
+      const [res, mainNotification, friendNotification] = await Promise.all([
+        users.main.agent.delete(`/friends/${users.friend.id}`).expect(200),
         waitForEvent(users.main.socket, "remove_friend"),
         waitForEvent(users.friend.socket, "remove_friend"),
         expectOthersNoEvent(users, ["main", "friend"], "remove_friend"),
-        users.main.agent.delete(`/friends/${users.friend.id}`).expect(200),
       ]);
 
       expect(mainNotification).toEqual({ friendId: users.friend.id });
@@ -239,11 +239,11 @@ describe("Testing socket notifications", () => {
         .send({ username: users.friend.username })
         .expect(200);
 
-      const [mainEvent, friendEvent] = await Promise.all([
+      const [, mainEvent, friendEvent] = await Promise.all([
+        users.friend.agent.post(`/friends/${users.main.id}`).expect(200),
         waitForEvent(users.main.socket, "add_chat"),
         waitForEvent(users.friend.socket, "add_chat"),
         expectOthersNoEvent(users, ["main", "friend"], "add_chat"),
-        users.friend.agent.post(`/friends/${users.main.id}`).expect(200),
       ]);
 
       const { friendAId, friendBId } = getFriendshipKey(
@@ -284,11 +284,11 @@ describe("Testing socket notifications", () => {
         .send({ username: users.friend.username })
         .expect(200);
 
-      const [mainEvent, friendEvent] = await Promise.all([
+      const [, mainEvent, friendEvent] = await Promise.all([
+        users.friend.agent.post(`/friends/${users.main.id}`).expect(200),
         waitForEvent(users.main.socket, "add_chat"),
         waitForEvent(users.friend.socket, "add_chat"),
         expectOthersNoEvent(users, ["main", "friend"], "add_chat"),
-        users.friend.agent.post(`/friends/${users.main.id}`).expect(200),
       ]);
 
       const { friendAId, friendBId } = getFriendshipKey(
@@ -323,10 +323,7 @@ describe("Testing socket notifications", () => {
         data: getFriendshipKey(users.main.id, users.third.id),
       });
 
-      const [mainEvent, friendEvent] = await Promise.all([
-        waitForEvent(users.main.socket, "add_chat"),
-        waitForEvent(users.friend.socket, "add_chat"),
-        expectOthersNoEvent(users, ["main", "friend"], "add_chat"),
+      const [, mainEvent, friendEvent] = await Promise.all([
         users.main.agent
           .post("/groups")
           .send({
@@ -334,6 +331,9 @@ describe("Testing socket notifications", () => {
             memberIds: [users.friend.id],
           })
           .expect(200),
+        waitForEvent(users.main.socket, "add_chat"),
+        waitForEvent(users.friend.socket, "add_chat"),
+        expectOthersNoEvent(users, ["main", "friend"], "add_chat"),
       ]);
 
       const expectedChat = expect.objectContaining({
@@ -363,13 +363,13 @@ describe("Testing socket notifications", () => {
     });
 
     it("succeeds receiving add_chat notification only for the added member when joining a group", async () => {
-      const [thirdEvent] = await Promise.all([
-        waitForEvent(users.third.socket, "add_chat"),
-        expectOthersNoEvent(users, ["third"], "add_chat"),
+      const [, thirdEvent] = await Promise.all([
         users.main.agent
           .post(`/groups/${groupId}/members`)
           .send({ memberId: users.third.id })
           .expect(200),
+        waitForEvent(users.third.socket, "add_chat"),
+        expectOthersNoEvent(users, ["third"], "add_chat"),
       ]);
 
       expect(thirdEvent).toEqual({
@@ -396,17 +396,17 @@ describe("Testing socket notifications", () => {
 
     it("succeeds receiving add_chat notification only for the re-added ex-member", async () => {
       await Promise.all([
-        waitForEvent(users.third.socket, "update_group"),
         users.third.agent.delete(`/groups/${groupId}/members/me`).expect(200),
+        waitForEvent(users.third.socket, "update_group"),
       ]);
 
-      const [thirdEvent] = await Promise.all([
-        waitForEvent(users.third.socket, "add_chat"),
-        expectOthersNoEvent(users, ["third"], "add_chat"),
+      const [, thirdEvent] = await Promise.all([
         users.main.agent
           .post(`/groups/${groupId}/members`)
           .send({ memberId: users.third.id })
           .expect(200),
+        waitForEvent(users.third.socket, "add_chat"),
+        expectOthersNoEvent(users, ["third"], "add_chat"),
       ]);
 
       expect(thirdEvent).toEqual({
@@ -457,11 +457,11 @@ describe("Testing socket notifications", () => {
           .send({ username: users.friend.username })
           .expect(200);
 
-        const [mainEvent, friendEvent] = await Promise.all([
+        const [, mainEvent, friendEvent] = await Promise.all([
+          users.friend.agent.post(`/friends/${users.main.id}`).expect(200),
           waitForEvent(users.main.socket, "add_message"),
           waitForEvent(users.friend.socket, "add_message"),
           expectOthersNoEvent(users, ["main", "friend"], "add_message"),
-          users.friend.agent.post(`/friends/${users.main.id}`).expect(200),
         ]);
 
         const expectedMessage = expect.objectContaining({
@@ -485,14 +485,14 @@ describe("Testing socket notifications", () => {
       });
 
       it("succeeds receiving USER_MESSAGE notifications for direct text messages", async () => {
-        const [mainEvent, friendEvent, , res] = await Promise.all([
-          waitForEvent(users.main.socket, "add_message"),
-          waitForEvent(users.friend.socket, "add_message"),
-          expectOthersNoEvent(users, ["main", "friend"], "add_message"),
+        const [res, mainEvent, friendEvent] = await Promise.all([
           users.main.agent
             .post(`/chats/${directChatId}/messages`)
             .send({ content: "Hello direct chat!" })
             .expect(200),
+          waitForEvent(users.main.socket, "add_message"),
+          waitForEvent(users.friend.socket, "add_message"),
+          expectOthersNoEvent(users, ["main", "friend"], "add_message"),
         ]);
 
         expect(res.body.message).toEqual(
@@ -515,10 +515,7 @@ describe("Testing socket notifications", () => {
           .spyOn(cloudinary.uploader, "upload")
           .mockResolvedValueOnce({ secure_url: uploadedUrl });
 
-        const [mainEvent, friendEvent, , res] = await Promise.all([
-          waitForEvent(users.main.socket, "add_message"),
-          waitForEvent(users.friend.socket, "add_message"),
-          expectOthersNoEvent(users, ["main", "friend"], "add_message"),
+        const [res, mainEvent, friendEvent] = await Promise.all([
           users.friend.agent
             .post(`/chats/${directChatId}/messages`)
             .field("content", "Check this out")
@@ -527,6 +524,9 @@ describe("Testing socket notifications", () => {
               contentType: "image/png",
             })
             .expect(200),
+          waitForEvent(users.main.socket, "add_message"),
+          waitForEvent(users.friend.socket, "add_message"),
+          expectOthersNoEvent(users, ["main", "friend"], "add_message"),
         ]);
 
         expect(res.body.message).toEqual(
@@ -544,11 +544,11 @@ describe("Testing socket notifications", () => {
       });
 
       it("succeeds receiving CLOSE message notifications upon unfriending", async () => {
-        const [mainEvent, friendEvent] = await Promise.all([
+        const [, mainEvent, friendEvent] = await Promise.all([
+          users.main.agent.delete(`/friends/${users.friend.id}`).expect(200),
           waitForEvent(users.main.socket, "add_message"),
           waitForEvent(users.friend.socket, "add_message"),
           expectOthersNoEvent(users, ["main", "friend"], "add_message"),
-          users.main.agent.delete(`/friends/${users.friend.id}`).expect(200),
         ]);
 
         const expectedMessage = expect.objectContaining({
@@ -572,11 +572,11 @@ describe("Testing socket notifications", () => {
           .send({ username: users.friend.username })
           .expect(200);
 
-        const [mainEvent, friendEvent] = await Promise.all([
+        const [, mainEvent, friendEvent] = await Promise.all([
+          users.friend.agent.post(`/friends/${users.main.id}`).expect(200),
           waitForEvent(users.main.socket, "add_message"),
           waitForEvent(users.friend.socket, "add_message"),
           expectOthersNoEvent(users, ["main", "friend"], "add_message"),
-          users.friend.agent.post(`/friends/${users.main.id}`).expect(200),
         ]);
 
         const expectedMessage = expect.objectContaining({
@@ -614,7 +614,14 @@ describe("Testing socket notifications", () => {
       });
 
       it("succeeds receiving OPEN message notifications upon group creation", async () => {
-        const [mainEvent, friendEvent, exmemberEvent] = await Promise.all([
+        const [, mainEvent, friendEvent, exmemberEvent] = await Promise.all([
+          users.main.agent
+            .post("/groups")
+            .send({
+              name: "Test Group",
+              memberIds: [users.friend.id, users.exmember.id],
+            })
+            .expect(200),
           waitForEvent(users.main.socket, "add_message"),
           waitForEvent(users.friend.socket, "add_message"),
           waitForEvent(users.exmember.socket, "add_message"),
@@ -623,13 +630,6 @@ describe("Testing socket notifications", () => {
             ["main", "friend", "exmember"],
             "add_message",
           ),
-          users.main.agent
-            .post("/groups")
-            .send({
-              name: "Test Group",
-              memberIds: [users.friend.id, users.exmember.id],
-            })
-            .expect(200),
         ]);
 
         const expectedMessage = expect.objectContaining({
@@ -656,8 +656,11 @@ describe("Testing socket notifications", () => {
       });
 
       it("stops sending notifications to an ex-member after leaving and upon reconnecting", async () => {
-        const [mainLeaveEvent, friendLeaveEvent, exmemberLeaveEvent] =
+        const [, mainLeaveEvent, friendLeaveEvent, exmemberLeaveEvent] =
           await Promise.all([
+            users.exmember.agent
+              .delete(`/groups/${groupId}/members/me`)
+              .expect(200),
             waitForEvent(users.main.socket, "add_message"),
             waitForEvent(users.friend.socket, "add_message"),
             waitForEvent(users.exmember.socket, "add_message"),
@@ -666,9 +669,6 @@ describe("Testing socket notifications", () => {
               ["main", "friend", "exmember"],
               "add_message",
             ),
-            users.exmember.agent
-              .delete(`/groups/${groupId}/members/me`)
-              .expect(200),
           ]);
 
         const expectedLeaveMessage = expect.objectContaining({
@@ -692,14 +692,14 @@ describe("Testing socket notifications", () => {
           users.exmember.socket.once("connect", resolve),
         );
 
-        const [mainMsgEvent, friendMsgEvent, , res] = await Promise.all([
-          waitForEvent(users.main.socket, "add_message"),
-          waitForEvent(users.friend.socket, "add_message"),
-          expectOthersNoEvent(users, ["main", "friend"], "add_message"),
+        const [res, mainMsgEvent, friendMsgEvent] = await Promise.all([
           users.main.agent
             .post(`/chats/${groupChatId}/messages`)
             .send({ content: "After exmember left" })
             .expect(200),
+          waitForEvent(users.main.socket, "add_message"),
+          waitForEvent(users.friend.socket, "add_message"),
+          expectOthersNoEvent(users, ["main", "friend"], "add_message"),
         ]);
 
         expect(mainMsgEvent).toEqual({ message: res.body.message });
@@ -707,14 +707,14 @@ describe("Testing socket notifications", () => {
       });
 
       it("succeeds receiving USER_MESSAGE notifications for group text messages", async () => {
-        const [mainEvent, friendEvent, , res] = await Promise.all([
-          waitForEvent(users.main.socket, "add_message"),
-          waitForEvent(users.friend.socket, "add_message"),
-          expectOthersNoEvent(users, ["main", "friend"], "add_message"),
+        const [res, mainEvent, friendEvent] = await Promise.all([
           users.friend.agent
             .post(`/chats/${groupChatId}/messages`)
             .send({ content: "Hello group!" })
             .expect(200),
+          waitForEvent(users.main.socket, "add_message"),
+          waitForEvent(users.friend.socket, "add_message"),
+          expectOthersNoEvent(users, ["main", "friend"], "add_message"),
         ]);
 
         expect(res.body.message).toEqual(
@@ -737,10 +737,7 @@ describe("Testing socket notifications", () => {
           .spyOn(cloudinary.uploader, "upload")
           .mockResolvedValueOnce({ secure_url: uploadedUrl });
 
-        const [mainEvent, friendEvent, , res] = await Promise.all([
-          waitForEvent(users.main.socket, "add_message"),
-          waitForEvent(users.friend.socket, "add_message"),
-          expectOthersNoEvent(users, ["main", "friend"], "add_message"),
+        const [res, mainEvent, friendEvent] = await Promise.all([
           users.main.agent
             .post(`/chats/${groupChatId}/messages`)
             .attach("attachment", Buffer.from("fake-image"), {
@@ -748,6 +745,9 @@ describe("Testing socket notifications", () => {
               contentType: "image/png",
             })
             .expect(200),
+          waitForEvent(users.main.socket, "add_message"),
+          waitForEvent(users.friend.socket, "add_message"),
+          expectOthersNoEvent(users, ["main", "friend"], "add_message"),
         ]);
 
         expect(res.body.message).toEqual(
@@ -765,10 +765,7 @@ describe("Testing socket notifications", () => {
       });
 
       it("succeeds receiving PROFILE_UPDATE message notifications upon group update", async () => {
-        const [mainEvent, friendEvent] = await Promise.all([
-          waitForEvent(users.main.socket, "add_message"),
-          waitForEvent(users.friend.socket, "add_message"),
-          expectOthersNoEvent(users, ["main", "friend"], "add_message"),
+        const [, mainEvent, friendEvent] = await Promise.all([
           users.main.agent
             .patch(`/groups/${groupId}`)
             .send({
@@ -776,6 +773,9 @@ describe("Testing socket notifications", () => {
               description: "New group description",
             })
             .expect(200),
+          waitForEvent(users.main.socket, "add_message"),
+          waitForEvent(users.friend.socket, "add_message"),
+          expectOthersNoEvent(users, ["main", "friend"], "add_message"),
         ]);
 
         const expectedMessage = expect.objectContaining({
@@ -799,8 +799,12 @@ describe("Testing socket notifications", () => {
       });
 
       it("succeeds receiving JOIN message notifications when adding a member and subsequent messages", async () => {
-        const [mainJoinEvent, friendJoinEvent, thirdJoinEvent] =
+        const [, mainJoinEvent, friendJoinEvent, thirdJoinEvent] =
           await Promise.all([
+            users.main.agent
+              .post(`/groups/${groupId}/members`)
+              .send({ memberId: users.third.id })
+              .expect(200),
             waitForEvent(users.main.socket, "add_message"),
             waitForEvent(users.friend.socket, "add_message"),
             waitForEvent(users.third.socket, "add_message"),
@@ -809,10 +813,6 @@ describe("Testing socket notifications", () => {
               ["main", "friend", "third"],
               "add_message",
             ),
-            users.main.agent
-              .post(`/groups/${groupId}/members`)
-              .send({ memberId: users.third.id })
-              .expect(200),
           ]);
 
         const expectedJoinMessage = expect.objectContaining({
@@ -830,8 +830,12 @@ describe("Testing socket notifications", () => {
         expect(friendJoinEvent).toEqual(mainJoinEvent);
         expect(thirdJoinEvent).toEqual(mainJoinEvent);
 
-        const [mainMsgEvent, friendMsgEvent, thirdMsgEvent, , res] =
+        const [res, mainMsgEvent, friendMsgEvent, thirdMsgEvent] =
           await Promise.all([
+            users.third.agent
+              .post(`/chats/${groupChatId}/messages`)
+              .send({ content: "Happy to be here!" })
+              .expect(200),
             waitForEvent(users.main.socket, "add_message"),
             waitForEvent(users.friend.socket, "add_message"),
             waitForEvent(users.third.socket, "add_message"),
@@ -840,10 +844,6 @@ describe("Testing socket notifications", () => {
               ["main", "friend", "third"],
               "add_message",
             ),
-            users.third.agent
-              .post(`/chats/${groupChatId}/messages`)
-              .send({ content: "Happy to be here!" })
-              .expect(200),
           ]);
 
         expect(mainMsgEvent).toEqual({ message: res.body.message });
@@ -852,7 +852,11 @@ describe("Testing socket notifications", () => {
       });
 
       it("succeeds receiving ROLE_UPDATE message notifications upon member role update", async () => {
-        const [mainEvent, friendEvent, thirdEvent] = await Promise.all([
+        const [, mainEvent, friendEvent, thirdEvent] = await Promise.all([
+          users.main.agent
+            .patch(`/groups/${groupId}/members/${users.third.id}`)
+            .send({ role: "ADMIN" })
+            .expect(200),
           waitForEvent(users.main.socket, "add_message"),
           waitForEvent(users.friend.socket, "add_message"),
           waitForEvent(users.third.socket, "add_message"),
@@ -861,10 +865,6 @@ describe("Testing socket notifications", () => {
             ["main", "friend", "third"],
             "add_message",
           ),
-          users.main.agent
-            .patch(`/groups/${groupId}/members/${users.third.id}`)
-            .send({ role: "ADMIN" })
-            .expect(200),
         ]);
 
         const expectedMessage = expect.objectContaining({
@@ -884,8 +884,11 @@ describe("Testing socket notifications", () => {
       });
 
       it("succeeds receiving LEAVE message notifications when a member is removed and stops receiving subsequent messages", async () => {
-        const [mainLeaveEvent, friendLeaveEvent, thirdLeaveEvent] =
+        const [, mainLeaveEvent, friendLeaveEvent, thirdLeaveEvent] =
           await Promise.all([
+            users.main.agent
+              .delete(`/groups/${groupId}/members/${users.third.id}`)
+              .expect(200),
             waitForEvent(users.main.socket, "add_message"),
             waitForEvent(users.friend.socket, "add_message"),
             waitForEvent(users.third.socket, "add_message"),
@@ -894,9 +897,6 @@ describe("Testing socket notifications", () => {
               ["main", "friend", "third"],
               "add_message",
             ),
-            users.main.agent
-              .delete(`/groups/${groupId}/members/${users.third.id}`)
-              .expect(200),
           ]);
 
         const expectedLeaveMessage = expect.objectContaining({
@@ -914,14 +914,14 @@ describe("Testing socket notifications", () => {
         expect(friendLeaveEvent).toEqual(mainLeaveEvent);
         expect(thirdLeaveEvent).toEqual(mainLeaveEvent);
 
-        const [mainMsgEvent, friendMsgEvent, , res] = await Promise.all([
-          waitForEvent(users.main.socket, "add_message"),
-          waitForEvent(users.friend.socket, "add_message"),
-          expectOthersNoEvent(users, ["main", "friend"], "add_message"),
+        const [res, mainMsgEvent, friendMsgEvent] = await Promise.all([
           users.main.agent
             .post(`/chats/${groupChatId}/messages`)
             .send({ content: "After removal" })
             .expect(200),
+          waitForEvent(users.main.socket, "add_message"),
+          waitForEvent(users.friend.socket, "add_message"),
+          expectOthersNoEvent(users, ["main", "friend"], "add_message"),
         ]);
 
         expect(mainMsgEvent).toEqual({ message: res.body.message });
@@ -933,10 +933,10 @@ describe("Testing socket notifications", () => {
         const mainListener = (data) => mainEvents.push(data);
         users.main.socket.on("add_message", mainListener);
 
-        const [friendEvents] = await Promise.all([
+        const [, friendEvents] = await Promise.all([
+          users.main.agent.delete(`/groups/${groupId}/members/me`).expect(200),
           waitForEvents(users.friend.socket, "add_message", 2),
           expectOthersNoEvent(users, ["main", "friend"], "add_message"),
-          users.main.agent.delete(`/groups/${groupId}/members/me`).expect(200),
         ]);
 
         await new Promise((resolve) => setTimeout(resolve, 50));
@@ -970,13 +970,13 @@ describe("Testing socket notifications", () => {
           { message: expectedPromotionMessage },
         ]);
 
-        const [friendMsgEvent, , res] = await Promise.all([
-          waitForEvent(users.friend.socket, "add_message"),
-          expectOthersNoEvent(users, ["friend"], "add_message"),
+        const [res, friendMsgEvent] = await Promise.all([
           users.friend.agent
             .post(`/chats/${groupChatId}/messages`)
             .send({ content: "After main left" })
             .expect(200),
+          waitForEvent(users.friend.socket, "add_message"),
+          expectOthersNoEvent(users, ["friend"], "add_message"),
         ]);
 
         expect(friendMsgEvent).toEqual({ message: res.body.message });
@@ -984,19 +984,19 @@ describe("Testing socket notifications", () => {
 
       it("succeeds receiving CLOSE message notifications for all active members when closing a group", async () => {
         await Promise.all([
-          waitForEvent(users.friend.socket, "add_message"),
-          waitForEvent(users.main.socket, "add_message"),
           users.friend.agent
             .post(`/groups/${groupId}/members`)
             .send({ memberId: users.main.id })
             .expect(200),
+          waitForEvent(users.friend.socket, "add_message"),
+          waitForEvent(users.main.socket, "add_message"),
         ]);
 
-        const [friendCloseEvent, mainCloseEvent] = await Promise.all([
+        const [, friendCloseEvent, mainCloseEvent] = await Promise.all([
+          users.friend.agent.delete(`/groups/${groupId}/members`).expect(200),
           waitForEvent(users.friend.socket, "add_message"),
           waitForEvent(users.main.socket, "add_message"),
           expectOthersNoEvent(users, ["friend", "main"], "add_message"),
-          users.friend.agent.delete(`/groups/${groupId}/members`).expect(200),
         ]);
 
         const expectedCloseMessage = expect.objectContaining({
@@ -1035,10 +1035,7 @@ describe("Testing socket notifications", () => {
         ],
       });
 
-      const [openEvent] = await Promise.all([
-        waitForEvent(users.friend.socket, "add_message"),
-        waitForEvent(users.main.socket, "add_message"),
-        waitForEvent(users.third.socket, "add_message"),
+      const [, openEvent] = await Promise.all([
         users.friend.agent
           .post("/groups")
           .send({
@@ -1046,6 +1043,9 @@ describe("Testing socket notifications", () => {
             memberIds: [users.main.id, users.third.id],
           })
           .expect(200),
+        waitForEvent(users.friend.socket, "add_message"),
+        waitForEvent(users.main.socket, "add_message"),
+        waitForEvent(users.third.socket, "add_message"),
       ]);
 
       const chat = await prisma.chat.findUnique({
@@ -1070,11 +1070,7 @@ describe("Testing socket notifications", () => {
       const friendListener = (data) => friendEvents.push(data);
       users.friend.socket.on("update_user", friendListener);
 
-      const [mainEvent, , thirdEvent] = await Promise.all([
-        waitForEvent(users.main.socket, "update_user"),
-        waitForEvent(users.friend.socket, "update_user"),
-        waitForEvent(users.third.socket, "update_user"),
-        expectOthersNoEvent(users, ["main", "friend", "third"], "update_user"),
+      const [, mainEvent, , thirdEvent] = await Promise.all([
         users.main.agent
           .patch("/users/me")
           .send({
@@ -1082,6 +1078,10 @@ describe("Testing socket notifications", () => {
             description: "Updated bio",
           })
           .expect(200),
+        waitForEvent(users.main.socket, "update_user"),
+        waitForEvent(users.friend.socket, "update_user"),
+        waitForEvent(users.third.socket, "update_user"),
+        expectOthersNoEvent(users, ["main", "friend", "third"], "update_user"),
       ]);
 
       await new Promise((resolve) => setTimeout(resolve, 50));
@@ -1102,10 +1102,10 @@ describe("Testing socket notifications", () => {
 
     it("delivers update_user notifications for avatar updates and excludes former group members", async () => {
       await Promise.all([
-        waitForEvent(users.third.socket, "update_group"),
         users.third.agent
           .delete(`/groups/${sharedGroupId}/members/me`)
           .expect(200),
+        waitForEvent(users.third.socket, "update_group"),
       ]);
 
       const uploadedUrl = "https://res.cloudinary.com/demo/user-avatar.png";
@@ -1113,10 +1113,7 @@ describe("Testing socket notifications", () => {
         .spyOn(cloudinary.uploader, "upload")
         .mockResolvedValueOnce({ secure_url: uploadedUrl });
 
-      const [mainEvent, friendEvent] = await Promise.all([
-        waitForEvent(users.main.socket, "update_user"),
-        waitForEvent(users.friend.socket, "update_user"),
-        expectOthersNoEvent(users, ["main", "friend"], "update_user"),
+      const [, mainEvent, friendEvent] = await Promise.all([
         users.main.agent
           .patch("/users/me")
           .attach("avatar", Buffer.from("fake-avatar"), {
@@ -1124,6 +1121,9 @@ describe("Testing socket notifications", () => {
             contentType: "image/png",
           })
           .expect(200),
+        waitForEvent(users.main.socket, "update_user"),
+        waitForEvent(users.friend.socket, "update_user"),
+        expectOthersNoEvent(users, ["main", "friend"], "update_user"),
       ]);
 
       const expected = {
@@ -1157,8 +1157,7 @@ describe("Testing socket notifications", () => {
       await prisma.friendship.createMany({ data: friendships });
       await prisma.chat.createMany({ data: friendships });
 
-      const [openEvent] = await Promise.all([
-        waitForEvent(users.main.socket, "add_message"),
+      const [, openEvent] = await Promise.all([
         users.main.agent
           .post("/groups")
           .send({
@@ -1166,6 +1165,7 @@ describe("Testing socket notifications", () => {
             memberIds: [users.friend.id, users.exmember.id],
           })
           .expect(200),
+        waitForEvent(users.main.socket, "add_message"),
       ]);
 
       groupChatId = openEvent.message.chatId;
@@ -1187,7 +1187,14 @@ describe("Testing socket notifications", () => {
     });
 
     it("succeeds receiving update_group notifications for profile field updates", async () => {
-      const [mainEvent, friendEvent, exmemberEvent] = await Promise.all([
+      const [, mainEvent, friendEvent, exmemberEvent] = await Promise.all([
+        users.main.agent
+          .patch(`/groups/${groupId}`)
+          .send({
+            name: "Renamed Group",
+            description: "Updated group bio",
+          })
+          .expect(200),
         waitForEvent(users.main.socket, "update_group"),
         waitForEvent(users.friend.socket, "update_group"),
         waitForEvent(users.exmember.socket, "update_group"),
@@ -1196,13 +1203,6 @@ describe("Testing socket notifications", () => {
           ["main", "friend", "exmember"],
           "update_group",
         ),
-        users.main.agent
-          .patch(`/groups/${groupId}`)
-          .send({
-            name: "Renamed Group",
-            description: "Updated group bio",
-          })
-          .expect(200),
       ]);
 
       const expected = {
@@ -1224,7 +1224,14 @@ describe("Testing socket notifications", () => {
         .spyOn(cloudinary.uploader, "upload")
         .mockResolvedValueOnce({ secure_url: uploadedUrl });
 
-      const [mainEvent, friendEvent, exmemberEvent] = await Promise.all([
+      const [, mainEvent, friendEvent, exmemberEvent] = await Promise.all([
+        users.main.agent
+          .patch(`/groups/${groupId}`)
+          .attach("avatar", Buffer.from("fake-avatar"), {
+            filename: "group-avatar.png",
+            contentType: "image/png",
+          })
+          .expect(200),
         waitForEvent(users.main.socket, "update_group"),
         waitForEvent(users.friend.socket, "update_group"),
         waitForEvent(users.exmember.socket, "update_group"),
@@ -1233,13 +1240,6 @@ describe("Testing socket notifications", () => {
           ["main", "friend", "exmember"],
           "update_group",
         ),
-        users.main.agent
-          .patch(`/groups/${groupId}`)
-          .attach("avatar", Buffer.from("fake-avatar"), {
-            filename: "group-avatar.png",
-            contentType: "image/png",
-          })
-          .expect(200),
       ]);
 
       const expected = {
@@ -1255,12 +1255,12 @@ describe("Testing socket notifications", () => {
     });
 
     it("succeeds receiving update_group notification only for the removed member", async () => {
-      const [exmemberEvent] = await Promise.all([
-        waitForEvent(users.exmember.socket, "update_group"),
-        expectOthersNoEvent(users, ["exmember"], "update_group"),
+      const [, exmemberEvent] = await Promise.all([
         users.main.agent
           .delete(`/groups/${groupId}/members/${users.exmember.id}`)
           .expect(200),
+        waitForEvent(users.exmember.socket, "update_group"),
+        expectOthersNoEvent(users, ["exmember"], "update_group"),
       ]);
 
       expect(exmemberEvent).toEqual({
@@ -1273,8 +1273,12 @@ describe("Testing socket notifications", () => {
     });
 
     it("re-adds an ex-member to the group room and resumes group notifications", async () => {
-      const [mainJoinEvent, friendJoinEvent, exmemberJoinEvent] =
+      const [, mainJoinEvent, friendJoinEvent, exmemberJoinEvent] =
         await Promise.all([
+          users.main.agent
+            .post(`/groups/${groupId}/members`)
+            .send({ memberId: users.exmember.id })
+            .expect(200),
           waitForEvent(users.main.socket, "add_message"),
           waitForEvent(users.friend.socket, "add_message"),
           waitForEvent(users.exmember.socket, "add_message"),
@@ -1283,10 +1287,6 @@ describe("Testing socket notifications", () => {
             ["main", "friend", "exmember"],
             "add_message",
           ),
-          users.main.agent
-            .post(`/groups/${groupId}/members`)
-            .send({ memberId: users.exmember.id })
-            .expect(200),
         ]);
 
       expect(exmemberJoinEvent.message).toEqual(
@@ -1300,8 +1300,12 @@ describe("Testing socket notifications", () => {
       expect(mainJoinEvent).toEqual(exmemberJoinEvent);
       expect(friendJoinEvent).toEqual(exmemberJoinEvent);
 
-      const [mainMsgEvent, friendMsgEvent, exmemberMsgEvent, , res] =
+      const [res, mainMsgEvent, friendMsgEvent, exmemberMsgEvent] =
         await Promise.all([
+          users.main.agent
+            .post(`/chats/${groupChatId}/messages`)
+            .send({ content: "Welcome back!" })
+            .expect(200),
           waitForEvent(users.main.socket, "add_message"),
           waitForEvent(users.friend.socket, "add_message"),
           waitForEvent(users.exmember.socket, "add_message"),
@@ -1310,10 +1314,6 @@ describe("Testing socket notifications", () => {
             ["main", "friend", "exmember"],
             "add_message",
           ),
-          users.main.agent
-            .post(`/chats/${groupChatId}/messages`)
-            .send({ content: "Welcome back!" })
-            .expect(200),
         ]);
 
       expect(mainMsgEvent).toEqual({ message: res.body.message });
@@ -1328,7 +1328,11 @@ describe("Testing socket notifications", () => {
         users.friend.socket.once("connect", resolve),
       );
 
-      const [mainEvent, friendEvent, exmemberEvent, , res] = await Promise.all([
+      const [res, mainEvent, friendEvent, exmemberEvent] = await Promise.all([
+        users.main.agent
+          .post(`/chats/${groupChatId}/messages`)
+          .send({ content: "After reconnect" })
+          .expect(200),
         waitForEvent(users.main.socket, "add_message"),
         waitForEvent(users.friend.socket, "add_message"),
         waitForEvent(users.exmember.socket, "add_message"),
@@ -1337,10 +1341,6 @@ describe("Testing socket notifications", () => {
           ["main", "friend", "exmember"],
           "add_message",
         ),
-        users.main.agent
-          .post(`/chats/${groupChatId}/messages`)
-          .send({ content: "After reconnect" })
-          .expect(200),
       ]);
 
       expect(mainEvent).toEqual({ message: res.body.message });
@@ -1363,12 +1363,11 @@ describe("Testing socket notifications", () => {
       await new Promise((resolve) => secondSocket.once("connect", resolve));
 
       try {
-        const [
-          firstUserEvent,
-          secondUserEvent,
-          mainUserEvent,
-          friendUserEvent,
-        ] = await Promise.all([
+        const [, firstUserEvent, secondUserEvent, mainUserEvent, friendUserEvent] = await Promise.all([
+          users.exmember.agent
+            .patch("/users/me")
+            .send({ alias: "Multi Session Member" })
+            .expect(200),
           waitForEvent(users.exmember.socket, "update_user"),
           waitForEvent(secondSocket, "update_user"),
           waitForEvent(users.main.socket, "update_user"),
@@ -1378,10 +1377,6 @@ describe("Testing socket notifications", () => {
             ["main", "friend", "exmember"],
             "update_user",
           ),
-          users.exmember.agent
-            .patch("/users/me")
-            .send({ alias: "Multi Session Member" })
-            .expect(200),
         ]);
 
         const expectedUserUpdate = {
@@ -1395,7 +1390,11 @@ describe("Testing socket notifications", () => {
         expect(mainUserEvent).toEqual(expectedUserUpdate);
         expect(friendUserEvent).toEqual(expectedUserUpdate);
 
-        const [firstMsgEvent, secondMsgEvent, , res] = await Promise.all([
+        const [res, firstMsgEvent, secondMsgEvent] = await Promise.all([
+          users.main.agent
+            .post(`/chats/${groupChatId}/messages`)
+            .send({ content: "Broadcast to both sessions" })
+            .expect(200),
           waitForEvent(users.exmember.socket, "add_message"),
           waitForEvent(secondSocket, "add_message"),
           expectOthersNoEvent(
@@ -1403,22 +1402,18 @@ describe("Testing socket notifications", () => {
             ["main", "friend", "exmember"],
             "add_message",
           ),
-          users.main.agent
-            .post(`/chats/${groupChatId}/messages`)
-            .send({ content: "Broadcast to both sessions" })
-            .expect(200),
         ]);
 
         expect(firstMsgEvent).toEqual({ message: res.body.message });
         expect(secondMsgEvent).toEqual({ message: res.body.message });
 
-        const [firstGroupEvent, secondGroupEvent] = await Promise.all([
-          waitForEvent(users.exmember.socket, "update_group"),
-          waitForEvent(secondSocket, "update_group"),
-          expectOthersNoEvent(users, ["exmember"], "update_group"),
+        const [, firstGroupEvent, secondGroupEvent] = await Promise.all([
           users.main.agent
             .delete(`/groups/${groupId}/members/${users.exmember.id}`)
             .expect(200),
+          waitForEvent(users.exmember.socket, "update_group"),
+          waitForEvent(secondSocket, "update_group"),
+          expectOthersNoEvent(users, ["exmember"], "update_group"),
         ]);
 
         const expectedGroupUpdate = {
@@ -1432,13 +1427,13 @@ describe("Testing socket notifications", () => {
         expect(secondGroupEvent).toEqual(expectedGroupUpdate);
 
         await Promise.all([
-          waitForEvent(users.main.socket, "add_message"),
-          expectNoEvent(users.exmember.socket, "add_message"),
-          expectNoEvent(secondSocket, "add_message"),
           users.main.agent
             .post(`/chats/${groupChatId}/messages`)
             .send({ content: "After exmember removed from both sessions" })
             .expect(200),
+          waitForEvent(users.main.socket, "add_message"),
+          expectNoEvent(users.exmember.socket, "add_message"),
+          expectNoEvent(secondSocket, "add_message"),
         ]);
       } finally {
         secondSocket.disconnect();
@@ -1446,10 +1441,10 @@ describe("Testing socket notifications", () => {
     });
 
     it("succeeds receiving update_group notification only for the leaving member", async () => {
-      const [friendEvent] = await Promise.all([
+      const [, friendEvent] = await Promise.all([
+        users.friend.agent.delete(`/groups/${groupId}/members/me`).expect(200),
         waitForEvent(users.friend.socket, "update_group"),
         expectOthersNoEvent(users, ["friend"], "update_group"),
-        users.friend.agent.delete(`/groups/${groupId}/members/me`).expect(200),
       ]);
 
       expect(friendEvent).toEqual({
@@ -1462,10 +1457,10 @@ describe("Testing socket notifications", () => {
     });
 
     it("succeeds receiving update_group notification when the last member leaves", async () => {
-      const [mainEvent] = await Promise.all([
+      const [, mainEvent] = await Promise.all([
+        users.main.agent.delete(`/groups/${groupId}/members/me`).expect(200),
         waitForEvent(users.main.socket, "update_group"),
         expectOthersNoEvent(users, ["main"], "update_group"),
-        users.main.agent.delete(`/groups/${groupId}/members/me`).expect(200),
       ]);
 
       expect(mainEvent).toEqual({
@@ -1478,10 +1473,7 @@ describe("Testing socket notifications", () => {
     });
 
     it("succeeds receiving update_group notifications for all active members when closing a group", async () => {
-      const [openEvent] = await Promise.all([
-        waitForEvent(users.main.socket, "add_message"),
-        waitForEvent(users.friend.socket, "add_message"),
-        waitForEvent(users.third.socket, "add_message"),
+      const [, openEvent] = await Promise.all([
         users.main.agent
           .post("/groups")
           .send({
@@ -1489,6 +1481,9 @@ describe("Testing socket notifications", () => {
             memberIds: [users.friend.id, users.third.id],
           })
           .expect(200),
+        waitForEvent(users.main.socket, "add_message"),
+        waitForEvent(users.friend.socket, "add_message"),
+        waitForEvent(users.third.socket, "add_message"),
       ]);
 
       const { groupId: closingGroupId } = await prisma.chat.findUnique({
@@ -1497,19 +1492,19 @@ describe("Testing socket notifications", () => {
       });
 
       await Promise.all([
-        waitForEvent(users.third.socket, "update_group"),
         users.main.agent
           .delete(`/groups/${closingGroupId}/members/${users.third.id}`)
           .expect(200),
+        waitForEvent(users.third.socket, "update_group"),
       ]);
 
-      const [mainEvent, friendEvent] = await Promise.all([
-        waitForEvent(users.main.socket, "update_group"),
-        waitForEvent(users.friend.socket, "update_group"),
-        expectOthersNoEvent(users, ["main", "friend"], "update_group"),
+      const [, mainEvent, friendEvent] = await Promise.all([
         users.main.agent
           .delete(`/groups/${closingGroupId}/members`)
           .expect(200),
+        waitForEvent(users.main.socket, "update_group"),
+        waitForEvent(users.friend.socket, "update_group"),
+        expectOthersNoEvent(users, ["main", "friend"], "update_group"),
       ]);
 
       const expected = {
@@ -1543,8 +1538,7 @@ describe("Testing socket notifications", () => {
       await prisma.friendship.createMany({ data: friendships });
       await prisma.chat.createMany({ data: friendships });
 
-      const [openEvent] = await Promise.all([
-        waitForEvent(users.main.socket, "add_message"),
+      const [, openEvent] = await Promise.all([
         users.main.agent
           .post("/groups")
           .send({
@@ -1552,6 +1546,7 @@ describe("Testing socket notifications", () => {
             memberIds: [users.friend.id, users.exmember.id],
           })
           .expect(200),
+        waitForEvent(users.main.socket, "add_message"),
       ]);
 
       const chat = await prisma.chat.findUnique({
@@ -1568,8 +1563,12 @@ describe("Testing socket notifications", () => {
     });
 
     it("succeeds receiving add_membership notifications for all members including the added member", async () => {
-      const [mainEvent, friendEvent, exmemberEvent, thirdEvent] =
+      const [, mainEvent, friendEvent, exmemberEvent, thirdEvent] =
         await Promise.all([
+          users.main.agent
+            .post(`/groups/${groupId}/members`)
+            .send({ memberId: users.third.id })
+            .expect(200),
           waitForEvent(users.main.socket, "add_membership"),
           waitForEvent(users.friend.socket, "add_membership"),
           waitForEvent(users.exmember.socket, "add_membership"),
@@ -1579,10 +1578,6 @@ describe("Testing socket notifications", () => {
             ["main", "friend", "exmember", "third"],
             "add_membership",
           ),
-          users.main.agent
-            .post(`/groups/${groupId}/members`)
-            .send({ memberId: users.third.id })
-            .expect(200),
         ]);
 
       const expected = {
@@ -1600,8 +1595,12 @@ describe("Testing socket notifications", () => {
     });
 
     it("succeeds receiving update_membership notifications upon role update", async () => {
-      const [mainEvent, friendEvent, exmemberEvent, thirdEvent] =
+      const [, mainEvent, friendEvent, exmemberEvent, thirdEvent] =
         await Promise.all([
+          users.main.agent
+            .patch(`/groups/${groupId}/members/${users.third.id}`)
+            .send({ role: "ADMIN" })
+            .expect(200),
           waitForEvent(users.main.socket, "update_membership"),
           waitForEvent(users.friend.socket, "update_membership"),
           waitForEvent(users.exmember.socket, "update_membership"),
@@ -1611,10 +1610,6 @@ describe("Testing socket notifications", () => {
             ["main", "friend", "exmember", "third"],
             "update_membership",
           ),
-          users.main.agent
-            .patch(`/groups/${groupId}/members/${users.third.id}`)
-            .send({ role: "ADMIN" })
-            .expect(200),
         ]);
 
       const expected = {
@@ -1632,7 +1627,10 @@ describe("Testing socket notifications", () => {
     });
 
     it("succeeds receiving remove_membership notifications for remaining members when removing a member", async () => {
-      const [mainEvent, friendEvent, exmemberEvent] = await Promise.all([
+      const [, mainEvent, friendEvent, exmemberEvent] = await Promise.all([
+        users.main.agent
+          .delete(`/groups/${groupId}/members/${users.third.id}`)
+          .expect(200),
         waitForEvent(users.main.socket, "remove_membership"),
         waitForEvent(users.friend.socket, "remove_membership"),
         waitForEvent(users.exmember.socket, "remove_membership"),
@@ -1641,9 +1639,6 @@ describe("Testing socket notifications", () => {
           ["main", "friend", "exmember"],
           "remove_membership",
         ),
-        users.main.agent
-          .delete(`/groups/${groupId}/members/${users.third.id}`)
-          .expect(200),
       ]);
 
       const expected = {
@@ -1659,14 +1654,14 @@ describe("Testing socket notifications", () => {
     });
 
     it("succeeds receiving remove_membership notifications without promotion when a regular member leaves", async () => {
-      const [mainEvent, friendEvent] = await Promise.all([
+      const [, mainEvent, friendEvent] = await Promise.all([
+        users.exmember.agent
+          .delete(`/groups/${groupId}/members/me`)
+          .expect(200),
         waitForEvent(users.main.socket, "remove_membership"),
         waitForEvent(users.friend.socket, "remove_membership"),
         expectOthersNoEvent(users, ["main", "friend"], "remove_membership"),
         expectOthersNoEvent(users, [], "update_membership"),
-        users.exmember.agent
-          .delete(`/groups/${groupId}/members/me`)
-          .expect(200),
       ]);
 
       const expected = {
@@ -1682,12 +1677,12 @@ describe("Testing socket notifications", () => {
     });
 
     it("succeeds receiving remove_membership and promotion update_membership notifications when admin leaves", async () => {
-      const [friendRemoveEvent, friendUpdateEvent] = await Promise.all([
+      const [, friendRemoveEvent, friendUpdateEvent] = await Promise.all([
+        users.main.agent.delete(`/groups/${groupId}/members/me`).expect(200),
         waitForEvent(users.friend.socket, "remove_membership"),
         waitForEvent(users.friend.socket, "update_membership"),
         expectOthersNoEvent(users, ["friend"], "remove_membership"),
         expectOthersNoEvent(users, ["friend"], "update_membership"),
-        users.main.agent.delete(`/groups/${groupId}/members/me`).expect(200),
       ]);
 
       expect(friendRemoveEvent).toEqual({
@@ -1708,9 +1703,9 @@ describe("Testing socket notifications", () => {
 
     it("emits no remove_membership or update_membership notifications when the last member leaves", async () => {
       await Promise.all([
+        users.friend.agent.delete(`/groups/${groupId}/members/me`).expect(200),
         expectOthersNoEvent(users, [], "remove_membership"),
         expectOthersNoEvent(users, [], "update_membership"),
-        users.friend.agent.delete(`/groups/${groupId}/members/me`).expect(200),
       ]);
     });
   });
@@ -1744,9 +1739,6 @@ describe("Testing socket notifications", () => {
       });
 
       await Promise.all([
-        waitForEvent(users.friend.socket, "add_message"),
-        waitForEvent(users.main.socket, "add_message"),
-        waitForEvent(users.third.socket, "add_message"),
         users.friend.agent
           .post("/groups")
           .send({
@@ -1754,6 +1746,9 @@ describe("Testing socket notifications", () => {
             memberIds: [users.main.id, users.third.id],
           })
           .expect(200),
+        waitForEvent(users.friend.socket, "add_message"),
+        waitForEvent(users.main.socket, "add_message"),
+        waitForEvent(users.third.socket, "add_message"),
       ]);
     });
 
@@ -1765,23 +1760,20 @@ describe("Testing socket notifications", () => {
 
     it("exposes online friend IDs via online_friends on socket connect", async () => {
       await Promise.all([
+        users.third.socket.disconnect(),
         waitForEvent(users.main.socket, "presence_update"),
         waitForEvent(users.friend.socket, "presence_update"),
-        waitForEvent(users.third.socket, "disconnect"),
-        users.third.socket.disconnect(),
       ]);
 
       await Promise.all([
-        waitForEvent(users.main.socket, "presence_update"),
-        waitForEvent(users.friend.socket, "disconnect"),
         users.friend.socket.disconnect(),
+        waitForEvent(users.main.socket, "presence_update"),
       ]);
 
-      const [partialOnlinePayload] = await Promise.all([
+      const [, partialOnlinePayload] = await Promise.all([
+        users.friend.socket.connect(),
         waitForEvent(users.friend.socket, "online_friends"),
         waitForEvent(users.main.socket, "presence_update"),
-        waitForEvent(users.friend.socket, "connect"),
-        users.friend.socket.connect(),
       ]);
 
       expect(partialOnlinePayload).toEqual({
@@ -1789,25 +1781,22 @@ describe("Testing socket notifications", () => {
       });
 
       await Promise.all([
+        users.third.socket.connect(),
         waitForEvent(users.main.socket, "presence_update"),
         waitForEvent(users.friend.socket, "presence_update"),
-        waitForEvent(users.third.socket, "connect"),
-        users.third.socket.connect(),
       ]);
 
       await Promise.all([
+        users.friend.socket.disconnect(),
         waitForEvent(users.main.socket, "presence_update"),
         waitForEvent(users.third.socket, "presence_update"),
-        waitForEvent(users.friend.socket, "disconnect"),
-        users.friend.socket.disconnect(),
       ]);
 
-      const [allOnlinePayload] = await Promise.all([
+      const [, allOnlinePayload] = await Promise.all([
+        users.friend.socket.connect(),
         waitForEvent(users.friend.socket, "online_friends"),
         waitForEvent(users.main.socket, "presence_update"),
         waitForEvent(users.third.socket, "presence_update"),
-        waitForEvent(users.friend.socket, "connect"),
-        users.friend.socket.connect(),
       ]);
 
       expect(allOnlinePayload.onlineFriendIds).toEqual(
@@ -1821,12 +1810,11 @@ describe("Testing socket notifications", () => {
       const friendListener = (data) => friendEvents.push(data);
       users.friend.socket.on("presence_update", friendListener);
 
-      const [friendOfflineEvent, thirdOfflineEvent] = await Promise.all([
+      const [, friendOfflineEvent, thirdOfflineEvent] = await Promise.all([
+        users.main.socket.disconnect(),
         waitForEvent(users.friend.socket, "presence_update"),
         waitForEvent(users.third.socket, "presence_update"),
         expectOthersNoEvent(users, ["friend", "third"], "presence_update"),
-        waitForEvent(users.main.socket, "disconnect"),
-        users.main.socket.disconnect(),
       ]);
 
       await new Promise((resolve) => setTimeout(resolve, 50));
@@ -1849,12 +1837,11 @@ describe("Testing socket notifications", () => {
       const friendOnlineListener = (data) => friendOnlineEvents.push(data);
       users.friend.socket.on("presence_update", friendOnlineListener);
 
-      const [friendOnlineEvent, thirdOnlineEvent] = await Promise.all([
+      const [, friendOnlineEvent, thirdOnlineEvent] = await Promise.all([
+        users.main.socket.connect(),
         waitForEvent(users.friend.socket, "presence_update"),
         waitForEvent(users.third.socket, "presence_update"),
         expectOthersNoEvent(users, ["friend", "third"], "presence_update"),
-        waitForEvent(users.main.socket, "connect"),
-        users.main.socket.connect(),
       ]);
 
       await new Promise((resolve) => setTimeout(resolve, 50));
@@ -1895,9 +1882,8 @@ describe("Testing socket notifications", () => {
 
         // Disconnect second tab while first tab remains connected -> should stay online
         await Promise.all([
-          waitForEvent(secondSocket, "disconnect"),
-          expectOthersNoEvent(users, [], "presence_update"),
           secondSocket.disconnect(),
+          expectOthersNoEvent(users, [], "presence_update"),
         ]);
 
         const midUser = await prisma.user.findUnique({
@@ -1907,12 +1893,11 @@ describe("Testing socket notifications", () => {
         expect(midUser.lastSeenAt).toEqual(beforeUser.lastSeenAt);
 
         // Disconnect last remaining tab -> should now mark offline and update lastSeenAt
-        const [friendOfflineEvent, thirdOfflineEvent] = await Promise.all([
+        const [, friendOfflineEvent, thirdOfflineEvent] = await Promise.all([
+          users.main.socket.disconnect(),
           waitForEvent(users.friend.socket, "presence_update"),
           waitForEvent(users.third.socket, "presence_update"),
           expectOthersNoEvent(users, ["friend", "third"], "presence_update"),
-          waitForEvent(users.main.socket, "disconnect"),
-          users.main.socket.disconnect(),
         ]);
 
         expect(friendOfflineEvent).toEqual({
@@ -1934,10 +1919,9 @@ describe("Testing socket notifications", () => {
         );
 
         await Promise.all([
+          users.main.socket.connect(),
           waitForEvent(users.friend.socket, "presence_update"),
           waitForEvent(users.third.socket, "presence_update"),
-          waitForEvent(users.main.socket, "connect"),
-          users.main.socket.connect(),
         ]);
       } finally {
         secondSocket.disconnect();
