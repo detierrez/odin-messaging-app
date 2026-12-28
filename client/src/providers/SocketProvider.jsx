@@ -23,6 +23,29 @@ export function SocketProvider({ children }) {
       }),
     );
 
+    socket.on("online_friends", ({ onlineFriendIds }) =>
+      queryClient.setQueryData(["onlineUsers"], new Set(onlineFriendIds)),
+    );
+
+    socket.on("presence_update", ({ userId, isOnline, lastSeenAt }) => {
+      queryClient.setQueryData(["onlineUsers"], (prev) => {
+        const next = new Set(prev);
+        if (isOnline) {
+          next.add(userId);
+        } else {
+          next.delete(userId);
+        }
+        return next;
+      });
+
+      if (lastSeenAt !== undefined) {
+        queryClient.setQueryData(["users", userId], (user) => {
+          if (!user) return user;
+          return { ...user, lastSeenAt };
+        });
+      }
+    });
+
     const updateRequest = (request, action) => {
       queryClient.setQueryData(["requests"], (requests) => {
         if (!requests) return requests;

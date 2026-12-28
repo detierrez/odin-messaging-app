@@ -21,6 +21,16 @@ export const userQueries = {
           avatarUrl: user.avatarUrl || DEFAULT_USER_AVATAR,
         })),
       enabled: !!userId,
+      staleTime: Infinity,
+    });
+  },
+
+  onlineUsers() {
+    return queryOptions({
+      queryKey: ["onlineUsers"],
+      queryFn: () => new Set(),
+      staleTime: Infinity,
+      gcTime: Infinity,
     });
   },
 };

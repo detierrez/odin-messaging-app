@@ -41,8 +41,16 @@ export function useOwnId() {
 
 export function useUser(userId, { waitAvatar = false } = {}) {
   let query = useAuthedQuery(queries.user(userId));
+  const { data: onlineUsers } = useQuery(queries.onlineUsers());
   query = useLoadAvatar(query, { isEnabled: waitAvatar });
-  return renameData("user", query);
+  const result = renameData("user", query);
+  return {
+    ...result,
+    user: result.user && {
+      ...result.user,
+      isOnline: Boolean(onlineUsers?.has(userId)),
+    },
+  };
 }
 
 export function useGroup(groupId, { waitAvatar = false } = {}) {

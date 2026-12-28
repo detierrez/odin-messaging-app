@@ -11,10 +11,8 @@ import { Loading } from "@components/common";
 import s from "./InboxEntry.module.css";
 
 export default function InboxEntry({ chat, isSelected, ...props }) {
-  const { profile: { name, avatarUrl } = {}, isLoading } = useChatProfile(
-    chat,
-    { waitAvatar: true },
-  );
+  const { profile: { name, avatarUrl, isOnline } = {}, isLoading } =
+    useChatProfile(chat, { waitAvatar: true });
   const fallbackAvatar = chat.groupId
     ? DEFAULT_GROUP_AVATAR
     : DEFAULT_USER_AVATAR;
@@ -40,14 +38,22 @@ export default function InboxEntry({ chat, isSelected, ...props }) {
       className={merge(s.entry, isSelected && s.selected)}
       {...props}
     >
-      <img
-        className={s.avatar}
-        src={avatarUrl || fallbackAvatar}
-        alt=""
-        onError={(e) => {
-          e.currentTarget.src = fallbackAvatar;
-        }}
-      />
+      <div className={s.avatarWrapper}>
+        <img
+          className={s.avatar}
+          src={avatarUrl || fallbackAvatar}
+          alt=""
+          onError={(e) => {
+            e.currentTarget.src = fallbackAvatar;
+          }}
+        />
+        {!chat.groupId && (
+          <span
+            className={merge(s.statusIndicator, isOnline && s.online)}
+            aria-label={isOnline ? "Online" : "Offline"}
+          />
+        )}
+      </div>
       <div className={s.name}>{name}</div>
       {message && <span className={s.date}>{timeTag}</span>}
       <div className={s.text}>

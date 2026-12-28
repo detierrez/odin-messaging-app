@@ -12,7 +12,15 @@ import s from "./Banner.module.css";
 
 export default function Banner({ className, onInfoClick }) {
   const {
-    profile: { name, username, avatarUrl, isGroup, isActive, memberships } = {},
+    profile: {
+      name,
+      username,
+      avatarUrl,
+      isGroup,
+      isActive,
+      isOnline,
+      memberships,
+    } = {},
     isLoading,
   } = useCurrentProfile();
 
@@ -43,14 +51,22 @@ export default function Banner({ className, onInfoClick }) {
         onClick={onInfoClick}
         title="View conversation info"
       >
-        <img
-          className={s.avatar}
-          src={avatarUrl || fallbackAvatar}
-          alt=""
-          onError={(e) => {
-            e.currentTarget.src = fallbackAvatar;
-          }}
-        />
+        <div className={s.avatarWrapper}>
+          <img
+            className={s.avatar}
+            src={avatarUrl || fallbackAvatar}
+            alt=""
+            onError={(e) => {
+              e.currentTarget.src = fallbackAvatar;
+            }}
+          />
+          {!isGroup && (
+            <span
+              className={merge(s.statusIndicator, isOnline && s.online)}
+              aria-label={isOnline ? "Online" : "Offline"}
+            />
+          )}
+        </div>
         <div className={s.titleGroup}>
           <span className={s.name}>{name}</span>
           {subtitle && <span className={s.subtitle}>{subtitle}</span>}
