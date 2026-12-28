@@ -6,6 +6,8 @@ import Login from "./Login";
 import Signup from "./Signup";
 import s from "./Auth.module.css";
 
+const AUTH_TAGLINE = "Good conversations start here.";
+
 export default function Auth() {
   const { pathname } = useLocation();
   const activeTab = pathname === "/signup" ? "signup" : "login";
@@ -20,9 +22,7 @@ export default function Auth() {
 
         <div className={s.heroContent}>
           <div className={s.heroCopy}>
-            <h2 className={s.heroTitle}>
-              Spark a connection without missing a beat.
-            </h2>
+            <h2 className={s.heroTitle}>{AUTH_TAGLINE}</h2>
             <p className={s.heroSubtitle}>
               Real-time direct messages and group spaces built to keep every
               conversation flowing.
@@ -46,9 +46,7 @@ export default function Auth() {
               <img className={s.logo} src={LOGO} alt="Odinbox logo" />
               <span className={s.wordmark}>Odinbox</span>
             </div>
-            <p className={s.mobileTagline}>
-              Spark a connection without missing a beat.
-            </p>
+            <p className={s.mobileTagline}>{AUTH_TAGLINE}</p>
           </div>
 
           <SlidingTabs autoHeight tab={activeTab} className={s.tabsViewport}>
