@@ -2,7 +2,7 @@ import { useState } from "react";
 import { cross, plus, search } from "@lib/icons";
 import { DEFAULT_USER_AVATAR } from "@lib/images";
 import { merge } from "@utils";
-import { useCurrentProfile, useFriends, useUser } from "@hooks";
+import { useAddMember, useCurrentProfile, useFriends, useUser } from "@hooks";
 import { IconButton, Input, Loading, Surface } from "@components/common";
 import s from "./AddMembers.module.css";
 
@@ -54,8 +54,9 @@ export default function AddMembers({ className, onCancelClick, ...props }) {
   );
 }
 
-function InvitationEntry({ groupId: _groupId, userId }) {
+function InvitationEntry({ groupId, userId }) {
   const { user, isLoading } = useUser(userId, { waitAvatar: true });
+  const addMemberMutation = useAddMember();
 
   return isLoading ? (
     <button type="button" className={s.entry}>
@@ -79,6 +80,6 @@ function InvitationEntry({ groupId: _groupId, userId }) {
   );
 
   function handleClick() {
-    // addMember(_groupId, userId); // APICALL
+    addMemberMutation.mutate({ groupId, memberId: userId });
   }
 }

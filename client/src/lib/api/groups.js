@@ -37,9 +37,8 @@ export const groupsApi = {
   },
 
   closeGroup(groupId, signal) {
-    return fetchBackend(`/groups/${groupId}`, {
-      body: { isActive: false },
-      method: "PATCH",
+    return fetchBackend(`/groups/${groupId}/members`, {
+      method: "DELETE",
       signal,
     });
   },

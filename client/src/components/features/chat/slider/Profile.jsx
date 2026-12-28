@@ -2,7 +2,7 @@ import { useState } from "react";
 import { cross } from "@lib/icons";
 import { DEFAULT_GROUP_AVATAR, DEFAULT_USER_AVATAR } from "@lib/images";
 import { merge } from "@utils";
-import { useCurrentProfile } from "@hooks";
+import { useCurrentProfile, useUpdateGroup } from "@hooks";
 import {
   ControlLabel,
   IconButton,
@@ -18,9 +18,11 @@ import s from "./Profile.module.css";
 export default function Profile({ className, onClose }) {
   const [isModal, setIsModal] = useState(false);
 
+  const updateGroupMutation = useUpdateGroup();
+
   const {
     profile: {
-      id: _profileId,
+      id: profileId,
       username,
       name,
       avatarUrl,
@@ -119,9 +121,12 @@ export default function Profile({ className, onClose }) {
     </Surface>
   );
 
-  function handleSubmit(_field) {
-    return async (_value) => {
-      // return await updateGroup(_profileId, { [_field]: _value }); // APICALL
+  function handleSubmit(field) {
+    return async (value) => {
+      return await updateGroupMutation.mutateAsync({
+        groupId: profileId,
+        [field]: value,
+      });
     };
   }
 

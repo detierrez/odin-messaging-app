@@ -33,6 +33,46 @@ export function useCreateGroup() {
   });
 }
 
+export function useLeaveGroup() {
+  return useMutation({
+    mutationFn: (groupId) => groupsApi.leaveGroup(groupId),
+  });
+}
+
+export function useCloseGroup() {
+  return useMutation({
+    mutationFn: (groupId) => groupsApi.closeGroup(groupId),
+  });
+}
+
+export function useUpdateGroup() {
+  return useMutation({
+    mutationFn: ({ groupId, ...fields }) =>
+      groupsApi.updateGroup(groupId, fields),
+  });
+}
+
+export function useAddMember() {
+  return useMutation({
+    mutationFn: ({ groupId, memberId }) =>
+      groupsApi.addMember(groupId, memberId),
+  });
+}
+
+export function useUpdateMember() {
+  return useMutation({
+    mutationFn: ({ groupId, memberId, role }) =>
+      groupsApi.updateMember(groupId, memberId, role),
+  });
+}
+
+export function useRemoveMember() {
+  return useMutation({
+    mutationFn: ({ groupId, memberId }) =>
+      groupsApi.removeMember(groupId, memberId),
+  });
+}
+
 export function useSendMessage() {
   return useMutation({
     mutationFn: ({ chatId, content, attachment }) =>

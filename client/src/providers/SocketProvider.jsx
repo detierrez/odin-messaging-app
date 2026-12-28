@@ -2,7 +2,8 @@ import { useEffect } from "react";
 import { io } from "socket.io-client";
 import { useQueryClient } from "@tanstack/react-query";
 import { SERVER_BASE_URL } from "@lib/api";
-import { DEFAULT_USER_AVATAR } from "@lib/images";
+import { DEFAULT_GROUP_NAME } from "@lib/constants";
+import { DEFAULT_GROUP_AVATAR, DEFAULT_USER_AVATAR } from "@lib/images";
 
 export function SocketProvider({ children }) {
   const queryClient = useQueryClient();
@@ -53,6 +54,73 @@ export function SocketProvider({ children }) {
     socket.on("remove_friend", ({ friendId }) =>
       updateFriend(friendId, "delete"),
     );
+
+    socket.on("update_group", ({ group: { id: groupId, ...newData } }) =>
+      queryClient.setQueryData(["groups", groupId], (group) => {
+        if (!group) return group;
+        const merged = { ...group, ...newData };
+        return {
+          ...merged,
+          name: merged.name || DEFAULT_GROUP_NAME,
+          avatarUrl: merged.avatarUrl || DEFAULT_GROUP_AVATAR,
+        };
+      }),
+    );
+
+    socket.on("add_membership", ({ membership }) => {
+      const ownId = queryClient.getQueryData(["ownId"]);
+      if (membership.userId === ownId) {
+        queryClient.invalidateQueries({
+          queryKey: ["groups", membership.groupId],
+        });
+        return;
+      }
+
+      queryClient.setQueryData(["groups", membership.groupId], (group) => {
+        if (!group?.memberships) return group;
+        if (group.memberships.some((m) => m.userId === membership.userId)) {
+          return group;
+        }
+        return {
+          ...group,
+          memberships: [...group.memberships, membership],
+        };
+      });
+    });
+
+    socket.on("remove_membership", ({ membership }) =>
+      queryClient.setQueryData(["groups", membership.groupId], (group) => {
+        if (!group?.memberships) return group;
+        return {
+          ...group,
+          memberships: group.memberships.filter(
+            (m) => m.userId !== membership.userId,
+          ),
+        };
+      }),
+    );
+
+    socket.on("update_membership", ({ membership }) =>
+      queryClient.setQueryData(["groups", membership.groupId], (group) => {
+        if (!group?.memberships) return group;
+        return {
+          ...group,
+          memberships: group.memberships.map((m) =>
+            m.userId === membership.userId ? { ...m, ...membership } : m,
+          ),
+        };
+      }),
+    );
+
+    socket.on("add_chat", ({ chat }) => {
+      queryClient.setQueryData(["chats"], (chats) => {
+        if (!chats) return chats;
+        return {
+          ...chats,
+          [chat.id]: chat,
+        };
+      });
+    });
 
     socket.on("add_message", ({ message }) => {
       queryClient.setQueryData(

@@ -1,7 +1,13 @@
 import { plus } from "@lib/icons";
 import { DEFAULT_USER_AVATAR } from "@lib/images";
 import { merge } from "@utils";
-import { useCurrentProfile, useOwnId, useUser } from "@hooks";
+import {
+  useCurrentProfile,
+  useOwnId,
+  useRemoveMember,
+  useUpdateMember,
+  useUser,
+} from "@hooks";
 import { Dropdown, IconButton, Loading } from "@components/common";
 import s from "./Members.module.css";
 
@@ -40,12 +46,14 @@ export default function Members({ className, onMoreClick, ...props }) {
 
 function Member({ userId, role }) {
   const ownId = useOwnId();
-  const { profile: { id: _groupId, isAdmin } = {} } = useCurrentProfile();
+  const { profile: { id: groupId, isAdmin } = {} } = useCurrentProfile();
   const { user, isLoading } = useUser(userId, { waitAvatar: true });
+  const updateMemberMutation = useUpdateMember();
+  const removeMemberMutation = useRemoveMember();
 
   const isMemberAdmin = role === "ADMIN";
   const roleAction = isMemberAdmin ? "Demote to member" : "Promote to admin";
-  const _nextRole = isMemberAdmin ? "MEMBER" : "ADMIN";
+  const nextRole = isMemberAdmin ? "MEMBER" : "ADMIN";
 
   return isLoading ? (
     <div className={s.membership}>
@@ -81,10 +89,10 @@ function Member({ userId, role }) {
   );
 
   function handleUpdate() {
-    // updateMember(_groupId, userId, _nextRole); // APICALL
+    updateMemberMutation.mutate({ groupId, memberId: userId, role: nextRole });
   }
 
   function handleRemove() {
-    // removeMember(_groupId, userId);
+    removeMemberMutation.mutate({ groupId, memberId: userId });
   }
 }

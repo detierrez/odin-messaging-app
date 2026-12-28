@@ -216,6 +216,222 @@ describe("Testing socket notifications", () => {
     });
   });
 
+  describe("testing chat notifications", () => {
+    let directChatId;
+    let groupId;
+    let groupChatId;
+
+    beforeAll(async () => {
+      const userIds = Object.values(users).map((user) => user.id);
+      await cleanupGroups(userIds);
+      await cleanupRelationships(userIds);
+    });
+
+    afterAll(() => {
+      for (const user of Object.values(users)) {
+        user.socket.removeAllListeners();
+      }
+    });
+
+    it("succeeds receiving add_chat notifications upon friend request acceptance", async () => {
+      await users.main.agent
+        .post("/requests")
+        .send({ username: users.friend.username })
+        .expect(200);
+
+      const [mainEvent, friendEvent] = await Promise.all([
+        waitForEvent(users.main.socket, "add_chat"),
+        waitForEvent(users.friend.socket, "add_chat"),
+        expectOthersNoEvent(users, ["main", "friend"], "add_chat"),
+        users.friend.agent.post(`/friends/${users.main.id}`).expect(200),
+      ]);
+
+      const { friendAId, friendBId } = getFriendshipKey(
+        users.main.id,
+        users.friend.id,
+      );
+      const expectedChat = expect.objectContaining({
+        id: expect.any(Number),
+        groupId: null,
+        friendAId,
+        friendBId,
+        messages: [
+          expect.objectContaining({
+            id: expect.any(Number),
+            chatId: expect.any(Number),
+            userId: users.friend.id,
+            type: "OPEN",
+            sentAt: expect.any(String),
+            content: null,
+            attachmentUrl: null,
+            metadata: {
+              targetUserId: users.main.id,
+              isOldestMessage: true,
+            },
+          }),
+        ],
+      });
+
+      expect(mainEvent).toEqual({ chat: expectedChat });
+      expect(friendEvent).toEqual(mainEvent);
+      directChatId = mainEvent.chat.id;
+    });
+
+    it("succeeds receiving add_chat notifications upon re-friending", async () => {
+      await users.main.agent.delete(`/friends/${users.friend.id}`).expect(200);
+      await users.main.agent
+        .post("/requests")
+        .send({ username: users.friend.username })
+        .expect(200);
+
+      const [mainEvent, friendEvent] = await Promise.all([
+        waitForEvent(users.main.socket, "add_chat"),
+        waitForEvent(users.friend.socket, "add_chat"),
+        expectOthersNoEvent(users, ["main", "friend"], "add_chat"),
+        users.friend.agent.post(`/friends/${users.main.id}`).expect(200),
+      ]);
+
+      const { friendAId, friendBId } = getFriendshipKey(
+        users.main.id,
+        users.friend.id,
+      );
+      const expectedChat = expect.objectContaining({
+        id: directChatId,
+        groupId: null,
+        friendAId,
+        friendBId,
+        messages: [
+          expect.objectContaining({
+            id: expect.any(Number),
+            chatId: directChatId,
+            userId: users.friend.id,
+            type: "OPEN",
+            sentAt: expect.any(String),
+            content: null,
+            attachmentUrl: null,
+            metadata: { targetUserId: users.main.id },
+          }),
+        ],
+      });
+
+      expect(mainEvent).toEqual({ chat: expectedChat });
+      expect(friendEvent).toEqual(mainEvent);
+    });
+
+    it("succeeds receiving add_chat notifications for all initial members upon group creation", async () => {
+      await prisma.friendship.create({
+        data: getFriendshipKey(users.main.id, users.third.id),
+      });
+
+      const [mainEvent, friendEvent] = await Promise.all([
+        waitForEvent(users.main.socket, "add_chat"),
+        waitForEvent(users.friend.socket, "add_chat"),
+        expectOthersNoEvent(users, ["main", "friend"], "add_chat"),
+        users.main.agent
+          .post("/groups")
+          .send({
+            name: "Chat Notif Group",
+            memberIds: [users.friend.id],
+          })
+          .expect(200),
+      ]);
+
+      const expectedChat = expect.objectContaining({
+        id: expect.any(Number),
+        groupId: expect.any(Number),
+        friendAId: null,
+        friendBId: null,
+        messages: [
+          expect.objectContaining({
+            id: expect.any(Number),
+            chatId: expect.any(Number),
+            userId: users.main.id,
+            type: "OPEN",
+            sentAt: expect.any(String),
+            content: null,
+            attachmentUrl: null,
+            metadata: { isOldestMessage: true },
+          }),
+        ],
+      });
+
+      expect(mainEvent).toEqual({ chat: expectedChat });
+      expect(friendEvent).toEqual(mainEvent);
+
+      groupChatId = mainEvent.chat.id;
+      groupId = mainEvent.chat.groupId;
+    });
+
+    it("succeeds receiving add_chat notification only for the added member when joining a group", async () => {
+      const [thirdEvent] = await Promise.all([
+        waitForEvent(users.third.socket, "add_chat"),
+        expectOthersNoEvent(users, ["third"], "add_chat"),
+        users.main.agent
+          .post(`/groups/${groupId}/members`)
+          .send({ memberId: users.third.id })
+          .expect(200),
+      ]);
+
+      expect(thirdEvent).toEqual({
+        chat: {
+          id: groupChatId,
+          groupId,
+          friendAId: null,
+          friendBId: null,
+          messages: [
+            expect.objectContaining({
+              id: expect.any(Number),
+              chatId: groupChatId,
+              userId: users.main.id,
+              type: "JOIN",
+              sentAt: expect.any(String),
+              content: null,
+              attachmentUrl: null,
+              metadata: { targetUserId: users.third.id },
+            }),
+          ],
+        },
+      });
+    });
+
+    it("succeeds receiving add_chat notification only for the re-added ex-member", async () => {
+      await Promise.all([
+        waitForEvent(users.third.socket, "update_group"),
+        users.third.agent.delete(`/groups/${groupId}/members/me`).expect(200),
+      ]);
+
+      const [thirdEvent] = await Promise.all([
+        waitForEvent(users.third.socket, "add_chat"),
+        expectOthersNoEvent(users, ["third"], "add_chat"),
+        users.main.agent
+          .post(`/groups/${groupId}/members`)
+          .send({ memberId: users.third.id })
+          .expect(200),
+      ]);
+
+      expect(thirdEvent).toEqual({
+        chat: {
+          id: groupChatId,
+          groupId,
+          friendAId: null,
+          friendBId: null,
+          messages: [
+            expect.objectContaining({
+              id: expect.any(Number),
+              chatId: groupChatId,
+              userId: users.main.id,
+              type: "JOIN",
+              sentAt: expect.any(String),
+              content: null,
+              attachmentUrl: null,
+              metadata: { targetUserId: users.third.id },
+            }),
+          ],
+        },
+      });
+    });
+  });
+
   describe("testing message notifications", () => {
     afterEach(() => {
       jest.restoreAllMocks();
@@ -1351,21 +1567,23 @@ describe("Testing socket notifications", () => {
       }
     });
 
-    it("succeeds receiving add_membership notifications for existing members when adding a member", async () => {
-      const [mainEvent, friendEvent, exmemberEvent] = await Promise.all([
-        waitForEvent(users.main.socket, "add_membership"),
-        waitForEvent(users.friend.socket, "add_membership"),
-        waitForEvent(users.exmember.socket, "add_membership"),
-        expectOthersNoEvent(
-          users,
-          ["main", "friend", "exmember"],
-          "add_membership",
-        ),
-        users.main.agent
-          .post(`/groups/${groupId}/members`)
-          .send({ memberId: users.third.id })
-          .expect(200),
-      ]);
+    it("succeeds receiving add_membership notifications for all members including the added member", async () => {
+      const [mainEvent, friendEvent, exmemberEvent, thirdEvent] =
+        await Promise.all([
+          waitForEvent(users.main.socket, "add_membership"),
+          waitForEvent(users.friend.socket, "add_membership"),
+          waitForEvent(users.exmember.socket, "add_membership"),
+          waitForEvent(users.third.socket, "add_membership"),
+          expectOthersNoEvent(
+            users,
+            ["main", "friend", "exmember", "third"],
+            "add_membership",
+          ),
+          users.main.agent
+            .post(`/groups/${groupId}/members`)
+            .send({ memberId: users.third.id })
+            .expect(200),
+        ]);
 
       const expected = {
         membership: {
@@ -1378,6 +1596,7 @@ describe("Testing socket notifications", () => {
       expect(mainEvent).toEqual(expected);
       expect(friendEvent).toEqual(expected);
       expect(exmemberEvent).toEqual(expected);
+      expect(thirdEvent).toEqual(expected);
     });
 
     it("succeeds receiving update_membership notifications upon role update", async () => {

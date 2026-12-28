@@ -34,7 +34,7 @@ module.exports.postFriend = async (req, res) => {
     throw new HttpError(404, "User not found");
   }
 
-  const { request, message } = await prisma.$transaction(async (tx) => {
+  const { request, chat } = await prisma.$transaction(async (tx) => {
     let request;
     try {
       request = await tx.request.delete({
@@ -53,11 +53,7 @@ module.exports.postFriend = async (req, res) => {
 
     const [friendAId, friendBId] = toSorted([userId, friendId]);
 
-    const {
-      chat: {
-        messages: { 0: message },
-      },
-    } = await tx.friendship.upsert({
+    const { chat } = await tx.friendship.upsert({
       where: { friendAId_friendBId: { friendAId, friendBId } },
       update: {
         endedAt: null,
@@ -91,6 +87,10 @@ module.exports.postFriend = async (req, res) => {
       select: {
         chat: {
           select: {
+            id: true,
+            groupId: true,
+            friendAId: true,
+            friendBId: true,
             messages: {
               select: apiSelectors.message,
               orderBy: { id: "desc" },
@@ -101,13 +101,16 @@ module.exports.postFriend = async (req, res) => {
       },
     });
 
-    return { request, message };
+    return { request, chat };
   });
 
   socketIo.notifyUser([userId, friendId], "remove_request", { request });
   socketIo.notifyUser(userId, "add_friend", { friendId });
   socketIo.notifyUser(friendId, "add_friend", { friendId: userId });
-  socketIo.notifyUser([userId, friendId], "add_message", { message });
+  socketIo.notifyUser([userId, friendId], "add_chat", { chat });
+  socketIo.notifyUser([userId, friendId], "add_message", {
+    message: chat.messages[0],
+  });
 
   res.json({ friendId });
 };

@@ -1,6 +1,12 @@
 import { DEFAULT_GROUP_AVATAR, DEFAULT_USER_AVATAR } from "@lib/images";
 import { merge } from "@utils";
-import { useCurrentProfile, useRemoveFriend, useSendRequest } from "@hooks";
+import {
+  useCloseGroup,
+  useCurrentProfile,
+  useLeaveGroup,
+  useRemoveFriend,
+  useSendRequest,
+} from "@hooks";
 import { Dropdown, IconButton, Loading, Surface } from "@components/common";
 import s from "./Banner.module.css";
 
@@ -60,8 +66,10 @@ export default function Banner({ className, onInfoClick }) {
 
 function GroupOptions() {
   const {
-    profile: { id: _groupId, isAdmin, isActive },
+    profile: { id: groupId, isAdmin, isActive },
   } = useCurrentProfile();
+  const leaveGroupMutation = useLeaveGroup();
+  const closeGroupMutation = useCloseGroup();
 
   if (!isActive) return null;
 
@@ -73,11 +81,11 @@ function GroupOptions() {
   );
 
   function handleLeave() {
-    // leaveGroup(_groupId);
+    leaveGroupMutation.mutate(groupId);
   }
 
   function handleClose() {
-    // closeGroup(_groupId);
+    closeGroupMutation.mutate(groupId);
   }
 }
 

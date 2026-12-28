@@ -1,5 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import { groupsApi } from "../api";
+import { DEFAULT_GROUP_NAME } from "../constants";
 import { DEFAULT_GROUP_AVATAR } from "../images";
 
 export const groupQueries = {
@@ -9,7 +10,7 @@ export const groupQueries = {
       queryFn: ({ signal }) =>
         groupsApi.getGroup(groupId, signal).then((group) => ({
           ...group,
-          name: group.name || "Unnamed group",
+          name: group.name || DEFAULT_GROUP_NAME,
           avatarUrl: group.avatarUrl || DEFAULT_GROUP_AVATAR,
         })),
       enabled: !!groupId,

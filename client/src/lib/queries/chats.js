@@ -2,7 +2,7 @@ import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
 import { chatsApi } from "../api";
 
 export const chatQueries = {
-  chats(isEnabled) {
+  chats() {
     return queryOptions({
       queryKey: ["chats"],
       queryFn: async ({ signal }) => {
@@ -12,7 +12,6 @@ export const chatQueries = {
           {},
         );
       },
-      enabled: isEnabled,
     });
   },
 

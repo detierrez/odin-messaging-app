@@ -61,8 +61,8 @@ export function useFriends() {
   return renameData("friends", query);
 }
 
-export function useChats(isEnabled) {
-  const query = useAuthedQuery(queries.chats(isEnabled));
+export function useChats() {
+  const query = useAuthedQuery(queries.chats());
   return renameData("chats", query);
 }
 

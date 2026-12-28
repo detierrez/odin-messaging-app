@@ -12,7 +12,7 @@ module.exports.postMember = async (req, res) => {
     throw new HttpError(422, "You cannot add yourself.");
   }
 
-  const { membership, message } = await prisma.$transaction(async (tx) => {
+  const { membership, message, chat } = await prisma.$transaction(async (tx) => {
     const user = await tx.user.findUnique({
       where: { id: memberId },
       select: {
@@ -44,7 +44,14 @@ module.exports.postMember = async (req, res) => {
         role: true,
         group: {
           select: {
-            chat: { select: { id: true } },
+            chat: {
+              select: {
+                id: true,
+                groupId: true,
+                friendAId: true,
+                friendBId: true,
+              },
+            },
           },
         },
       },
@@ -60,13 +67,16 @@ module.exports.postMember = async (req, res) => {
       select: apiSelectors.message,
     });
 
-    return { membership, message };
+    const chat = { ...group.chat, messages: [message] };
+
+    return { membership, message, chat };
   });
 
+  socketIo.addToGroupRoom(memberId, groupId);
   socketIo.notifyGroup(groupId, "add_membership", {
     membership,
   });
-  socketIo.addToGroupRoom(memberId, groupId);
+  socketIo.notifyUser(memberId, "add_chat", { chat });
   socketIo.notifyGroup(groupId, "add_message", { message });
 
   res.json({ success: true });
