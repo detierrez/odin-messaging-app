@@ -4,7 +4,7 @@ const c = require("../controllers");
 
 const auth = Router();
 
-auth.get("/status", c.auth.getStatus);
+auth.get("/status", m.passport.protect, c.auth.getStatus);
 
 auth.post("/signup", m.rateLimit.auth, m.validators.signup, c.auth.postSignup);
 

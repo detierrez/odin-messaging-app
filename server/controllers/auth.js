@@ -1,12 +1,8 @@
 const bcrypt = require("bcryptjs");
 const prisma = require("../lib/prisma");
 
-module.exports.getStatus = async (req, res, next) => {
-  if (req.isAuthenticated()) {
-    res.json();
-  } else {
-    return next({ code: 401, message: "Unauthenticated" });
-  }
+module.exports.getStatus = (req, res) => {
+  res.json();
 };
 
 module.exports.postSignup = async (req, res, next) => {

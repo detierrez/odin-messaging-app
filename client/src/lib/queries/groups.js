@@ -14,6 +14,7 @@ export const groupQueries = {
           avatarUrl: group.avatarUrl || DEFAULT_GROUP_AVATAR,
         })),
       enabled: !!groupId,
+      staleTime: Infinity,
     });
   },
 };

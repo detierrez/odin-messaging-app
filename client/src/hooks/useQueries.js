@@ -1,7 +1,5 @@
-import { useEffect } from "react";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { queries } from "@lib/queries";
-import { isUnauthenticatedError } from "@lib/errors";
 import { usePreloadUrl } from "./usePreloadUrl";
 
 function renameData(name, query) {
@@ -14,33 +12,21 @@ function useLoadAvatar(query, { isEnabled }) {
   return { ...query, isLoading: query.isLoading || isLoadingAvatar };
 }
 
-function useRedirectOnAuthError(error) {
-  useEffect(() => {
-    if (isUnauthenticatedError(error)) {
-      window.location.replace("/logout");
-    }
-  }, [error]);
-}
-
-function useAuthedQuery(options) {
-  const query = useQuery(options);
-  useRedirectOnAuthError(query.error);
-  return query;
-}
-
-function useAuthedInfiniteQuery(options) {
-  const query = useInfiniteQuery(options);
-  useRedirectOnAuthError(query.error);
-  return query;
+export function useStatus() {
+  useQuery({
+    ...queries.status(),
+    refetchInterval: 1000 * 20,
+    refetchIntervalInBackground: true,
+  });
 }
 
 export function useOwnId() {
-  const query = useAuthedQuery(queries.ownId());
+  const query = useQuery(queries.ownId());
   return renameData("ownId", query).ownId;
 }
 
 export function useUser(userId, { waitAvatar = false } = {}) {
-  let query = useAuthedQuery(queries.user(userId));
+  let query = useQuery(queries.user(userId));
   const { data: onlineUsers } = useQuery(queries.onlineUsers());
   query = useLoadAvatar(query, { isEnabled: waitAvatar });
   const result = renameData("user", query);
@@ -54,27 +40,27 @@ export function useUser(userId, { waitAvatar = false } = {}) {
 }
 
 export function useGroup(groupId, { waitAvatar = false } = {}) {
-  let query = useAuthedQuery(queries.group(groupId));
+  let query = useQuery(queries.group(groupId));
   query = useLoadAvatar(query, { isEnabled: waitAvatar });
   return renameData("group", query);
 }
 
 export function useRequests() {
-  const query = useAuthedQuery(queries.requests());
+  const query = useQuery(queries.requests());
   return renameData("requests", query);
 }
 
 export function useFriends() {
-  const query = useAuthedQuery(queries.friends());
+  const query = useQuery(queries.friends());
   return renameData("friends", query);
 }
 
 export function useChats() {
-  const query = useAuthedQuery(queries.chats());
+  const query = useQuery(queries.chats());
   return renameData("chats", query);
 }
 
 export function useMessages(chatId) {
-  const query = useAuthedInfiniteQuery(queries.messages(chatId));
+  const query = useInfiniteQuery(queries.messages(chatId));
   return renameData("messages", query);
 }

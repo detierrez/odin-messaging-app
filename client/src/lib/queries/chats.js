@@ -12,6 +12,7 @@ export const chatQueries = {
           {},
         );
       },
+      staleTime: Infinity,
     });
   },
 
@@ -31,6 +32,7 @@ export const chatQueries = {
         return { ...lastParams, cursor: oldest.id };
       },
       select: (data) => (data ? data.pages.flat().reverse() : data),
+      staleTime: Infinity,
     });
   },
 };

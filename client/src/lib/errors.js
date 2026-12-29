@@ -5,6 +5,20 @@ export class ApiError extends Error {
   }
 }
 
+export class NetworkError extends Error {
+  constructor(message = "Unable to connect to the server. Please try again.") {
+    super(message);
+    this.body = {
+      errors: [
+        {
+          type: "NETWORK_ERROR",
+          message,
+        },
+      ],
+    };
+  }
+}
+
 export function isUnauthenticatedError(error) {
   return (
     error instanceof ApiError &&

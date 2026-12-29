@@ -20,13 +20,16 @@ export const friendQueries = {
           { sentTo: new Set(), receivedFrom: new Set() },
         );
       },
+      staleTime: Infinity,
     });
   },
 
   friends() {
     return queryOptions({
       queryKey: ["friends"],
-      queryFn: async ({ signal }) => new Set(await friendsApi.getFriends(signal)),
+      queryFn: async ({ signal }) =>
+        new Set(await friendsApi.getFriends(signal)),
+      staleTime: Infinity,
     });
   },
 };

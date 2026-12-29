@@ -7,7 +7,6 @@ export const userQueries = {
     return queryOptions({
       queryKey: ["ownId"],
       queryFn: ({ signal }) => usersApi.getOwnUserId(signal),
-      staleTime: Infinity,
     });
   },
 
