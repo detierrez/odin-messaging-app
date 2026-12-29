@@ -1,5 +1,6 @@
 export { default as ClickableImage } from "./ClickableImage";
 export { default as Collapsible } from "./Collapsible";
+export { default as ConnectionNotice } from "./ConnectionNotice";
 export { default as ControlLabel } from "./ControlLabel";
 export { default as Dropdown } from "./Dropdown";
 export { default as Error } from "./Error";

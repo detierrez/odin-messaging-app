@@ -1,15 +1,34 @@
-import { useEffect } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { io } from "socket.io-client";
 import { useQueryClient } from "@tanstack/react-query";
+import { ConnectionContext } from "@contexts";
 import { SERVER_BASE_URL } from "@lib/api";
 import { DEFAULT_GROUP_NAME } from "@lib/constants";
 import { DEFAULT_GROUP_AVATAR, DEFAULT_USER_AVATAR } from "@lib/images";
 
 export function SocketProvider({ children }) {
   const queryClient = useQueryClient();
+  const socketRef = useRef(null);
+  const [hasConnectionError, setHasConnectionError] = useState(false);
+
+  const reconnect = useCallback(() => {
+    const socket = socketRef.current;
+    if (socket && !socket.connected) {
+      socket.connect();
+    }
+  }, []);
 
   useEffect(() => {
     const socket = io(SERVER_BASE_URL, { withCredentials: true });
+    socketRef.current = socket;
+
+    socket.on("connect", () => setHasConnectionError(false));
+    socket.on("connect_error", () => setHasConnectionError(true));
+    socket.on("disconnect", (reason) => {
+      if (reason !== "io client disconnect") {
+        setHasConnectionError(true);
+      }
+    });
 
     socket.on("update_user", ({ user: { id: userId, ...newData } }) =>
       queryClient.setQueryData(["users", userId], (user) => {
@@ -173,8 +192,16 @@ export function SocketProvider({ children }) {
     return () => {
       socket.removeAllListeners();
       socket.disconnect();
+      socketRef.current = null;
     };
   }, [queryClient]);
 
-  return children;
+  const value = useMemo(
+    () => ({ hasConnectionError, reconnect }),
+    [hasConnectionError, reconnect],
+  );
+
+  return (
+    <ConnectionContext value={value}>{children}</ConnectionContext>
+  );
 }

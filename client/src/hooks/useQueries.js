@@ -13,7 +13,7 @@ function useLoadAvatar(query, { isEnabled }) {
 }
 
 export function useStatus() {
-  useQuery({
+  return useQuery({
     ...queries.status(),
     refetchInterval: import.meta.env.DEV ? 1000 * 10 : 1000 * 60 * 10,
     refetchIntervalInBackground: true,
