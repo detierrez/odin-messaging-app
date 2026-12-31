@@ -136,8 +136,24 @@
         color: #c8a8eb;
       }
 
-      .attachment {
+      .attachmentButton {
         margin-bottom: 0.35rem;
+        padding: 0;
+        display: block;
+        width: 100%;
+        border: none;
+        border-radius: 10px;
+        background: transparent;
+        overflow: hidden;
+        cursor: pointer;
+
+        &:focus-visible {
+          outline: 2px solid #b794dc;
+          outline-offset: 2px;
+        }
+      }
+
+      .attachment {
         display: block;
         max-height: 300px;
         width: 100%;
@@ -160,6 +176,35 @@
         text-align: var(--date-align, right);
       }
     }
+  }
+}
+
+.attachmentModal {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  .closeButton {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    background-color: rgba(0, 0, 0, 0.6);
+    cursor: pointer;
+
+    &:hover {
+      background-color: rgba(0, 0, 0, 0.8);
+    }
+  }
+
+  .expandedAttachment {
+    display: block;
+    max-width: 90vw;
+    max-height: 90vh;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 10px;
   }
 }
 

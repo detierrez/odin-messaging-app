@@ -1,4 +1,4 @@
-import { Fragment, useLayoutEffect, useRef } from "react";
+import { Fragment, useLayoutEffect, useRef, useState } from "react";
 import {
   differenceInYears,
   format,
@@ -6,6 +6,7 @@ import {
   isToday,
   isYesterday,
 } from "date-fns";
+import { cross } from "@lib/icons";
 import { DEFAULT_USER_AVATAR } from "@lib/images";
 import { merge } from "@utils";
 import {
@@ -16,7 +17,7 @@ import {
   useSystemText,
   useUser,
 } from "@hooks";
-import { Loading } from "@components/common";
+import { IconButton, Loading, Modal } from "@components/common";
 import s from "./History.module.css";
 
 export default function History({ className }) {
@@ -161,13 +162,43 @@ function UserMessage({
       )}
       <div className={s.messageBox}>
         {showAuthorName && <AuthorLabel userId={authorId} />}
-        {attachmentUrl && (
-          <img className={s.attachment} src={attachmentUrl} alt="" />
-        )}
+        {attachmentUrl && <Attachment src={attachmentUrl} />}
         {content && <pre className={s.content}>{content}</pre>}
         <div className={s.date}>{format(sentAt, "HH:mm")}</div>
       </div>
     </li>
+  );
+}
+
+function Attachment({ src }) {
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    <>
+      <button
+        type="button"
+        className={s.attachmentButton}
+        onClick={(e) => {
+          e.stopPropagation();
+          setIsOpen(true);
+        }}
+        aria-label="View attachment"
+      >
+        <img className={s.attachment} src={src} alt="" />
+      </button>
+      <Modal isOpen={isOpen} onClose={() => setIsOpen(false)}>
+        <div className={s.attachmentModal}>
+          <IconButton
+            className={s.closeButton}
+            src={cross}
+            alt="Close"
+            aria-label="Close attachment view"
+            onClick={() => setIsOpen(false)}
+          />
+          <img className={s.expandedAttachment} src={src} alt="" />
+        </div>
+      </Modal>
+    </>
   );
 }
 
