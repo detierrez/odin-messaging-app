@@ -8,7 +8,7 @@ const router = createBrowserRouter([
   {
     id: "root",
     path: "/",
-    // HydrateFallback,
+    HydrateFallback,
     children: [
       { index: true, element: <App />, loader: l.app },
       {
