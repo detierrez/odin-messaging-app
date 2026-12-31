@@ -1,6 +1,7 @@
 import { RouterProvider, createBrowserRouter } from "react-router";
-import { HydrateFallback, NotFound } from "@components/common";
+import { HydrateFallback } from "@components/common";
 import App from "@components/App";
+import Logout from "@components/logout";
 import Auth from "@components/features/auth/Auth";
 import { actions as a, loaders as l } from "./actions-loaders";
 
@@ -20,8 +21,7 @@ const router = createBrowserRouter([
           { path: "signup", action: a.signup },
         ],
       },
-      { path: "logout", loader: l.logout },
-      { path: "*", element: <NotFound /> },
+      { path: "logout", element: <Logout />, HydrateFallback },
     ],
   },
 ]);

@@ -1,19 +1,9 @@
 import { redirect } from "react-router";
 import { authApi } from "@lib/api";
-import { ApiError, NetworkError, isUnauthenticatedError } from "@lib/errors";
+import { checkLoggedIn } from "@lib/auth";
+import { ApiError, NetworkError } from "@lib/errors";
 import { queries } from "@lib/queries";
 import { queryClient } from "@lib/query-client";
-
-const checkLoggedIn = async () => {
-  try {
-    await queryClient.fetchQuery(queries.status({ skipAuthRedirect: true }));
-    return true;
-  } catch (e) {
-    if (isUnauthenticatedError(e)) {
-      return false;
-    }
-  }
-};
 
 export const loaders = {
   async app() {
@@ -29,14 +19,6 @@ export const loaders = {
       return redirect("/");
     }
     return null;
-  },
-
-  async logout() {
-    if (await checkLoggedIn()) {
-      await authApi.logout();
-      queryClient.clear();
-    }
-    return redirect("/login");
   },
 };
 
