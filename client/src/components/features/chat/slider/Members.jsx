@@ -1,5 +1,4 @@
 import { plus } from "@lib/icons";
-import { DEFAULT_USER_AVATAR } from "@lib/images";
 import { merge } from "@utils";
 import {
   useCurrentProfile,
@@ -8,7 +7,7 @@ import {
   useUpdateMember,
   useUser,
 } from "@hooks";
-import { Dropdown, IconButton, Loading } from "@components/common";
+import { Avatar, Dropdown, IconButton, Loading } from "@components/common";
 import s from "./Members.module.css";
 
 export default function Members({ className, onMoreClick, ...props }) {
@@ -64,14 +63,7 @@ function Member({ userId, role }) {
     </div>
   ) : (
     <div className={s.membership}>
-      <img
-        className={s.avatar}
-        src={user.avatarUrl || DEFAULT_USER_AVATAR}
-        alt=""
-        onError={(e) => {
-          e.currentTarget.src = DEFAULT_USER_AVATAR;
-        }}
-      />
+      <Avatar className={s.avatar} src={user.avatarUrl} />
       <div className={s.verticalWrapper}>
         <div className={s.username}>
           {user.name}

@@ -1,7 +1,6 @@
 import { check, cross } from "@lib/icons";
-import { DEFAULT_USER_AVATAR } from "@lib/images";
 import { useRequests, useRespondToRequest, useUser } from "@hooks";
-import { IconButton, Loading } from "@components/common";
+import { Avatar, IconButton, Loading } from "@components/common";
 import s from "./RequestsList.module.css";
 
 export default function RequestsList() {
@@ -73,14 +72,7 @@ function RequestEntry({ userId, type }) {
     </div>
   ) : (
     <div className={s.entry}>
-      <img
-        className={s.avatar}
-        src={avatarUrl || DEFAULT_USER_AVATAR}
-        alt=""
-        onError={(e) => {
-          e.currentTarget.src = DEFAULT_USER_AVATAR;
-        }}
-      />
+      <Avatar className={s.avatar} src={avatarUrl} />
       <div className={s.userInfo}>
         <div className={s.name}>{name}</div>
         {username && <div className={s.handle}>@{username}</div>}

@@ -7,7 +7,6 @@ import {
   isYesterday,
 } from "date-fns";
 import { cross } from "@lib/icons";
-import { DEFAULT_USER_AVATAR } from "@lib/images";
 import { merge } from "@utils";
 import {
   useCurrentProfile,
@@ -17,7 +16,7 @@ import {
   useSystemText,
   useUser,
 } from "@hooks";
-import { IconButton, Loading, Modal } from "@components/common";
+import { Avatar, IconButton, Loading, Modal } from "@components/common";
 import s from "./History.module.css";
 
 export default function History({ className }) {
@@ -158,7 +157,7 @@ function UserMessage({
       )}
     >
       {!isOwn && !hasContinuation && (
-        <Avatar className={s.avatar} userId={authorId} />
+        <MessageAvatar className={s.avatar} userId={authorId} />
       )}
       <div className={s.messageBox}>
         {showAuthorName && <AuthorLabel userId={authorId} />}
@@ -217,20 +216,13 @@ function SystemMessage(message) {
   );
 }
 
-function Avatar({ userId, ...props }) {
+function MessageAvatar({ userId, ...props }) {
   const { user, isLoading } = useUser(userId, { waitAvatar: true });
 
   return isLoading ? (
     <Loading {...props} />
   ) : (
-    <img
-      src={user?.avatarUrl || DEFAULT_USER_AVATAR}
-      alt=""
-      onError={(e) => {
-        e.currentTarget.src = DEFAULT_USER_AVATAR;
-      }}
-      {...props}
-    />
+    <Avatar src={user?.avatarUrl} {...props} />
   );
 }
 

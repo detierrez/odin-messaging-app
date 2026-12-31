@@ -1,4 +1,3 @@
-import { DEFAULT_GROUP_AVATAR, DEFAULT_USER_AVATAR } from "@lib/images";
 import { merge } from "@utils";
 import {
   useCloseGroup,
@@ -7,7 +6,13 @@ import {
   useRemoveFriend,
   useSendRequest,
 } from "@hooks";
-import { Dropdown, IconButton, Loading, Surface } from "@components/common";
+import {
+  Avatar,
+  Dropdown,
+  IconButton,
+  Loading,
+  Surface,
+} from "@components/common";
 import s from "./Banner.module.css";
 
 export default function Banner({ className, onInfoClick }) {
@@ -24,7 +29,6 @@ export default function Banner({ className, onInfoClick }) {
     isLoading,
   } = useCurrentProfile();
 
-  const fallbackAvatar = isGroup ? DEFAULT_GROUP_AVATAR : DEFAULT_USER_AVATAR;
   const memberCount = memberships?.length ?? 0;
   const subtitle = isGroup
     ? isActive
@@ -51,22 +55,13 @@ export default function Banner({ className, onInfoClick }) {
         onClick={onInfoClick}
         title="View conversation info"
       >
-        <div className={s.avatarWrapper}>
-          <img
-            className={s.avatar}
-            src={avatarUrl || fallbackAvatar}
-            alt=""
-            onError={(e) => {
-              e.currentTarget.src = fallbackAvatar;
-            }}
-          />
-          {!isGroup && (
-            <span
-              className={merge(s.statusIndicator, isOnline && s.online)}
-              aria-label={isOnline ? "Online" : "Offline"}
-            />
-          )}
-        </div>
+        <Avatar
+          className={s.avatar}
+          src={avatarUrl}
+          isGroup={isGroup}
+          showStatus={!isGroup && isActive}
+          isOnline={isOnline}
+        />
         <div className={s.titleGroup}>
           <span className={s.name}>{name}</span>
           {subtitle && <span className={s.subtitle}>{subtitle}</span>}

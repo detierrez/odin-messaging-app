@@ -1,9 +1,14 @@
 import { useState } from "react";
 import { cross, plus, search } from "@lib/icons";
-import { DEFAULT_USER_AVATAR } from "@lib/images";
 import { merge } from "@utils";
 import { useAddMember, useCurrentProfile, useFriends, useUser } from "@hooks";
-import { IconButton, Input, Loading, Surface } from "@components/common";
+import {
+  Avatar,
+  IconButton,
+  Input,
+  Loading,
+  Surface,
+} from "@components/common";
 import s from "./AddMembers.module.css";
 
 export default function AddMembers({ className, onCancelClick, ...props }) {
@@ -66,14 +71,7 @@ function InvitationEntry({ groupId, userId }) {
     </button>
   ) : (
     <button type="button" className={s.entry} onClick={handleClick}>
-      <img
-        className={s.avatar}
-        src={user.avatarUrl || DEFAULT_USER_AVATAR}
-        alt=""
-        onError={(e) => {
-          e.currentTarget.src = DEFAULT_USER_AVATAR;
-        }}
-      />
+      <Avatar className={s.avatar} src={user.avatarUrl} />
       <div className={s.name}>{user.name}</div>
       <img className={s.addIcon} src={plus} alt="Add" />
     </button>

@@ -16,34 +16,12 @@
     border-radius: 12px;
   }
 
-  .avatarWrapper {
-    position: relative;
-    height: 42px;
-    width: 42px;
-    flex-shrink: 0;
-  }
-
   .avatar {
+    --size: 42px;
     height: 42px;
     width: 42px;
     border-radius: 50%;
-    object-fit: cover;
     flex-shrink: 0;
-  }
-
-  .statusIndicator {
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    background-color: #6b7280;
-    border: 2px solid var(--bg-color);
-  }
-
-  .online {
-    background-color: #0ab84a;
   }
 
   .titleGroup {

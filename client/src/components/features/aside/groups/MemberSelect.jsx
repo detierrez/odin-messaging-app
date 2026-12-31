@@ -1,9 +1,8 @@
 import { useState } from "react";
 import { arrowRight, cross, search } from "@lib/icons";
-import { DEFAULT_USER_AVATAR } from "@lib/images";
 import { merge } from "@utils";
 import { useFriends, useUser } from "@hooks";
-import { IconButton, Input, Loading } from "@components/common";
+import { Avatar, IconButton, Input, Loading } from "@components/common";
 import { Menu, MenuTitle } from "../shared";
 import s from "./MemberSelect.module.css";
 
@@ -107,14 +106,7 @@ function FriendEntry({ friendId, isSelected, ...props }) {
         checked={isSelected}
         readOnly
       />
-      <img
-        className={s.avatar}
-        src={user.avatarUrl || DEFAULT_USER_AVATAR}
-        alt=""
-        onError={(e) => {
-          e.currentTarget.src = DEFAULT_USER_AVATAR;
-        }}
-      />
+      <Avatar className={s.avatar} src={user.avatarUrl} />
       <div className={s.name}>{user.name}</div>
     </button>
   );

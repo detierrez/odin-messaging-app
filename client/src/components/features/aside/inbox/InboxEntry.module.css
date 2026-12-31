@@ -28,35 +28,13 @@
     }
   }
 
-  .avatarWrapper {
-    grid-area: avatar;
-    position: relative;
-    height: 46px;
-    width: 46px;
-  }
-
   .avatar {
     grid-area: avatar;
+    --size: 46px;
     height: 46px;
     width: 46px;
-    object-fit: cover;
     border-radius: 50%;
     background-color: rgba(255, 255, 255, 0.05);
-  }
-
-  .statusIndicator {
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    background-color: #6b7280;
-    border: 2px solid var(--bg-color);
-  }
-
-  .online {
-    background-color: #0ab84a;
   }
 
   .name {
