@@ -27,6 +27,7 @@ export default function History({ className }) {
     fetchNextPage,
     hasNextPage,
     isFetching,
+    isFetchingNextPage,
   } = useMessages(selectedChat);
 
   const scrollableRef = useRef(null);
@@ -58,10 +59,31 @@ export default function History({ className }) {
       ref={scrollableRef}
       onScroll={handleScroll}
     >
-      {messages.length === 0 && !isFetching ? (
-        <li className={s.emptyHistory}>No messages yet — say hello!</li>
+      {messages.length === 0 ? (
+        isFetching ? (
+          <li
+            className={s.loadingState}
+            role="status"
+            aria-label="Loading messages"
+          >
+            <span className={s.spinner} aria-hidden="true" />
+          </li>
+        ) : (
+          <li className={s.emptyHistory}>No messages yet — say hello!</li>
+        )
       ) : (
-        <MessagesStrip messages={messages} isGroup={isGroup} />
+        <>
+          {isFetchingNextPage && (
+            <li
+              className={s.loadingMore}
+              role="status"
+              aria-label="Loading older messages"
+            >
+              <span className={s.spinner} aria-hidden="true" />
+            </li>
+          )}
+          <MessagesStrip messages={messages} isGroup={isGroup} />
+        </>
       )}
     </ul>
   );

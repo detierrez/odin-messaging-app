@@ -21,6 +21,35 @@
     color: var(--font-color-muted);
   }
 
+  .loadingState {
+    margin: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .loadingMore {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-block: 0.5rem;
+  }
+
+  .spinner {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2.5px solid rgba(255, 255, 255, 0.15);
+    border-top-color: #b794dc;
+    animation: spin 0.7s linear infinite;
+  }
+
+  .loadingMore .spinner {
+    width: 18px;
+    height: 18px;
+    border-width: 2px;
+  }
+
   .dayDivider {
     align-self: center;
     margin-block: 0.45rem 0.2rem;
@@ -131,5 +160,11 @@
         text-align: var(--date-align, right);
       }
     }
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
   }
 }
