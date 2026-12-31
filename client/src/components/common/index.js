@@ -10,6 +10,7 @@ export { default as IconButton } from "./IconButton";
 export { default as Input } from "./Input";
 export * from "./Loading";
 export { default as Modal } from "./Modal";
+export { default as NotFound } from "./NotFound";
 export { default as SelectableImage } from "./SelectableImage";
 export { default as Slider } from "./Slider";
 export { default as SlidingTabs } from "./SlidingTabs";
