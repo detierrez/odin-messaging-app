@@ -4,13 +4,29 @@ import { checkLoggedIn } from "@lib/auth";
 import { ApiError, NetworkError } from "@lib/errors";
 import { queries } from "@lib/queries";
 import { queryClient } from "@lib/query-client";
+import {
+  connectSocket,
+  disconnectSocket,
+  flushChatEventQueue,
+  startChatEventQueue,
+} from "@lib/socket";
 
 export const loaders = {
   async app() {
     if (!(await checkLoggedIn())) {
+      disconnectSocket();
       return redirect("/login");
     }
-    await queryClient.ensureQueryData(queries.ownId());
+    startChatEventQueue();
+    await connectSocket();
+    try {
+      await Promise.all([
+        queryClient.ensureQueryData(queries.ownId()),
+        queryClient.ensureQueryData(queries.chats()),
+      ]);
+    } finally {
+      flushChatEventQueue();
+    }
     return null;
   },
 

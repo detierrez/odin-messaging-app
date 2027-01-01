@@ -2,6 +2,7 @@ import { authApi } from "./api";
 import { isUnauthenticatedError } from "./errors";
 import { queries } from "./queries";
 import { queryClient } from "./query-client";
+import { disconnectSocket } from "./socket";
 
 export async function checkLoggedIn() {
   try {
@@ -17,6 +18,7 @@ export async function checkLoggedIn() {
 export async function logout() {
   if (await checkLoggedIn()) {
     await authApi.logout();
+    disconnectSocket();
     queryClient.clear();
   }
 }

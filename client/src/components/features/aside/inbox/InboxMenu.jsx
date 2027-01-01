@@ -3,7 +3,7 @@ import { cross, filter, search } from "@lib/icons";
 import { LOGO } from "@lib/images";
 import { merge } from "@utils";
 import { useChats, useSelectedChat } from "@hooks";
-import { Dropdown, IconButton, Input, Loading } from "@components/common";
+import { Dropdown, IconButton, Input } from "@components/common";
 import InboxEntry from "./InboxEntry";
 import s from "./InboxMenu.module.css";
 
@@ -57,16 +57,8 @@ export default function InboxMenu({
       </div>
 
       {isLoading ? (
-        <div className={s.list}>
-          {[0, 1, 2, 3, 4].map((idx) => (
-            <div className={s.skeletonRow} key={idx}>
-              <Loading className={s.skeletonAvatar} />
-              <div className={s.skeletonLines}>
-                <Loading className={s.skeletonTitle} />
-                <Loading className={s.skeletonPreview} />
-              </div>
-            </div>
-          ))}
+        <div className={s.loadingState}>
+          <span className={s.spinner} aria-hidden="true" />
         </div>
       ) : chatList.length === 0 ? (
         <div className={s.emptyState}>
