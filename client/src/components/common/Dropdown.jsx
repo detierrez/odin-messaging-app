@@ -12,7 +12,13 @@ const DropdownState = Object.freeze({
   CLOSING: "closing",
 });
 
-export default function Dropdown({ className, children }) {
+export default function Dropdown({
+  className,
+  icon = moreVertical,
+  alt = "more",
+  title,
+  children,
+}) {
   const [status, setStatus] = useState(DropdownState.CLOSED);
   const buttonRef = useRef(null);
   const contentRef = useRef(null);
@@ -55,8 +61,9 @@ export default function Dropdown({ className, children }) {
       <IconButton
         variant="cancelPadding"
         className={merge(className, s.button)}
-        src={moreVertical}
-        alt="more"
+        src={icon}
+        alt={alt}
+        title={title}
         onClick={handleDropdownClick}
         ref={buttonRef}
       />

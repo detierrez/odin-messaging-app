@@ -1,11 +1,17 @@
 import { useState } from "react";
-import { cross, filter, search } from "@lib/icons";
+import { check, cross, filter, search } from "@lib/icons";
 import { LOGO } from "@lib/images";
 import { merge } from "@utils";
-import { useChats, useSelectedChat } from "@hooks";
-import { Dropdown, IconButton, Input } from "@components/common";
+import { useChats, useFriends, useOwnId, useSelectedChat } from "@hooks";
+import { Dropdown, Input } from "@components/common";
 import InboxEntry from "./InboxEntry";
 import s from "./InboxMenu.module.css";
+
+const FILTERS = Object.freeze([
+  { id: "all", label: "All" },
+  { id: "friends", label: "Friends" },
+  { id: "groups", label: "Groups" },
+]);
 
 export default function InboxMenu({
   className,
@@ -15,13 +21,28 @@ export default function InboxMenu({
 }) {
   const { selectedChat, setSelectedChat } = useSelectedChat();
   const { chats = {}, isLoading } = useChats();
+  const { friends } = useFriends();
+  const ownId = useOwnId();
   const [searchText, setSearchText] = useState("");
+  const [activeFilter, setActiveFilter] = useState("all");
 
   const chatList = Object.values(chats).toSorted((a, b) => {
     const timeA = a.messages?.at(-1)?.sentAt ?? "";
     const timeB = b.messages?.at(-1)?.sentAt ?? "";
     return timeB.localeCompare(timeA);
   });
+
+  const filteredChats = chatList.filter((chat) => {
+    if (activeFilter === "groups") return Boolean(chat.groupId);
+    if (activeFilter === "friends") {
+      if (chat.groupId) return false;
+      const otherId = chat.friendAId === ownId ? chat.friendBId : chat.friendAId;
+      return Boolean(friends?.has(otherId));
+    }
+    return true;
+  });
+
+  const isFiltered = activeFilter !== "all";
 
   return (
     <div className={merge(className, s.menu)} {...{ ...props }}>
@@ -47,45 +68,82 @@ export default function InboxMenu({
           onChange={handleSearchChange}
           onIconClick={handleClearSearch}
         />
-        <IconButton
-          variant="cancelPadding"
-          className={s.filter}
-          src={filter}
+        <Dropdown
+          className={merge(s.filter, isFiltered && s.active)}
+          icon={filter}
           alt="Filter conversations"
           title="Filter conversations"
-        />
+        >
+          {FILTERS.map(({ id, label }) => (
+            <button
+              key={id}
+              type="button"
+              className={merge(
+                s.filterOption,
+                activeFilter === id && s.filterSelected,
+              )}
+              aria-pressed={activeFilter === id}
+              onClick={handleFilterClick(id)}
+            >
+              <span>{label}</span>
+              {activeFilter === id && (
+                <img className={s.filterCheck} src={check} alt="" />
+              )}
+            </button>
+          ))}
+        </Dropdown>
       </div>
 
       {isLoading ? (
         <div className={s.loadingState}>
           <span className={s.spinner} aria-hidden="true" />
         </div>
-      ) : chatList.length === 0 ? (
+      ) : filteredChats.length === 0 ? (
         <div className={s.emptyState}>
-          <p className={s.emptyTitle}>No conversations yet</p>
-          <p className={s.emptySubtitle}>
-            Add a friend or start a group to begin chatting.
-          </p>
-          <div className={s.emptyActions}>
-            <button
-              type="button"
-              className={s.emptyPrimary}
-              onClick={onAddFriendClick}
-            >
-              Add friends
-            </button>
-            <button
-              type="button"
-              className={s.emptySecondary}
-              onClick={onAddGroupClick}
-            >
-              New group
-            </button>
-          </div>
+          {isFiltered && chatList.length > 0 ? (
+            <>
+              <p className={s.emptyTitle}>No matching conversations</p>
+              <p className={s.emptySubtitle}>
+                Try changing the filter or view all conversations.
+              </p>
+              <div className={s.emptyActions}>
+                <button
+                  type="button"
+                  className={s.emptySecondary}
+                  onClick={handleFilterClick("all")}
+                >
+                  Show all
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              <p className={s.emptyTitle}>No conversations yet</p>
+              <p className={s.emptySubtitle}>
+                Add a friend or start a group to begin chatting.
+              </p>
+              <div className={s.emptyActions}>
+                <button
+                  type="button"
+                  className={s.emptyPrimary}
+                  onClick={onAddFriendClick}
+                >
+                  Add friends
+                </button>
+                <button
+                  type="button"
+                  className={s.emptySecondary}
+                  onClick={onAddGroupClick}
+                >
+                  New group
+                </button>
+              </div>
+            </>
+          )}
         </div>
       ) : (
         <div className={s.list}>
-          {chatList.map((chat) => (
+          {filteredChats.map((chat) => (
             <InboxEntry
               chat={chat}
               isSelected={selectedChat === chat.id}
@@ -104,6 +162,10 @@ export default function InboxMenu({
 
   function handleClearSearch() {
     setSearchText("");
+  }
+
+  function handleFilterClick(id) {
+    return () => setActiveFilter(id);
   }
 
   function handleEntryClick(id) {
