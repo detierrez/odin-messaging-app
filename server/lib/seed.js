@@ -1,5 +1,8 @@
 const path = require("node:path");
-require("dotenv").config({ path: path.resolve(__dirname, "../.env") });
+require("dotenv").config({
+  path: path.resolve(__dirname, "../.env"),
+  quiet: true,
+});
 const bcrypt = require("bcryptjs");
 const prisma = require("./prisma");
 const { toSorted } = require("./utils");
@@ -25,44 +28,13 @@ async function seed() {
   await prisma.password.deleteMany();
   await prisma.user.deleteMany();
 
-  const users = [
-    {
-      id: 1,
-      username: "one",
-      alias: "Purp is blurp",
-      description: "Ipsum lorem",
-      avatarUrl:
-        "https://res.cloudinary.com/dg8iatkag/image/upload/v1772991601/samples/shoe.jpg",
-    },
-    {
-      id: 2,
-      username: "two",
-    },
-    {
-      id: 3,
-      username: "three",
-      alias: "Zen",
-      avatarUrl:
-        "https://res.cloudinary.com/dg8iatkag/image/upload/v1781901972/odinbox/fgp4nrwfmv1y7n1arjdo.jpg",
-    },
-    {
-      id: 4,
-      username: "four",
-      avatarUrl: "https://cdn-icons-png.flaticon.com/256/11112/11112578.png",
-    },
-    {
-      id: 5,
-      username: "five",
-      avatarUrl:
-        "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRdylxLhRufslAQAarJ-Hwy_8b3gmBuIk8PAQ&s",
-    },
-    {
-      id: 6,
-      username: "six",
-      avatarUrl:
-        "https://pbs.twimg.com/profile_images/378800000154826980/fc64e8495f56253ca7402a06f895f85a_400x400.jpeg",
-    },
-  ];
+  const users = Array.from({ length: 99 }, (_, index) => {
+    const id = index + 1;
+    return {
+      id,
+      username: `u${String(id).padStart(2, "0")}`,
+    };
+  });
 
   const hash = await bcrypt.hash(DEFAULT_PASSWORD, 12);
 
@@ -72,9 +44,16 @@ async function seed() {
   });
   await prisma.$executeRaw`SELECT setval(pg_get_serial_sequence('"User"', 'id'), (SELECT COALESCE(MAX(id), 1) FROM "User"))`;
 
+  const activeU01FriendIds = Array.from({ length: 15 }, (_, i) => i + 2); // u02..u16
+  const exU01FriendIds = Array.from({ length: 5 }, (_, i) => i + 17); // u17..u21
+
   const friendships = [
-    { userAId: 1, userBId: 2 },
-    { userAId: 1, userBId: 3 },
+    ...activeU01FriendIds.map((userBId) => ({ userAId: 1, userBId })),
+    ...exU01FriendIds.map((userBId) => ({
+      userAId: 1,
+      userBId,
+      ended: true,
+    })),
     { userAId: 2, userBId: 3 },
     { userAId: 3, userBId: 4 },
     { userAId: 3, userBId: 5 },
@@ -149,26 +128,38 @@ async function seed() {
     ],
   };
 
-  for (const { userAId, userBId } of friendships) {
+  for (const { userAId, userBId, ended } of friendships) {
     const key = `${userAId}-${userBId}`;
     const chatMessages = messagesByChat[key] || [];
     const [friendAId, friendBId] = toSorted([userAId, userBId]);
+
+    const messages = withTimestamps([
+      {
+        type: "OPEN",
+        userId: userAId,
+        metadata: { targetUserId: userBId, isOldestMessage: true },
+      },
+      ...chatMessages,
+      ...(ended
+        ? [
+            {
+              type: "CLOSE",
+              userId: userAId,
+              metadata: { targetUserId: userBId },
+            },
+          ]
+        : []),
+    ]);
 
     await prisma.friendship.create({
       data: {
         friendAId,
         friendBId,
+        ...(ended ? { endedAt: messages[messages.length - 1].sentAt } : {}),
         chat: {
           create: {
             messages: {
-              create: withTimestamps([
-                {
-                  type: "OPEN",
-                  userId: userAId,
-                  metadata: { targetUserId: userBId, isOldestMessage: true },
-                },
-                ...chatMessages,
-              ]),
+              create: messages,
             },
           },
         },
@@ -178,6 +169,13 @@ async function seed() {
 
   await prisma.request.createMany({
     data: [
+      { senderId: 22, receiverId: 1 },
+      { senderId: 23, receiverId: 1 },
+      { senderId: 24, receiverId: 1 },
+      { senderId: 25, receiverId: 1 },
+      { senderId: 1, receiverId: 26 },
+      { senderId: 1, receiverId: 27 },
+      { senderId: 1, receiverId: 28 },
       { senderId: 3, receiverId: 6 },
       { senderId: 6, receiverId: 5 },
     ],
@@ -276,30 +274,164 @@ async function seed() {
     },
   ];
 
-  await prisma.group.create({
-    data: {
+  const groups = [
+    // 5 groups where u01 is member
+    {
       name: "Memes",
-      avatarUrl:
-        "https://i.pinimg.com/474x/7b/8c/c0/7b8cc0d2f68f3453b34924b06032d810.jpg",
-      memberships: {
-        create: [{ userId: 1 }, { userId: 3, role: "ADMIN" }, { userId: 5 }],
+      ownerId: 3,
+      memberships: [{ userId: 1 }, { userId: 3, role: "ADMIN" }, { userId: 5 }],
+      messages: groupMessages,
+    },
+    {
+      name: "Gaming",
+      ownerId: 2,
+      memberships: [
+        { userId: 1 },
+        { userId: 2, role: "ADMIN" },
+        { userId: 4 },
+        { userId: 6 },
+      ],
+      messages: [
+        { userId: 2, content: "Anyone up for a match tonight?" },
+        { userId: 1, content: "Count me in around 9." },
+      ],
+    },
+    {
+      name: "Music",
+      ownerId: 4,
+      memberships: [
+        { userId: 1 },
+        { userId: 4, role: "ADMIN" },
+        { userId: 7 },
+        { userId: 8 },
+      ],
+      messages: [
+        { userId: 4, content: "Drop your favorite album this year." },
+        { userId: 1, content: "Still spinning last month's release." },
+      ],
+    },
+    {
+      name: "Movies",
+      ownerId: 5,
+      memberships: [
+        { userId: 1 },
+        { userId: 5, role: "ADMIN" },
+        { userId: 9 },
+        { userId: 10 },
+      ],
+      messages: [
+        { userId: 5, content: "Movie night this Friday?" },
+        { userId: 1, content: "Sounds good!" },
+      ],
+    },
+    {
+      name: "Books",
+      ownerId: 6,
+      memberships: [
+        { userId: 1 },
+        { userId: 6, role: "ADMIN" },
+        { userId: 11 },
+        { userId: 12 },
+      ],
+      messages: [
+        { userId: 6, content: "Finished chapter 5 yet?" },
+        { userId: 1, content: "Almost there, no spoilers." },
+      ],
+    },
+    // 2 groups where u01 is admin
+    {
+      name: "Study Group",
+      ownerId: 1,
+      memberships: [
+        { userId: 1, role: "ADMIN" },
+        { userId: 2 },
+        { userId: 3 },
+        { userId: 13 },
+      ],
+      messages: [
+        { userId: 1, content: "Welcome to the study group!" },
+        { userId: 2, content: "Ready for the exam prep." },
+      ],
+    },
+    {
+      name: "Weekend Plans",
+      ownerId: 1,
+      memberships: [
+        { userId: 1, role: "ADMIN" },
+        { userId: 4 },
+        { userId: 5 },
+        { userId: 14 },
+      ],
+      messages: [
+        { userId: 1, content: "Hiking Saturday morning?" },
+        { userId: 4, content: "I'm down if the weather holds." },
+      ],
+    },
+    // 2 groups where u01 is exmember
+    {
+      name: "Old Project",
+      ownerId: 2,
+      memberships: [
+        { userId: 1, exMember: true },
+        { userId: 2, role: "ADMIN" },
+        { userId: 15 },
+      ],
+      messages: [
+        { userId: 2, content: "Thanks for the help on the launch." },
+        { userId: 1, content: "Happy to help, see you around!" },
+      ],
+    },
+    {
+      name: "Former Team",
+      ownerId: 3,
+      memberships: [
+        { userId: 1, exMember: true },
+        { userId: 3, role: "ADMIN" },
+        { userId: 16 },
+      ],
+      messages: [
+        { userId: 3, content: "Best of luck with the new role!" },
+        { userId: 1, content: "Thanks everyone!" },
+      ],
+    },
+  ];
+
+  for (const { name, avatarUrl, ownerId, memberships, messages } of groups) {
+    const u01Exited = memberships.some((m) => m.userId === 1 && m.exMember);
+    const chatMessages = withTimestamps([
+      {
+        type: "OPEN",
+        userId: ownerId,
+        metadata: { isOldestMessage: true },
       },
-      chat: {
-        create: {
-          messages: {
-            create: withTimestamps([
-              {
-                type: "OPEN",
-                userId: 3,
-                metadata: { isOldestMessage: true },
-              },
-              ...groupMessages,
-            ]),
+      ...messages,
+      ...(u01Exited ? [{ type: "LEAVE", userId: 1 }] : []),
+    ]);
+    const leaveSentAt = u01Exited
+      ? chatMessages[chatMessages.length - 1].sentAt
+      : null;
+
+    await prisma.group.create({
+      data: {
+        name,
+        avatarUrl,
+        memberships: {
+          create: memberships.map(({ userId, role, exMember }) => ({
+            userId,
+            ...(role ? { role } : {}),
+            ...(exMember ? { endedAt: leaveSentAt } : {}),
+          })),
+        },
+        chat: {
+          create: {
+            messages: {
+              create: chatMessages,
+            },
           },
         },
       },
-    },
-  });
+    });
+  }
 }
 
 if (require.main === module) {
