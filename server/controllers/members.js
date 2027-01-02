@@ -48,8 +48,6 @@ module.exports.postMember = async (req, res) => {
               select: {
                 id: true,
                 groupId: true,
-                friendAId: true,
-                friendBId: true,
               },
             },
           },
@@ -67,7 +65,7 @@ module.exports.postMember = async (req, res) => {
       select: apiSelectors.message,
     });
 
-    const chat = { ...group.chat, messages: [message] };
+    const chat = { ...group.chat, friendId: null, messages: [message] };
 
     return { membership, message, chat };
   });

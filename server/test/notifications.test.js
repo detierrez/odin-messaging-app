@@ -246,34 +246,36 @@ describe("Testing socket notifications", () => {
         expectOthersNoEvent(users, ["main", "friend"], "add_chat"),
       ]);
 
-      const { friendAId, friendBId } = getFriendshipKey(
-        users.main.id,
-        users.friend.id,
-      );
-      const expectedChat = expect.objectContaining({
+      const expectedMessage = expect.objectContaining({
         id: expect.any(Number),
-        groupId: null,
-        friendAId,
-        friendBId,
-        messages: [
-          expect.objectContaining({
-            id: expect.any(Number),
-            chatId: expect.any(Number),
-            userId: users.friend.id,
-            type: "OPEN",
-            sentAt: expect.any(String),
-            content: null,
-            attachmentUrl: null,
-            metadata: {
-              targetUserId: users.main.id,
-              isOldestMessage: true,
-            },
-          }),
-        ],
+        chatId: expect.any(Number),
+        userId: users.friend.id,
+        type: "OPEN",
+        sentAt: expect.any(String),
+        content: null,
+        attachmentUrl: null,
+        metadata: {
+          targetUserId: users.main.id,
+          isOldestMessage: true,
+        },
       });
 
-      expect(mainEvent).toEqual({ chat: expectedChat });
-      expect(friendEvent).toEqual(mainEvent);
+      expect(mainEvent).toEqual({
+        chat: {
+          id: expect.any(Number),
+          groupId: null,
+          friendId: users.friend.id,
+          messages: [expectedMessage],
+        },
+      });
+      expect(friendEvent).toEqual({
+        chat: {
+          id: mainEvent.chat.id,
+          groupId: null,
+          friendId: users.main.id,
+          messages: mainEvent.chat.messages,
+        },
+      });
       directChatId = mainEvent.chat.id;
     });
 
@@ -291,31 +293,33 @@ describe("Testing socket notifications", () => {
         expectOthersNoEvent(users, ["main", "friend"], "add_chat"),
       ]);
 
-      const { friendAId, friendBId } = getFriendshipKey(
-        users.main.id,
-        users.friend.id,
-      );
-      const expectedChat = expect.objectContaining({
-        id: directChatId,
-        groupId: null,
-        friendAId,
-        friendBId,
-        messages: [
-          expect.objectContaining({
-            id: expect.any(Number),
-            chatId: directChatId,
-            userId: users.friend.id,
-            type: "OPEN",
-            sentAt: expect.any(String),
-            content: null,
-            attachmentUrl: null,
-            metadata: { targetUserId: users.main.id },
-          }),
-        ],
+      const expectedMessage = expect.objectContaining({
+        id: expect.any(Number),
+        chatId: directChatId,
+        userId: users.friend.id,
+        type: "OPEN",
+        sentAt: expect.any(String),
+        content: null,
+        attachmentUrl: null,
+        metadata: { targetUserId: users.main.id },
       });
 
-      expect(mainEvent).toEqual({ chat: expectedChat });
-      expect(friendEvent).toEqual(mainEvent);
+      expect(mainEvent).toEqual({
+        chat: {
+          id: directChatId,
+          groupId: null,
+          friendId: users.friend.id,
+          messages: [expectedMessage],
+        },
+      });
+      expect(friendEvent).toEqual({
+        chat: {
+          id: directChatId,
+          groupId: null,
+          friendId: users.main.id,
+          messages: mainEvent.chat.messages,
+        },
+      });
     });
 
     it("succeeds receiving add_chat notifications for all initial members upon group creation", async () => {
@@ -336,11 +340,10 @@ describe("Testing socket notifications", () => {
         expectOthersNoEvent(users, ["main", "friend"], "add_chat"),
       ]);
 
-      const expectedChat = expect.objectContaining({
+      const expectedChat = {
         id: expect.any(Number),
         groupId: expect.any(Number),
-        friendAId: null,
-        friendBId: null,
+        friendId: null,
         messages: [
           expect.objectContaining({
             id: expect.any(Number),
@@ -353,7 +356,7 @@ describe("Testing socket notifications", () => {
             metadata: { isOldestMessage: true },
           }),
         ],
-      });
+      };
 
       expect(mainEvent).toEqual({ chat: expectedChat });
       expect(friendEvent).toEqual(mainEvent);
@@ -376,8 +379,7 @@ describe("Testing socket notifications", () => {
         chat: {
           id: groupChatId,
           groupId,
-          friendAId: null,
-          friendBId: null,
+          friendId: null,
           messages: [
             expect.objectContaining({
               id: expect.any(Number),
@@ -413,8 +415,7 @@ describe("Testing socket notifications", () => {
         chat: {
           id: groupChatId,
           groupId,
-          friendAId: null,
-          friendBId: null,
+          friendId: null,
           messages: [
             expect.objectContaining({
               id: expect.any(Number),

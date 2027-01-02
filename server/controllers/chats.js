@@ -4,7 +4,7 @@ const apiSelectors = require("./api-selectors");
 module.exports.getChats = async (req, res) => {
   const { id: userId } = req.user;
 
-  const chats = await prisma.chat.findMany({
+  const rawChats = await prisma.chat.findMany({
     where: {
       OR: [
         { group: { memberships: { some: { userId } } } },
@@ -23,6 +23,12 @@ module.exports.getChats = async (req, res) => {
       },
     },
   });
+
+  const chats = rawChats.map(({ friendAId, friendBId, ...chat }) => ({
+    ...chat,
+    friendId:
+      friendAId === null ? null : friendAId === userId ? friendBId : friendAId,
+  }));
 
   res.json({ chats });
 };

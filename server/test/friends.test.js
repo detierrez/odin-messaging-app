@@ -257,6 +257,28 @@ describe("Testing friends routes", () => {
         { friendId: users.main.id },
       );
       expect(socketIo.notifyUser).toHaveBeenCalledWith(
+        users.main.id,
+        "add_chat",
+        {
+          chat: expect.objectContaining({
+            id: friendship.chat.id,
+            groupId: null,
+            friendId: users.newFriend.id,
+          }),
+        },
+      );
+      expect(socketIo.notifyUser).toHaveBeenCalledWith(
+        users.newFriend.id,
+        "add_chat",
+        {
+          chat: expect.objectContaining({
+            id: friendship.chat.id,
+            groupId: null,
+            friendId: users.main.id,
+          }),
+        },
+      );
+      expect(socketIo.notifyUser).toHaveBeenCalledWith(
         [users.main.id, users.newFriend.id],
         "add_message",
         {

@@ -110,8 +110,6 @@ module.exports.postGroup = async (req, res) => {
         select: {
           id: true,
           groupId: true,
-          friendAId: true,
-          friendBId: true,
           messages: {
             select: apiSelectors.message,
             take: 1,
@@ -123,7 +121,9 @@ module.exports.postGroup = async (req, res) => {
   });
 
   socketIo.addToGroupRoom(allMembers, groupId);
-  socketIo.notifyGroup(groupId, "add_chat", { chat });
+  socketIo.notifyGroup(groupId, "add_chat", {
+    chat: { ...chat, friendId: null },
+  });
   socketIo.notifyGroup(groupId, "add_message", { message: chat.messages[0] });
 
   res.json({ success: true });

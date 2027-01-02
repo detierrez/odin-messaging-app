@@ -4,7 +4,7 @@ import { check, cross, filter, search } from "@lib/icons";
 import { LOGO } from "@lib/images";
 import { queries } from "@lib/queries";
 import { merge } from "@utils";
-import { useChats, useFriends, useOwnId, useSelectedChat } from "@hooks";
+import { useChats, useFriends, useSelectedChat } from "@hooks";
 import { Dropdown, Input } from "@components/common";
 import InboxEntry from "./InboxEntry";
 import s from "./InboxMenu.module.css";
@@ -24,7 +24,6 @@ export default function InboxMenu({
   const { selectedChat, setSelectedChat } = useSelectedChat();
   const { chats = {}, isLoading } = useChats();
   const { friends } = useFriends();
-  const ownId = useOwnId();
   const [searchText, setSearchText] = useState("");
   const [activeFilter, setActiveFilter] = useState("all");
 
@@ -36,15 +35,7 @@ export default function InboxMenu({
 
   const profileQueries = useQueries({
     queries: chatList.map((chat) =>
-      chat.groupId
-        ? queries.group(chat.groupId)
-        : queries.user(
-            ownId
-              ? chat.friendAId === ownId
-                ? chat.friendBId
-                : chat.friendAId
-              : undefined,
-          ),
+      chat.groupId ? queries.group(chat.groupId) : queries.user(chat.friendId),
     ),
   });
 
@@ -54,9 +45,7 @@ export default function InboxMenu({
   const filteredChats = chatList.filter((chat, index) => {
     if (activeFilter === "groups" && !chat.groupId) return false;
     if (activeFilter === "friends") {
-      if (chat.groupId) return false;
-      const otherId = chat.friendAId === ownId ? chat.friendBId : chat.friendAId;
-      if (!friends?.has(otherId)) return false;
+      if (chat.groupId || !friends?.has(chat.friendId)) return false;
     }
 
     if (isSearching) {

@@ -89,8 +89,6 @@ module.exports.postFriend = async (req, res) => {
           select: {
             id: true,
             groupId: true,
-            friendAId: true,
-            friendBId: true,
             messages: {
               select: apiSelectors.message,
               orderBy: { id: "desc" },
@@ -107,7 +105,10 @@ module.exports.postFriend = async (req, res) => {
   socketIo.notifyUser([userId, friendId], "remove_request", { request });
   socketIo.notifyUser(userId, "add_friend", { friendId });
   socketIo.notifyUser(friendId, "add_friend", { friendId: userId });
-  socketIo.notifyUser([userId, friendId], "add_chat", { chat });
+  socketIo.notifyUser(userId, "add_chat", { chat: { ...chat, friendId } });
+  socketIo.notifyUser(friendId, "add_chat", {
+    chat: { ...chat, friendId: userId },
+  });
   socketIo.notifyUser([userId, friendId], "add_message", {
     message: chat.messages[0],
   });

@@ -249,6 +249,10 @@ describe("Testing chats routes", () => {
       const activeDirectRes = res.body.chats.find(
         (c) => c.id === chats.activeDirect.id,
       );
+      expect(activeDirectRes.friendId).toBe(users.friend.id);
+      expect(activeDirectRes.groupId).toBeNull();
+      expect(activeDirectRes).not.toHaveProperty("friendAId");
+      expect(activeDirectRes).not.toHaveProperty("friendBId");
       expect(activeDirectRes.messages).toHaveLength(1);
       expect(activeDirectRes.messages[0]).toEqual(
         expect.objectContaining({
@@ -257,9 +261,19 @@ describe("Testing chats routes", () => {
         }),
       );
 
+      const endedDirectRes = res.body.chats.find(
+        (c) => c.id === chats.endedDirect.id,
+      );
+      expect(endedDirectRes.friendId).toBe(users.exFriend.id);
+      expect(endedDirectRes.groupId).toBeNull();
+
       const activeGroupRes = res.body.chats.find(
         (c) => c.id === chats.activeGroup.id,
       );
+      expect(activeGroupRes.friendId).toBeNull();
+      expect(activeGroupRes.groupId).toBe(chats.activeGroup.groupId);
+      expect(activeGroupRes).not.toHaveProperty("friendAId");
+      expect(activeGroupRes).not.toHaveProperty("friendBId");
       expect(activeGroupRes.messages).toHaveLength(1);
       expect(activeGroupRes.messages[0]).toEqual(
         expect.objectContaining({
