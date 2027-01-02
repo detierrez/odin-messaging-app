@@ -1,5 +1,7 @@
 import { useState } from "react";
+import { useQueries } from "@tanstack/react-query";
 import { cross, plus, search } from "@lib/icons";
+import { queries } from "@lib/queries";
 import { merge } from "@utils";
 import { useAddMember, useCurrentProfile, useFriends, useUser } from "@hooks";
 import {
@@ -18,6 +20,25 @@ export default function AddMembers({ className, onCancelClick, ...props }) {
 
   const nonMembers = new Set(friends);
   memberships?.forEach((m) => nonMembers.delete(m.userId));
+  const nonMemberIds = [...nonMembers];
+
+  const userQueriesResult = useQueries({
+    queries: nonMemberIds.map((userId) => queries.user(userId)),
+  });
+
+  const query = searchText.trim().toLowerCase();
+  const isSearching = Boolean(query);
+
+  const filteredIds = isSearching
+    ? nonMemberIds.filter((_, index) => {
+        const user = userQueriesResult[index]?.data;
+        if (!user) return false;
+        return (
+          user.name?.toLowerCase().includes(query) ||
+          user.username?.toLowerCase().includes(query)
+        );
+      })
+    : nonMemberIds;
 
   return (
     <Surface className={merge(className, s.menu)} {...{ ...props }}>
@@ -42,15 +63,17 @@ export default function AddMembers({ className, onCancelClick, ...props }) {
         onIconClick={() => setSearchText("")}
       />
 
-      <div className={s.subHeading}>Friends · {nonMembers.size}</div>
+      <div className={s.subHeading}>Friends · {filteredIds.length}</div>
 
-      {nonMembers.size === 0 ? (
+      {nonMemberIds.length === 0 ? (
         <p className={s.placeholderText}>
           All of your friends are already in this group.
         </p>
+      ) : filteredIds.length === 0 ? (
+        <p className={s.placeholderText}>No matching friends.</p>
       ) : (
         <div className={s.list}>
-          {[...nonMembers].map((userId) => (
+          {filteredIds.map((userId) => (
             <InvitationEntry groupId={groupId} userId={userId} key={userId} />
           ))}
         </div>

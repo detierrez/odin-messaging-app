@@ -1,6 +1,8 @@
 import { useState } from "react";
+import { useQueries } from "@tanstack/react-query";
 import { check, cross, filter, search } from "@lib/icons";
 import { LOGO } from "@lib/images";
+import { queries } from "@lib/queries";
 import { merge } from "@utils";
 import { useChats, useFriends, useOwnId, useSelectedChat } from "@hooks";
 import { Dropdown, Input } from "@components/common";
@@ -32,17 +34,45 @@ export default function InboxMenu({
     return timeB.localeCompare(timeA);
   });
 
-  const filteredChats = chatList.filter((chat) => {
-    if (activeFilter === "groups") return Boolean(chat.groupId);
+  const profileQueries = useQueries({
+    queries: chatList.map((chat) =>
+      chat.groupId
+        ? queries.group(chat.groupId)
+        : queries.user(
+            ownId
+              ? chat.friendAId === ownId
+                ? chat.friendBId
+                : chat.friendAId
+              : undefined,
+          ),
+    ),
+  });
+
+  const query = searchText.trim().toLowerCase();
+  const isSearching = Boolean(query);
+
+  const filteredChats = chatList.filter((chat, index) => {
+    if (activeFilter === "groups" && !chat.groupId) return false;
     if (activeFilter === "friends") {
       if (chat.groupId) return false;
       const otherId = chat.friendAId === ownId ? chat.friendBId : chat.friendAId;
-      return Boolean(friends?.has(otherId));
+      if (!friends?.has(otherId)) return false;
     }
+
+    if (isSearching) {
+      const profile = profileQueries[index]?.data;
+      if (!profile) return false;
+      const matchesName = profile.name?.toLowerCase().includes(query);
+      const matchesUsername =
+        !chat.groupId && profile.username?.toLowerCase().includes(query);
+      if (!matchesName && !matchesUsername) return false;
+    }
+
     return true;
   });
 
   const isFiltered = activeFilter !== "all";
+  const hasActiveFilters = isFiltered || isSearching;
 
   return (
     <div className={merge(className, s.menu)} {...{ ...props }}>
@@ -100,20 +130,35 @@ export default function InboxMenu({
         </div>
       ) : filteredChats.length === 0 ? (
         <div className={s.emptyState}>
-          {isFiltered && chatList.length > 0 ? (
+          {hasActiveFilters && chatList.length > 0 ? (
             <>
               <p className={s.emptyTitle}>No matching conversations</p>
               <p className={s.emptySubtitle}>
-                Try changing the filter or view all conversations.
+                {isSearching && isFiltered
+                  ? "Try a different search or view all conversations."
+                  : isSearching
+                    ? "Try a different search term or clear your search."
+                    : "Try changing the filter or view all conversations."}
               </p>
               <div className={s.emptyActions}>
-                <button
-                  type="button"
-                  className={s.emptySecondary}
-                  onClick={handleFilterClick("all")}
-                >
-                  Show all
-                </button>
+                {isSearching && (
+                  <button
+                    type="button"
+                    className={s.emptySecondary}
+                    onClick={handleClearSearch}
+                  >
+                    Clear search
+                  </button>
+                )}
+                {isFiltered && (
+                  <button
+                    type="button"
+                    className={s.emptySecondary}
+                    onClick={handleFilterClick("all")}
+                  >
+                    Show all
+                  </button>
+                )}
               </div>
             </>
           ) : (
