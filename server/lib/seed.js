@@ -33,6 +33,7 @@ async function seed() {
     return {
       id,
       username: `u${String(id).padStart(2, "0")}`,
+      alias: `User ${String(id).padStart(2, "0")}`,
     };
   });
 
