@@ -78,7 +78,7 @@ export default function InboxMenu({
     <div className={merge(className, s.menu)} {...{ ...props }}>
       <div className={s.headerRow}>
         <div className={s.brand}>
-          <img className={s.logo} src={LOGO} alt="" />
+          <img className={s.logo} src={LOGO} alt="" draggable={false} />
           <h1 className={s.title}>Odinbox</h1>
         </div>
         <Dropdown className={s.button}>

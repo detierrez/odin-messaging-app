@@ -24,11 +24,11 @@
       display: flex;
       align-items: center;
       gap: 0.6rem;
+      user-select: none;
 
       .logo {
         width: 26px;
         height: auto;
-        user-select: none;
       }
 
       .title {
